@@ -1,0 +1,119 @@
+repo/archive/videos/foundation-v1/foundation_pixel_test.mp4 1920 1080 30/1 900 30.000000 30.000000 1
+22.0 LUFS
+    Threshold: -32.1 LUFS
+
+  Loudness range:
+    LRA:         1.3 LU
+    Threshold: -42.0 LUFS
+    LRA low:   -22.6 LUFS
+    LRA high:  -21.3 LUFS
+
+  True peak:
+    Peak:       -2.5 dBFS
+[out#0/null @ 0x10d704540] video:0KiB audio:2584KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:30.00 bitrate=N/A speed= 447x elapsed=0:00:00.06    
+ []
+highest mono sample 22.889875 end dB -58.618744
+cuts [0.0, 3.933, 11.7, 18.833, 26.8]
+repo/archive/videos/foundation-v2/foundation_pixel_v2.mp4 1920 1080 30/1 952 31.733333 31.722000 2
+14.0 LUFS
+    Threshold: -24.0 LUFS
+
+  Loudness range:
+    LRA:         2.1 LU
+    Threshold: -34.0 LUFS
+    LRA low:   -14.7 LUFS
+    LRA high:  -12.6 LUFS
+
+  True peak:
+    Peak:       -1.4 dBFS
+[out#0/null @ 0x12e60e190] video:0KiB audio:5948KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:31.72 bitrate=N/A speed= 139x elapsed=0:00:00.22    
+ []
+highest mono sample 30.3215 end dB -36.7469
+cuts [0.0, 2.2, 4.0, 7.2, 10.0, 12.3, 14.733, 18.333, 20.6, 22.533, 24.867, 27.0, 31.667]
+repo/archive/videos/foundation-v3/foundation_pixel_v3.mp4 1920 1080 30/1 952 31.733333 31.722000 2
+14.0 LUFS
+    Threshold: -24.0 LUFS
+
+  Loudness range:
+    LRA:         2.1 LU
+    Threshold: -34.0 LUFS
+    LRA low:   -14.7 LUFS
+    LRA high:  -12.6 LUFS
+
+  True peak:
+    Peak:       -1.4 dBFS
+[out#0/null @ 0x136f14070] video:0KiB audio:5948KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:31.72 bitrate=N/A speed= 124x elapsed=0:00:00.25    
+ []
+highest mono sample 30.3215 end dB -36.747566
+cuts [0.0, 2.2, 4.0, 7.2, 10.0, 12.3, 14.733, 18.333, 20.6, 22.533, 24.867, 27.0, 31.667]
+repo/archive/videos/foundation-v3/foundation_pixel_v3_contrast_fix.mp4 1920 1080 30/1 952 31.733333 31.722000 2
+14.0 LUFS
+    Threshold: -24.0 LUFS
+
+  Loudness range:
+    LRA:         2.1 LU
+    Threshold: -34.0 LUFS
+    LRA low:   -14.7 LUFS
+    LRA high:  -12.6 LUFS
+
+  True peak:
+    Peak:       -1.4 dBFS
+[out#0/null @ 0x13d714dd0] video:0KiB audio:5948KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:31.72 bitrate=N/A speed= 175x elapsed=0:00:00.18    
+ []
+highest mono sample 30.3215 end dB -36.747566
+cuts [0.0, 2.2, 4.0, 7.2, 10.0, 12.3, 14.733, 18.333, 20.6, 22.533, 24.867, 27.0, 31.667]
+repo/archive/videos/foundation-v3/foundation_pixel_v3_fixed.mp4 1920 1080 30/1 952 31.733333 31.722000 2
+14.0 LUFS
+    Threshold: -24.0 LUFS
+
+  Loudness range:
+    LRA:         2.1 LU
+    Threshold: -34.0 LUFS
+    LRA low:   -14.7 LUFS
+    LRA high:  -12.6 LUFS
+
+  True peak:
+    Peak:       -1.4 dBFS
+[out#0/null @ 0x1336053c0] video:0KiB audio:5948KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:31.72 bitrate=N/A speed= 201x elapsed=0:00:00.15    
+ []
+highest mono sample 30.3215 end dB -36.747566
+cuts [0.0, 2.2, 4.0, 7.2, 10.0, 12.3, 14.733, 18.333, 20.6, 22.533, 24.867, 27.0, 31.667]
+repo/archive/videos/foundation-v3/foundation_pixel_v3_standard.mp4 1920 1080 30/1 952 31.733333 31.722000 2
+14.0 LUFS
+    Threshold: -24.0 LUFS
+
+  Loudness range:
+    LRA:         2.1 LU
+    Threshold: -34.0 LUFS
+    LRA low:   -14.7 LUFS
+    LRA high:  -12.6 LUFS
+
+  True peak:
+    Peak:       -1.4 dBFS
+[out#0/null @ 0x11de053c0] video:0KiB audio:5948KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:31.72 bitrate=N/A speed= 190x elapsed=0:00:00.16    
+ []
+highest mono sample 30.3215 end dB -36.747566
+cuts [0.0, 2.2, 4.0, 7.2, 10.0, 12.3, 14.733, 18.333, 20.6, 22.533, 24.867, 27.0, 31.667]
+repo/archive/videos/reacher-test/reacher_test.mp4 1920 1080 30/1 706 23.533333 23.530000 2
+14.1 LUFS
+    Threshold: -24.2 LUFS
+
+  Loudness range:
+    LRA:         1.3 LU
+    Threshold: -34.1 LUFS
+    LRA low:   -14.7 LUFS
+    LRA high:  -13.4 LUFS
+
+  True peak:
+    Peak:       -1.4 dBFS
+[out#0/null @ 0x138e053c0] video:0KiB audio:4412KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+size=N/A time=00:00:23.53 bitrate=N/A speed= 184x elapsed=0:00:00.12    
+ []
+highest mono sample 0.6618125 end dB -38.510952
+cuts [0.0, 3.133, 6.8, 10.767, 13.7, 17.333, 19.633]

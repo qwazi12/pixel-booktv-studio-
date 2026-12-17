@@ -1,0 +1,42 @@
+{
+ "picture_and_sound_match": {
+  "pass": true,
+  "detail": "picture 120.00 s, sound 120.00 s"
+ },
+ "no_frozen_picture": {
+  "pass": true,
+  "detail": "0 frozen stretches over 1.5 s"
+ },
+ "no_black_frames": {
+  "pass": true,
+  "detail": "0 black stretches over 0.5 s"
+ },
+ "loudness": {
+  "pass": true,
+  "detail": "-14.6 LUFS, peak -1.8 dBFS (target -14, peak at most -1)"
+ },
+ "shot_length": {
+  "pass": true,
+  "detail": "average 3.33 s, longest 3.66 s (limit 5 s)"
+ },
+ "every_shot_has_a_purpose": {
+  "pass": true,
+  "detail": "each shot names the line it serves and why"
+ },
+ "every_shot_has_a_mood": {
+  "pass": true,
+  "detail": "all shots name a mood"
+ },
+ "every_character_has_a_cast_entry": {
+  "pass": true,
+  "detail": "2 characters found; missing: none; unknown materials: none"
+ },
+ "character_parts_contrast": {
+  "pass": true,
+  "detail": "skin, clothes and hair at least 15 L* apart"
+ },
+ "figures_stand_out": {
+  "pass": true,
+  "detail": "figures at least 18 L* from the background in 14 shots (lowest 27)"
+ }
+}

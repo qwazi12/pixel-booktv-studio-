@@ -40,3 +40,7 @@ Everything about Boah's pixel-art book-vs-TV-show studio, collected Dec 17, 2026
 - The original copies stay at `/mnt/project-files/videos/pixel-studio/` and `/mnt/project-files/videos/room42-pixel-test/` so earlier chat attachments keep opening. This shared folder doesn't support shortcuts (symlinks), so these are copies.
 - Uploads also remain in `/mnt/project-files/uploads/hearth/` under their file ids.
 - Videos over 100 MB can't go into a normal GitHub push; they live only here.
+
+## Production record · 17 December 2026
+
+[Audit, inputs, sources, comparison and output register](production-record-2026-12-17/README.md).
