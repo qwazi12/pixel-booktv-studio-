@@ -76,6 +76,33 @@ MATERIALS = {
     'night_sky': R('090a14', '10141f', '151d28', '202e37', '323353', '484a77'),
     'deep_shadow': R('090a14', '10141f', '151d28', '2e222f'),
     'sand': R('4c3e24', '966c6c', 'ab947a', 'e6904e', 'fbb954', 'fdcbb0'),
+    # everyday clothing (modern and grounded shows)
+    'denim': R('090a14', '323353', '484a77', '4d65b4', '8fd3ff'),
+    'suit_charcoal': R('090a14', '151d28', '202e37', '313638', '374e4a'),
+    'suit_navy': R('090a14', '10141f', '323353', '484a77', '4d65b4'),
+    'shirt_white': R('7f708a', '9babb2', 'c7dcd0', 'ffffff'),
+    'tee_red': R('45293f', '6e2727', 'b33831', 'ea4f36', 'f57d4a'),
+    'tee_green': R('202e37', '374e4a', '547e64', '92a984', 'b2ba90'),
+    'jacket_brown': R('151d28', '4c3e24', '7a3045', '9e4539', 'cd683d'),
+    'jacket_leather': R('090a14', '151d28', '2e222f', '45293f', '694f62'),
+    'police_tan': R('4c3e24', '966c6c', 'ab947a', 'e6904e', 'fbb954'),
+    'hair_black': R('090a14', '10141f', '151d28', '2e222f', '3e3546'),
+    'hair_red': R('45293f', '6e2727', 'b33831', 'ea4f36', 'f57d4a'),
+    # everyday places and things
+    'concrete': R('202e37', '313638', '625565', '7f708a', '9babb2', 'c7dcd0'),
+    'asphalt': R('090a14', '10141f', '151d28', '202e37', '313638'),
+    'brick': R('2e222f', '45293f', '6e2727', '7a3045', '9e4539', 'cd683d'),
+    'glass': R('202e37', '0b5e65', '0b8a8f', '4d9be6', '8fd3ff', 'ffffff'),
+    'plastic_white': R('7f708a', '9babb2', 'c7dcd0', 'ffffff'),
+    'screen': R('0b5e65', '0eaf9b', '30e1b9', '8ff8e2', 'ffffff'),
+    'chrome': R('202e37', '313638', '7f708a', '9babb2', 'c7dcd0', 'ffffff'),
+    'car_red': R('10141f', '6e2727', 'ae2334', 'e83b3b', 'f68181'),
+    'car_black': R('090a14', '10141f', '151d28', '202e37', '625565'),
+    'car_cream': R('966c6c', 'ab947a', 'e6904e', 'fbb954', 'fdcbb0'),
+    'grass': R('10141f', '165a4c', '239063', '1ebc73', '91db69'),
+    'field_dry': R('4c3e24', '676633', 'a2a947', 'd5e04b', 'fbff86'),
+    'sky_day': R('4d65b4', '4d9be6', '8fd3ff', 'c7dcd0'),
+    'neon_pink': R('831c5d', 'c32454', 'f04f78', 'ed8099', 'fdcbb0'),
 }
 
 _M = np.array(MASTER, np.int32)

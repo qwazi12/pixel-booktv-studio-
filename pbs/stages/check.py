@@ -29,14 +29,16 @@ def run(ep, final=None):
     if ep.cfg.get('cast') is not None:
         bad_mood = [s['id'] for s in ep.cfg['shots'] if s.get('mood') not in MOODS]
         res['every_shot_has_a_mood'] = (not bad_mood, 'missing or unknown mood: ' + ', '.join(bad_mood) if bad_mood else 'all shots name a mood')
-        src = (ep.dir / 'shots.py').read_text()
-        # characters named in a call, or as the first item of a (name, x, ...) loop tuple
-        used = set(re.findall(r"(?:side_char|front_char|front_walk)\('([a-z0-9_]+)'", src))
-        used |= set(re.findall(r"\('([a-z][a-z0-9_]*)',\s*\d", src))
+        if ep.templated(): used = ep.characters_used()
+        else:
+            src = (ep.dir / 'shots.py').read_text()
+            # characters named in a call, or as the first item of a (name, x, ...) loop tuple
+            used = set(re.findall(r"(?:side_char|front_char|front_walk)\('([a-z0-9_]+)'", src))
+            used |= set(re.findall(r"\('([a-z][a-z0-9_]*)',\s*\d", src))
         cast = ep.cfg['cast']
         missing = sorted(n for n in used if n not in cast)
-        badmat = sorted(f"{n}.{k}" for n, c in cast.items() if c.get('engine') == 'doll'
-                        for k in ('skin', 'robe', 'hair', 'trim') if c.get(k) not in MATERIALS)
+        badmat = sorted(f"{n}.{k}" for n, c in cast.items() if c.get('engine', 'doll') == 'doll'
+                        for k in ('skin', 'robe', 'hair', 'trim', 'top', 'bottom', 'inner', 'shoes') if k in c and c[k] not in MATERIALS)
         res['every_character_has_a_cast_entry'] = (not missing and not badmat,
             f"{len(used)} characters found; missing: {missing or 'none'}; unknown materials: {badmat or 'none'}")
         # value contrast (rules 23-25): parts of each character, and each figure against its background

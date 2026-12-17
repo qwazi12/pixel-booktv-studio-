@@ -16,7 +16,21 @@ in code. No paid services.
 ```
 python -m pbs build episodes/foundation_v2     # version 2, the original look
 python -m pbs build episodes/foundation_v3     # version 3: paper-doll characters, locked palette, moods
+python -m pbs build episodes/reacher_killing_floor_test   # any show: templates + a show pack, no episode code
 ```
+
+## Any show: show packs and templates
+- `shows/<name>/show.json`: the show's cast (each character as palette materials and kinds: skin, hair and hair style,
+  top and top kind, bottom and bottom kind, shoes, build), its sets (a kit plus options), and its music (root, mode, tempo).
+- `pbs/templates.py`: the shot types every show shares: `establish`, `walk`, `stand` (with gestures: point, raise,
+  reach, talk), `talk`, `closeup`, `versus` (book and show side by side) and `title`.
+- `pbs/library/kits.py`: set kits: `street`, `diner`, `office`, `country_road`, `backdrop` (sky and time of day as options).
+- `pbs/library/character.py`: one paper-doll character for every show: shirts, jackets, robes, trousers, skirts,
+  hair styles, beards, and gestures with wind-up and overshoot.
+- `pbs/library/autoscore.py`: score and sound effects read from the shot list (whoosh on cuts, footsteps on walks,
+  thuds on gestures, chimes on tags and titles).
+- An episode that uses templates only needs `episode.json` (lines with their facts, sources, cues and the shot list).
+- `python -m pbs palette` draws the live palette next to the candidate palette for review.
 Output: `build/<episode>/<episode>.mp4` (1920x1080, 30 fps). On a 4-core machine each takes about 3 minutes.
 
 Stages run in this order and can be run on their own with `--stages`:

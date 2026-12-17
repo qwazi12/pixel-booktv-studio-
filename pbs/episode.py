@@ -8,6 +8,15 @@ class Episode:
         self.cfg = json.loads((self.dir / 'episode.json').read_text())
         self.build = Path(build or (Path('build') / self.dir.name)).resolve()
         self.build.mkdir(parents=True, exist_ok=True)
+        self.show = None
+        if self.cfg.get('show'):   # a show pack: cast, sets, moods and music shared by every episode of that show
+            sp = Path(self.cfg['show'])
+            sp = sp if sp.is_absolute() else (Path.cwd() / sp)
+            if not sp.exists(): sp = self.dir / self.cfg['show']
+            self.show = json.loads((sp / 'show.json').read_text())
+            self.cfg.setdefault('cast', self.show.get('cast', {}))
+
+    def templated(self): return all('template' in s for s in self.cfg['shots'])
 
     def module(self, name):
         key = f'pbs_ep_{self.dir.name}_{name}'
@@ -27,9 +36,13 @@ class Episode:
 
     def shot_table(self):
         """[(start, end, function, extra_args, mood)] in time order, from the shot list in episode.json."""
-        cues = self.cues(); shots = self.module('shots'); out = []
+        cues = self.cues(); out = []
+        shots = None if self.templated() else self.module('shots')
+        from pbs import templates
         for s in self.cfg['shots']:
             a, b = self.resolve_time(s['start'], cues), self.resolve_time(s['end'], cues)
+            if 'template' in s:
+                out.append((a, b, templates.make(s, self.show), [b - a], s.get('mood', 'day'))); continue
             args = []
             for arg in s.get('args', []):
                 if arg == 'dur': args.append(b - a)
@@ -42,3 +55,16 @@ class Episode:
         """Hand the episode's cast (which materials each character wears) to the character library."""
         from pbs.library import scene
         scene.state['cast'] = self.cfg.get('cast', {})
+
+    def characters_used(self):
+        """Every cast name a templated shot list puts on screen."""
+        names = set()
+        def walk(v):
+            if isinstance(v, dict):
+                for k, x in v.items():
+                    if k in ('who', 'a', 'b') and isinstance(x, str): names.add(x)
+                    else: walk(x)
+            elif isinstance(v, list):
+                for x in v: walk(x)
+        for s in self.cfg['shots']: walk(s.get('params', {}))
+        return names

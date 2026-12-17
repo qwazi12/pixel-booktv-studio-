@@ -27,3 +27,11 @@ def figure_vs_background(with_chars, without_chars):
     if m.sum() < 200: return None, int(m.sum())
     la, lb = lstar(a[m].astype(np.uint8)), lstar(b[m].astype(np.uint8))
     return float(abs(np.median(la) - np.median(lb))), int(m.sum())
+
+def figure_coverage(with_chars, without_chars, gap=MIN_FIGURE_GAP):
+    """Share of figure pixels that differ from the pixel behind them by at least `gap` L*."""
+    a = np.asarray(with_chars, np.int16); b = np.asarray(without_chars, np.int16)
+    m = np.abs(a - b).sum(-1) > 24
+    if m.sum() < 200: return None
+    la, lb = lstar(a[m].astype(np.uint8)), lstar(b[m].astype(np.uint8))
+    return float((np.abs(la - lb) >= gap).mean())

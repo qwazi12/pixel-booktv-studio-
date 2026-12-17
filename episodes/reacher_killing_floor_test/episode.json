@@ -1,0 +1,302 @@
+{
+  "title": "Reacher: Killing Floor vs the series (30-second test, templates only)",
+  "show": "shows/reacher",
+  "voice": {
+    "engine": "kokoro",
+    "voice": "am_michael",
+    "speed": 1.15
+  },
+  "lead_in": 0.4,
+  "tail": 0.8,
+  "sources": {
+    "f1": "Lee Child, Killing Floor (1997): Reacher arrives in Margrave, Georgia and is arrested for murder in a diner; Finlay and Roscoe are Margrave police.",
+    "f2": "Empire, 'Reacher: Lee Child Explains Neagley's Bigger Role On TV': Neagley 'notably isn't featured in first novel Killing Floor, which provided the basis for Season 1' but has been in the show 'from the very beginning'. https://empireonline.com/tv/news/reacher-lee-child-explains-neagley-bigger-role-exclusive"
+  },
+  "lines": [
+    {
+      "id": "l1",
+      "gap_after": 0.25,
+      "facts": [
+        "f1"
+      ],
+      "text": "A drifter walks into a small Georgia town."
+    },
+    {
+      "id": "l2",
+      "gap_after": 0.25,
+      "facts": [
+        "f1"
+      ],
+      "text": "Minutes later, the police arrest him in a diner. For murder."
+    },
+    {
+      "id": "l3",
+      "gap_after": 0.3,
+      "facts": [
+        "f1"
+      ],
+      "text": "That's Jack Reacher, in Lee Child's first novel, Killing Floor."
+    },
+    {
+      "id": "l4",
+      "gap_after": 0.25,
+      "facts": [
+        "f1"
+      ],
+      "text": "In the book, he cracks the case with two local cops."
+    },
+    {
+      "id": "l5",
+      "gap_after": 0.2,
+      "facts": [
+        "f2"
+      ],
+      "text": "The series brings in an old army friend, Frances Neagley."
+    },
+    {
+      "id": "l6",
+      "gap_after": 0.25,
+      "facts": [
+        "f2"
+      ],
+      "text": "She isn't in Killing Floor at all."
+    },
+    {
+      "id": "l7",
+      "gap_after": 0.0,
+      "facts": [
+        "f1",
+        "f2"
+      ],
+      "text": "Same town. Same arrest. One extra ally."
+    }
+  ],
+  "cues": {
+    "c2": {
+      "at": "l2.start",
+      "offset": -0.1
+    },
+    "c3": {
+      "at": "l3.start",
+      "offset": -0.1
+    },
+    "c4": {
+      "at": "l4.start",
+      "offset": -0.1
+    },
+    "c5": {
+      "at": "l5.start",
+      "offset": -0.1
+    },
+    "c7": {
+      "at": "l7.start",
+      "offset": -0.1
+    },
+    "c6": {
+      "at": "l6.start",
+      "offset": -0.1
+    }
+  },
+  "shots": [
+    {
+      "id": "r1",
+      "start": 0.0,
+      "end": 2.0,
+      "serves": "l1",
+      "mood": "day",
+      "template": "establish",
+      "purpose": "Open road into town: where he comes from",
+      "params": {
+        "set": "road",
+        "tag": "MARGRAVE",
+        "sub": "GEORGIA",
+        "move": "pan_right"
+      }
+    },
+    {
+      "id": "r2",
+      "start": 2.0,
+      "end": "cue:c2",
+      "serves": "l1",
+      "mood": "day",
+      "template": "walk",
+      "purpose": "Reacher walks in alone: the drifter",
+      "params": {
+        "set": "road",
+        "who": "reacher",
+        "from": 300,
+        "to": 470
+      }
+    },
+    {
+      "id": "r3",
+      "start": "cue:c2",
+      "end": "cue:c3",
+      "serves": "l2",
+      "mood": "day",
+      "template": "stand",
+      "purpose": "Diner: the cop points at him on 'arrest'",
+      "params": {
+        "set": "diner",
+        "move": "push",
+        "focus": 330,
+        "figures": [
+          {
+            "who": "reacher",
+            "x": 300,
+            "pose": "idle"
+          },
+          {
+            "who": "roscoe",
+            "x": 372,
+            "flip": true,
+            "pose": "point",
+            "at": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "r4",
+      "start": "cue:c3",
+      "end": "cue:c4",
+      "serves": "l3",
+      "mood": "day",
+      "template": "closeup",
+      "purpose": "Character card: close on Reacher against a plain backdrop as he is named",
+      "params": {
+        "set": "title",
+        "who": "reacher",
+        "x": 320,
+        "tag": "JACK REACHER",
+        "sub": "KILLING FLOOR, 1997"
+      }
+    },
+    {
+      "id": "r5",
+      "start": "cue:c4",
+      "end": "cue:c5",
+      "serves": "l4",
+      "mood": "day",
+      "template": "stand",
+      "purpose": "Book: Reacher works the case with Finlay and Roscoe",
+      "params": {
+        "set": "station",
+        "move": "push",
+        "focus": 320,
+        "tag": "THE BOOK",
+        "figures": [
+          {
+            "who": "reacher",
+            "x": 270,
+            "pose": "talk"
+          },
+          {
+            "who": "finlay",
+            "x": 340,
+            "flip": true,
+            "pose": "idle"
+          },
+          {
+            "who": "roscoe",
+            "x": 395,
+            "flip": true,
+            "pose": "idle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "r6",
+      "start": "cue:c5",
+      "end": "cue:c6",
+      "serves": "l5",
+      "mood": "day",
+      "template": "versus",
+      "purpose": "Book vs show side by side: Neagley appears only on the show side",
+      "params": {
+        "left": {
+          "label": "BOOK",
+          "set": "station",
+          "focus": 320,
+          "figures": [
+            {
+              "who": "reacher",
+              "x": 300
+            },
+            {
+              "who": "finlay",
+              "x": 345,
+              "flip": true
+            }
+          ]
+        },
+        "right": {
+          "label": "SHOW",
+          "set": "station",
+          "focus": 320,
+          "figures": [
+            {
+              "who": "reacher",
+              "x": 290
+            },
+            {
+              "who": "neagley",
+              "x": 345,
+              "flip": true,
+              "pose": "raise",
+              "at": 0.6
+            }
+          ]
+        },
+        "highlight": {
+          "at": 1.6,
+          "label": "NEAGLEY",
+          "sub": "NOT IN THE BOOK",
+          "dx": 40
+        }
+      }
+    },
+    {
+      "id": "r6b",
+      "start": "cue:c6",
+      "end": "cue:c7",
+      "serves": "l6",
+      "mood": "day",
+      "template": "closeup",
+      "purpose": "Close on Neagley: the character the book does not have",
+      "params": {
+        "set": "station",
+        "who": "neagley",
+        "x": 320,
+        "flip": true,
+        "tag": "FRANCES NEAGLEY",
+        "sub": "SHOW ONLY"
+      }
+    },
+    {
+      "id": "r7",
+      "start": "cue:c7",
+      "end": "total",
+      "serves": "l7",
+      "mood": "day",
+      "template": "title",
+      "purpose": "Close on the takeaway",
+      "params": {
+        "text": "ONE EXTRA ALLY",
+        "sub": "REACHER: BOOK VS SHOW",
+        "badges": [
+          [
+            "BOOK",
+            "car_cream"
+          ],
+          [
+            "SHOW",
+            "robe_blue"
+          ]
+        ],
+        "fade_out": true
+      }
+    }
+  ]
+}

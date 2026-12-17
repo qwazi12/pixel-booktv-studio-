@@ -29,15 +29,23 @@ def _hiding(shots):
 def part_gaps(ep):
     out = []
     for name, c in ep.cfg.get('cast', {}).items():
-        if c.get('engine') != 'doll': continue
-        L = {k: ramp_mid(PAL.MATERIALS[c[k]]) for k in ('skin', 'robe', 'hair')}
-        for a, b in (('skin', 'robe'), ('hair', 'robe'), ('skin', 'hair')):
+        if c.get('engine', 'doll') != 'doll': continue
+        cloth = 'top' if 'top' in c else 'robe'
+        L = {k: ramp_mid(PAL.MATERIALS[c[k]]) for k in ('skin', 'hair')}; L['clothes'] = ramp_mid(PAL.MATERIALS[c[cloth]])
+        for a, b in (('skin', 'clothes'), ('hair', 'clothes'), ('skin', 'hair')):
             g = abs(L[a] - L[b]); out.append((name, f'{a}/{b}', g, g >= MIN_PART_GAP))
     return out
 
 def figure_gaps(ep, samples=(0.3, 0.7)):
     from pbs.stages import compose
-    shots = ep.module('shots'); state = _hiding(shots)
+    from pbs.library import scene
+    if ep.templated():
+        state = {}
+        class _S(dict):
+            def __setitem__(self, k, v): scene.state['hide_chars'] = v
+        state = _S()
+    else:
+        shots = ep.module('shots'); state = _hiding(shots)
     compose.setup(ep); rows = []
     for (a, b, fn, args, mood), s in zip(compose.SHOTS, ep.cfg['shots']):
         gaps = []

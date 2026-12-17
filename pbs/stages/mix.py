@@ -6,7 +6,9 @@ from pbs.library.sound import Sound, SR
 def run(ep):
     cues, sched = ep.cues(), ep.schedule()
     S = Sound(cues['total'])
-    ep.module('sound').design(S, cues, sched)
+    if (ep.dir / 'sound.py').exists(): ep.module('sound').design(S, cues, sched)
+    else:
+        from pbs.library import autoscore; autoscore.design(S, cues, sched, ep)
     vo = np.zeros(S.N)
     for l in sched:
         a, sr = sf.read(str(ep.build / f"{l['id']}.wav"))

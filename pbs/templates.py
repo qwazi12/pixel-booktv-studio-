@@ -1,0 +1,210 @@
+# Shot templates: the reusable shots an episode's shot list is made of. An episode names a template and its
+# parameters; the show pack supplies the cast and sets. No episode code needed (episode.json only).
+#
+#   establish  set, tag/sub, move (push | pull | pan_left | pan_right), focus x
+#   walk       set, who, from/to x, carry, move (follow), others [{who, x, flip, pose}]
+#   stand      set, figures [{who, x, flip, pose: idle | point | raise | reach | talk | fist, at}], move, tag
+#   talk       set, a, b (two figures facing), who_talks: [[t0, t1, 'a'|'b'], ...]
+#   closeup    set, who, flip (head and shoulders, big), blink at
+#   versus     left {label, set, figures}, right {label, set, figures}, highlight (who on the right is new)
+#   title      text, sub, badges [[label, material]], set
+import math, functools
+import numpy as np
+from PIL import Image, ImageDraw
+from pbs.engine.pix import text_img, clamp, lin, ease_io, ease_out, step12, BAYER4
+from pbs.engine import palette as PAL
+from pbs.library import kits, scene
+from pbs.library.character import Character, walk_pose, idle_pose, gesture_pose
+
+W, H = 480, 270
+
+# ------------------------------------------------------------------ shared helpers
+def lay(img, p, cam0): return (img, p, img.width / 2 - cam0[0] * p, img.height / 2 - cam0[1] * p)
+def canvas(w, h): return Image.new('RGBA', (w, h), (0, 0, 0, 0))
+def stepped(x): return math.floor(clamp(x) * 4) / 4          # 4-step fade, pixel-faithful
+
+def fade_img(img, a):
+    if a >= 1: return img
+    if a <= 0: return None
+    arr = np.array(img); h, w = arr.shape[:2]
+    th = np.tile(BAYER4, (h // 4 + 1, w // 4 + 1))[:h, :w]; arr[th > a, 3] = 0
+    return Image.fromarray(arr)
+
+def tag(label, sub=None):
+    fg, dim, bg, edge = PAL.MATERIALS['shirt_white'][2], PAL.MATERIALS['metal'][3], PAL.MATERIALS['night_sky'][1], PAL.MATERIALS['gold'][3]
+    t1 = text_img(label, fg); w = t1.width + 10
+    t2 = text_img(sub, dim) if sub else None
+    if t2: w = max(w, t2.width + 10)
+    h = 20 + (16 if t2 else 0)
+    im = Image.new('RGBA', (w, h), tuple(bg) + (235,)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 1, h - 1), fill=tuple(edge))
+    im.alpha_composite(t1, (6, 2))
+    if t2: im.alpha_composite(t2, (6, 17))
+    return im
+
+def badge(label, mat):
+    t = text_img(label, (255, 255, 255), shadow=None); im = Image.new('RGBA', (t.width + 12, 20), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, im.width - 1, 19), radius=4, fill=tuple(PAL.MATERIALS[mat][2]) + (255,), outline=(255, 255, 255, 255))
+    im.alpha_composite(t, (6, 1)); return im
+
+@functools.lru_cache(maxsize=64)
+def _set(key):
+    import json
+    return kits.build(json.loads(key))
+
+def get_set(show, name):
+    import json
+    return _set(json.dumps(show['sets'][name], sort_keys=True))
+
+_chars = {}
+def figure(show, who, pose, s=1.6, blink=False):
+    """A cast member's frame. Honours the episode mood and the check stage's 'hide characters' switch."""
+    spec = show['cast'][who]
+    key = (who, s)
+    if key not in _chars: _chars[key] = Character(spec, s=s)
+    img, anchor = _chars[key].frame(pose, blink=blink)
+    img = PAL.apply_mood(img, scene.state.get('mood', 'day'))
+    im = Image.fromarray(np.ascontiguousarray(img))
+    if scene.state.get('hide_chars'):
+        blankim = Image.new('RGBA', im.size, (0, 0, 0, 0)); bb = im.getbbox()
+        if bb: blankim.putpixel((bb[0], bb[1]), (0, 0, 0, 1)); blankim.putpixel((bb[2] - 1, bb[3] - 1), (0, 0, 0, 1))
+        im = blankim
+    return im, anchor
+
+def put(cv, img_anchor, x, ground_y, flip=False):
+    img, (ax, ay) = img_anchor
+    if flip: img = img.transpose(Image.FLIP_LEFT_RIGHT); ax = img.width - ax
+    cv.alpha_composite(img, (int(round(x - ax)), int(round(ground_y - ay))))
+
+def pose_for(f, t):
+    """A figure's pose at time t: idle, walk, or a gesture that starts at f['at'] and takes 0.5 s."""
+    kind = f.get('pose', 'idle'); tt = step12(t)
+    if kind == 'idle': return idle_pose(tt)
+    if kind == 'walk': return walk_pose(int(tt * 12 / 1.5) % 8)
+    if kind == 'talk': return gesture_pose('talk', 1.0, tt)
+    return gesture_pose(kind, (tt - f.get('at', 0.3)) / 0.5, tt)
+
+def camera(set_, move, t, dur, focus=None):
+    cx, cy = focus if focus else set_.cam0
+    k = ease_io(lin(t, 0, dur))
+    if move == 'push': return (cx, cy, 1.0 + 0.12 * k)
+    if move == 'pull': return (cx, cy, 1.12 - 0.12 * k)
+    if move == 'pan_left': return (cx + 40 - 80 * k, cy, 1.05)
+    if move == 'pan_right': return (cx - 40 + 80 * k, cy, 1.05)
+    return (cx, cy, 1.0)
+
+def layers(set_, act=None):
+    out = [lay(img, p, set_.cam0) for img, p in set_.layers]
+    if act is not None: out.append(lay(act, 1.0, set_.cam0))
+    return out
+
+def action_layer(set_):
+    img, _ = set_.layers[-1]; return canvas(img.width, img.height)
+
+def ui_tag(p, t):
+    if not p.get('tag'): return []
+    a = stepped(lin(t, 0.1, 0.4)); im = fade_img(tag(p['tag'], p.get('sub')), a)
+    return [(im, 10, 10)] if im else []
+
+GRADE = {'day': dict(gain=(1.0, 1.0, 1.0), lift=(0, 0, 0), bloom=0.35), 'dusk': dict(gain=(1.04, 0.96, 0.98), lift=(6, 0, 4), bloom=0.5),
+         'night': dict(gain=(0.95, 0.97, 1.05), lift=(0, 0, 8), bloom=0.7), 'dawn': dict(gain=(1.03, 0.98, 0.96), lift=(4, 2, 0), bloom=0.45)}
+
+def finish(shot, set_spec, **kw):
+    g = GRADE.get(set_spec.get('time', 'day'), GRADE['day'])
+    return dict(shot, **{k: v for k, v in g.items() if k not in shot}, **kw)
+
+# ------------------------------------------------------------------ templates
+def establish(t, dur, p, show):
+    st = get_set(show, p['set'])
+    return finish(dict(layers=layers(st), cam=camera(st, p.get('move', 'push'), t, dur, p.get('focus')), ui=ui_tag(p, t)), show['sets'][p['set']])
+
+def walk(t, dur, p, show):
+    st = get_set(show, p['set']); act = action_layer(st)
+    x0, x1 = p['from'], p['to']; flip = x1 < x0
+    u = ease_out(lin(t, 0, dur * p.get('walk_part', 1.0)))
+    x = x0 + (x1 - x0) * u
+    walking = u < 1
+    pose = walk_pose(int(step12(t) * 12 / 1.5) % 8) if walking else idle_pose(step12(t))
+    if p.get('carry'): pose['carry'] = True
+    for o in p.get('others', []): put(act, figure(show, o['who'], pose_for(o, t)), o['x'], st.ground, o.get('flip', False))
+    put(act, figure(show, p['who'], pose), x, st.ground, flip)
+    cx, cy = st.cam0
+    cam = (cx + (x - cx) * 0.75, cy, p.get('zoom', 1.1)) if p.get('move', 'follow') == 'follow' else camera(st, p['move'], t, dur)
+    return finish(dict(layers=layers(st, act), cam=cam, ui=ui_tag(p, t)), show['sets'][p['set']])
+
+def stand(t, dur, p, show):
+    st = get_set(show, p['set']); act = action_layer(st)
+    for f in p['figures']:
+        put(act, figure(show, f['who'], pose_for(f, t), blink=0 < (t - f.get('blink', 1.3)) < 0.08), f['x'], st.ground, f.get('flip', False))
+    focus = p.get('focus'); focus = (focus, st.cam0[1]) if isinstance(focus, (int, float)) else focus
+    return finish(dict(layers=layers(st, act), cam=camera(st, p.get('move', 'push'), t, dur, focus), ui=ui_tag(p, t)), show['sets'][p['set']])
+
+def talk(t, dur, p, show):
+    figs = [dict(who=p['a'], x=p.get('ax', st_x(p, -40)), flip=False), dict(who=p['b'], x=p.get('bx', st_x(p, 40)), flip=True)]
+    for f, side in zip(figs, 'ab'):
+        speaking = any(a <= t < b and s == side for a, b, s in p.get('who_talks', [[0, dur, 'a']]))
+        f['pose'] = 'talk' if speaking else 'idle'
+    return stand(t, dur, dict(p, figures=figs), show)
+
+def st_x(p, dx): return p.get('center', 320) + dx
+
+def closeup(t, dur, p, show):
+    st = get_set(show, p['set']); act = action_layer(st)
+    s = 4.0
+    big = figure(show, p['who'], idle_pose(step12(t)), s=s, blink=0 < (t - p.get('blink', 1.0)) < 0.08)
+    x = p.get('x', st.cam0[0]); cy = st.cam0[1] - 10
+    # the head centre sits about 40.7*s above the feet; put it a little above the middle of the frame
+    put(act, big, x, cy - 15 + 40.7 * s, p.get('flip', False))
+    k = ease_io(lin(t, 0, dur))
+    return finish(dict(layers=layers(st, act), cam=(x, cy, 1.0 + 0.06 * k), ui=ui_tag(p, t)), show['sets'][p['set']])
+
+def _panel(side, t, show, w):
+    st = get_set(show, side['set']); act = action_layer(st)
+    for f in side['figures']:
+        fig = figure(show, f['who'], pose_for(f, t))
+        put(act, fig, f['x'], st.ground, f.get('flip', False))
+    frame = canvas(st.layers[-1][0].width, 300)
+    for img, _ in st.layers: frame.alpha_composite(img, (0, 0)) if img.width == frame.width else frame.alpha_composite(img.crop((0, 0, frame.width, 300)))
+    frame.alpha_composite(act)
+    cx = side.get('focus', st.cam0[0]); y0 = st.ground - 200
+    return frame.crop((int(cx - w / 2), y0, int(cx + w / 2), y0 + 270))
+
+def versus(t, dur, p, show):
+    half = W // 2
+    left, right = _panel(p['left'], t, show, half - 2), _panel(p['right'], t, show, half - 2)
+    out = canvas(W, H); out.alpha_composite(left, (0, 0)); out.alpha_composite(right, (half + 2, 0))
+    d = ImageDraw.Draw(out); d.rectangle((half - 2, 0, half + 1, H), fill=tuple(PAL.MATERIALS['gold'][3]) + (255,))
+    ui = []
+    a = stepped(lin(t, 0.1, 0.4))
+    if a > 0:
+        ui.append((fade_img(badge(p['left']['label'], p['left'].get('badge', 'car_cream')), a), 10, 10))
+        ui.append((fade_img(badge(p['right']['label'], p['right'].get('badge', 'robe_blue')), a), half + 12, 10))
+    hl = p.get('highlight')
+    if hl and t > hl.get('at', 1.0):
+        k = stepped(lin(t, hl['at'], hl['at'] + 0.3)); lab = fade_img(tag(hl['label'], hl.get('sub')), k)
+        if lab: ui.append((lab, half + 12 + hl.get('dx', 0), 214))
+    bg = (out, 1.0, out.width / 2 - 240, out.height / 2 - 135)
+    return dict(layers=[bg], cam=(240, 135, 1.0), ui=ui, gain=(1, 1, 1), lift=(0, 0, 0), bloom=0.35)
+
+def title(t, dur, p, show):
+    st = get_set(show, p.get('set', 'title'))
+    ui = []
+    a = stepped(lin(t, 0.15, 0.6)); tx = text_img(p['text'], tuple(PAL.MATERIALS['shirt_white'][3]), scale=2)
+    if a > 0: ui.append((fade_img(tx, a), (W - tx.width) // 2, 92))
+    if p.get('sub'):
+        s2 = text_img(p['sub'], tuple(PAL.MATERIALS['metal'][3])); a2 = stepped(lin(t, 0.5, 0.9))
+        if a2 > 0: ui.append((fade_img(s2, a2), (W - s2.width) // 2, 138))
+    bx = None
+    for i, (label, mat) in enumerate(p.get('badges', [])):
+        b = badge(label, mat); a3 = stepped(lin(t, 0.9 + 0.2 * i, 1.2 + 0.2 * i))
+        if bx is None: bx = (W - sum(badge(l, m).width + 10 for l, m in p['badges'])) // 2
+        if a3 > 0: ui.append((fade_img(b, a3), bx, 170))
+        bx += b.width + 10
+    fo = clamp((t - (dur - 0.6)) / 0.6) if p.get('fade_out') else 0
+    return finish(dict(layers=layers(st), cam=camera(st, p.get('move', 'pull'), t, dur), ui=ui, fade_out=fo), show['sets'][p.get('set', 'title')])
+
+TEMPLATES = {'establish': establish, 'walk': walk, 'stand': stand, 'talk': talk, 'closeup': closeup, 'versus': versus, 'title': title}
+
+def make(shot, show):
+    fn = TEMPLATES[shot['template']]; params = shot.get('params', {})
+    def run(t, dur): return fn(t, dur, params, show)
+    return run

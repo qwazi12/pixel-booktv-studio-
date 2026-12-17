@@ -37,9 +37,12 @@ def main(argv=None):
     s.add_argument('--build-dir')
     k = sub.add_parser('contrast'); k.add_argument('episode'); k.add_argument('--build-dir')
     c = sub.add_parser('components'); c.add_argument('--out', default='out/components'); c.add_argument('which', nargs='*')
+    pp = sub.add_parser('palette'); pp.add_argument('--out', default='out/palette_review.png')
     sub.add_parser('doctor')
     a = ap.parse_args(argv)
     if a.cmd == 'doctor': sys.exit(0 if doctor() else 1)
+    if a.cmd == 'palette':
+        from pbs import palette_sheet; palette_sheet.run(a.out); return
     if a.cmd == 'components':
         from pbs import components; components.run(a.out, a.which or None); return
     from pbs.episode import Episode
