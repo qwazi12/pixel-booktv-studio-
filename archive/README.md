@@ -1,0 +1,41 @@
+# Pixel Book-vs-Show Studio: archive
+
+This `archive/` folder in the repo mirrors Boah's master project folder `/mnt/project-files/pixel-studio/` (paths below are relative to it). Held out of this public copy: the two Dune videos (over 100 MB, see VIDEO_LOCATIONS.md), the repo snapshot and bundle (this repo already holds them), and the screenshots and reference videos Boah sent (other people's content; listed in inputs-from-boah/LINKS.md).
+
+
+Everything about Boah's pixel-art book-vs-TV-show studio, collected Dec 17, 2026. New pixel studio material goes in this folder from now on.
+
+- Folder: `/mnt/project-files/pixel-studio/`
+- Code repo (public): https://github.com/qwazi12/pixel-booktv-studio- (clone: `git clone https://github.com/qwazi12/pixel-booktv-studio-.git`)
+- Build a video: `python -m pbs build episodes/foundation_v3` (setup steps in the repo README; needs ffmpeg, GNU Unifont and the Kokoro voice model)
+- Google Drive folder "Pixel Studio - Dune test": https://drive.google.com/drive/folders/1JHivjj7xRJiXLQqKbdPtmsU0cN44Athp
+
+## Read in this order
+1. `00-start-here/CATCH-UP-PROMPT.md`: paste into another agent.
+2. `decisions-and-open-questions/DECISIONS_AND_OPEN_QUESTIONS.md`: what's decided, where the build stands, what waits on Boah.
+3. `research/REPOS_AND_REFERENCES.md`: research summary.
+4. `chats/02-thread-pixel-studio-main.md`: the main build thread, word for word.
+5. `videos/foundation-v3/foundation_pixel_v3_standard.mp4`: the approved standard look.
+
+## What's where
+| Folder | Contents |
+|---|---|
+| `00-start-here/` | This index, the catch-up prompt, the audit of every source searched (`AUDIT.md`). |
+| `videos/foundation-v1/` | `foundation_pixel_test.mp4`: first 30 s test (Dec 16). Rejected: no limbs, weak story. |
+| `videos/foundation-v2/` | `foundation_pixel_v2.mp4`: rebuild with limbs, walk cycles, camera, Kokoro voice (31.7 s). |
+| `videos/foundation-v3/` | `foundation_pixel_v3.mp4` (paper-doll characters, locked palette), `_contrast_fix`, `_fixed` (faces, gestures, legs), `_standard` (tunic over trousers; **approved standard**, Dec 17). |
+| `videos/reacher-test/` | `reacher_test.mp4`: second-genre test, show pack + templates. |
+| `videos/dune-test/` | `dune_test.mp4` (first Dune cut, 1080p, 115 s; Boah disliked it), `dune_test_cut2_draft.mp4` (draft before v3 fixes; not final). |
+| `contact-sheets-and-frames/` | Frame sheets for v2, v3, v2 vs v3 fixed, v2/v3/v3-fixed side by side, Reacher, Dune, palette review. |
+| `components/` | Art engine tests C1-C8: palette, materials, head, hand, walk, tile, light, moods, paper-doll walk. |
+| `source-code/` | `foundation-v1/` and `foundation-v2/` scripts as first made; `foundation-v3-components/`; `repo-snapshot/` (repo at commit d28dc3e); `pixel-booktv-studio-_full-history.bundle` (full git history: `git clone <bundle> pbs`). |
+| `storyboards-and-checklists/` | Foundation v2 storyboard and production-ready checklist; Dune storyboard with sources. |
+| `research/` | Research summary, style bible (21 rules), PixelLab docs notes (2 parts), session working notes for the build thread and Room 42 breakdown. |
+| `chats/` | 00 main-channel pixel messages; 01 Room 42 breakdown thread; 02 main build thread; 03 past-session search excerpts; 04 pixel parts of the production-company plan. |
+| `inputs-from-boah/` | `LINKS.md` (every link Boah gave and why), `images/` (TikTok screenshots, palette screenshots), `videos/` (three reference TikToks he sent). |
+| `decisions-and-open-questions/` | Decisions, status, open questions, known gaps. |
+
+## Notes
+- The original copies stay at `/mnt/project-files/videos/pixel-studio/` and `/mnt/project-files/videos/room42-pixel-test/` so earlier chat attachments keep opening. This shared folder doesn't support shortcuts (symlinks), so these are copies.
+- Uploads also remain in `/mnt/project-files/uploads/hearth/` under their file ids.
+- Videos over 100 MB can't go into a normal GitHub push; they live only here.

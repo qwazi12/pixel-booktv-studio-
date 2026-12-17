@@ -1,0 +1,35 @@
+# Pixel studio: decisions and open questions (as of Dec 17, 2026, 20:40 UTC)
+
+## Goal
+Room 42-style book-vs-TV-show explainers, made in pixel/sprite art to stand out, produced by a code-only studio (like the manhwa studio) that works for any show. Part of Boah's plan to own a production company.
+
+## Decided (by Boah)
+- Dec 16: v1 (30 s Foundation test) not production ready: no limbs or movement, weak story, not cinematic. Benchmark is Netflix / Fern level, and the Pixel Overload video for smoothness.
+- Dec 17: the studio gets its own repo, not a branch of manhwa: qwazi12/pixel-booktv-studio- (Boah made it public).
+- Dec 17: the tool itself must produce each version, all in code.
+- Dec 17: the studio must be topic-agnostic (show packs; Foundation was only the test).
+- Dec 17: skip the Railway deploy stage for now.
+- Dec 17 03:40: fix v3 before it becomes the standard, then redo Dune.
+- Dec 17 04:38: the fixed v3 style is approved and locked as the standard ("this style is good we should lock it in"); give characters pants. Done: tunic over trousers by default, robes only when a show asks. Baseline render: videos/foundation-v3/foundation_pixel_v3_standard.mp4.
+- Dec 17 20:26: archive everything pixel in this folder; new pixel material goes here from now on.
+
+## Where the build stands
+- Repo HEAD d28dc3e. `python -m pbs build episodes/foundation_v3` passes all 10 checks, ~3 min on 4 cores.
+- Episodes in repo: foundation_v2, foundation_v3, reacher_killing_floor_test, dune_book_vs_films_test.
+- Dune: first cut (dune_test.mp4) disliked by Boah; cut2 draft made before the v3 fixes. Redo Dune to the v3 bar is pending.
+
+## Open questions waiting on Boah
+1. Which build first: (a) turn the v3 sets, lighting and effects into templates every show inherits, tested on Dune (recommended), or (b) script and shot-list automation first.
+2. Which single palette to keep: the live 68-colour palette or the 134-colour candidate (their skin ramps run in opposite orders).
+3. Art route for the library: PixelLab free trial, a hired artist, or code only.
+4. GitHub: the repo is public. Should the chats and Boah's images go into GitHub once the repo is private, or stay out of GitHub?
+5. Whether the three reference TikToks (talking-head videos) were meant for the YouTube stages (titles, packaging).
+
+## Known gaps (ranked plan from the Dec 17 tool audit)
+1. v3 look is ~600 lines of hand-written Foundation code (103 hex colours); templates for new shows are plainer.
+2. Two palettes.
+3. Emperors on an older front rig, stiff and small; no mouth movement; settlers' faces pink at night; textures too faint on a phone; rope physics and planted feet built but not used in v3.
+4. Scripts and shot lists written by hand.
+5. No thumbnail, title or captions stage.
+6. No review and scheduled publishing (dry run), no learning loop from views.
+- Production plan (Dec 17): 30 days turn v3 into templates; 60 days shared engine and launch the pixel channel with 2 episodes; 90 days one episode a week.
