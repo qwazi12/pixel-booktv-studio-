@@ -1,9 +1,9 @@
-# Pixel Book-vs-Show Studio: archive
+# Pixel Video Studio: archive
 
 This `archive/` folder in the repo mirrors Boah's master project folder `/mnt/project-files/pixel-studio/` (paths below are relative to it). Held out of this public copy: the two Dune videos (over 100 MB, see VIDEO_LOCATIONS.md), the repo snapshot and bundle (this repo already holds them), and the screenshots and reference videos Boah sent (other people's content; listed in inputs-from-boah/LINKS.md).
 
 
-Everything about Boah's pixel-art book-vs-TV-show studio, collected Dec 17, 2026. New pixel studio material goes in this folder from now on.
+Everything about Boah's pixel-art video studio: a pixel video maker for any topic (book vs show was only the first test format). Collected Dec 17, 2026. New pixel studio material goes in this folder from now on.
 
 - Folder: `/mnt/project-files/pixel-studio/`
 - Code repo (public): https://github.com/qwazi12/pixel-booktv-studio- (clone: `git clone https://github.com/qwazi12/pixel-booktv-studio-.git`)

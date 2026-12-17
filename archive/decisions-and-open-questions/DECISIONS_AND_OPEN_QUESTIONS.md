@@ -1,7 +1,7 @@
 # Pixel studio: decisions and open questions (as of Dec 17, 2026, 21:00 UTC)
 
 ## Goal
-Room 42-style book-vs-TV-show explainers, made in pixel/sprite art to stand out, produced by a code-only studio (like the manhwa studio) that works for any show. Part of Boah's plan to own a production company.
+A general pixel-art video maker for any topic (explainers, stories, recaps, history, business, anything), produced end to end in code by one reusable studio tool. Book-vs-adaptation (Room 42 style) was only the first test format and stays one format among many; nothing in the tool should assume a book, a show or an adaptation. Quality bar: Netflix/Fern-level storytelling and pixel-game smoothness (12 fps animation, easing, anticipation, overshoot). Code-only, like the manhwa studio. Part of Boah's plan to own a production company.
 
 ## Decided (by Boah)
 - Dec 16: v1 (30 s Foundation test) not production ready: no limbs or movement, weak story, not cinematic. Benchmark is Netflix / Fern level, and the Pixel Overload video for smoothness.
@@ -9,6 +9,7 @@ Room 42-style book-vs-TV-show explainers, made in pixel/sprite art to stand out,
 - Dec 17: the tool itself must produce each version, all in code.
 - Dec 17: the studio must be topic-agnostic (show packs; Foundation was only the test).
 - Dec 17: skip the Railway deploy stage for now.
+- Dec 17 21:05: it's a pixel video maker for any topic, not book vs adaptation ("Why does it have to be book vs adaptation? I just want a pixel video maker no matta the topic"). Book vs show is one format among many; the v3 improvements and every new template must not assume a book or an adaptation.
 - Dec 17 03:40: fix v3 before it becomes the standard, then redo Dune.
 - Dec 17 04:38: the fixed v3 style is approved and locked as the standard ("this style is good we should lock it in"); give characters pants. Done: tunic over trousers by default, robes only when a show asks. Baseline render: videos/foundation-v3/foundation_pixel_v3_standard.mp4.
 - Dec 17: archive this folder on GitHub (repo archive/) and Google Drive too.

@@ -1,9 +1,9 @@
 # Catch-up prompt (paste into another agent)
 
 ```
-You're picking up Boah's pixel-art book-vs-TV-show video studio. Read before doing anything.
+You're picking up Boah's pixel-art video studio, a pixel video maker for any topic. Read before doing anything.
 
-Goal: Room 42-style explainers (book vs its TV/film adaptation, 25-40 min, chaptered) made in pixel/sprite art, produced end to end in code by a reusable studio tool that works for any show. Quality bar: Netflix/Fern-level storytelling and pixel-game smoothness (12 fps animation, easing, anticipation, overshoot). It's part of his plan to own a production company.
+Goal: A general pixel-art video maker for any topic (explainers, stories, recaps, history, business, anything), produced end to end in code by one reusable studio tool. Book-vs-adaptation (Room 42 style) was only the first test format and stays one format among many; nothing in the tool should assume a book, a show or an adaptation. Quality bar: Netflix/Fern-level storytelling and pixel-game smoothness (12 fps animation, easing, anticipation, overshoot). It's part of his plan to own a production company.
 
 Sources, in this order:
 1. Master folder (if you're in Boah's Claude project): /mnt/project-files/pixel-studio/
@@ -18,7 +18,7 @@ Sources, in this order:
 
 State as of Dec 17, 2026 (21:00 UTC): Boah UNLOCKED v3 ("Unlock v3 we need to improve"); it is no longer the locked standard, though studio.json still names it as the review baseline until an improved v3 is approved. Five improvements were previewed with before/after frames (contact-sheets-and-frames/v3-improvement-previews/): 1 switch to the 134-colour candidate palette (real skin tones), 2 closer framing for a phone, 3 scene light on characters, 4 throne-room props and texture, 5 bigger lit emperors; preview switches live on git branch v3-improve-preview (PBS_PALETTE=candidate, PBS_V3_TRY=light,framing,emperors,throne). Waiting on Boah: which improvements to start, and the palette pick. Reacher and Dune show packs exist; Dune is redone only after the improved v3 is approved. Art route (PixelLab, artist, code only) still open. The repo is public until he makes it private; his screenshots and reference TikToks stay out of git until then.
 
-Rules: original art, scripts and music only (no Room 42, show or book frames or text). Spend nothing (vidIQ credits, paid APIs, PixelLab) without his yes. Don't push large videos to git. Keep passwords, codes and account numbers out of files. Save every new render, note and chat summary into the master folder's matching subfolder and update 00-start-here/README.md.
+Rules: original art, scripts and music only (no frames or text taken from other people's videos, shows or books). Spend nothing (vidIQ credits, paid APIs, PixelLab) without his yes. Don't push large videos to git. Keep passwords, codes and account numbers out of files. Save every new render, note and chat summary into the master folder's matching subfolder and update 00-start-here/README.md.
 
 First reply: in 5 lines, say where the studio stands and what you'd do next, then ask him the open question that blocks you.
 ```

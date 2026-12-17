@@ -1,6 +1,7 @@
-# Pixel Book-vs-Show Studio (`pbs`)
+# Pixel Video Studio (`pbs`)
 
-A command-line tool that turns an episode folder into a finished pixel-art explainer video (book vs TV adaptation):
+A command-line tool that turns an episode folder into a finished pixel-art video on any topic (explainers, stories,
+recaps, history, business; book vs adaptation was only the first test format):
 narration, timing, score and sound effects, picture, loudness and automatic quality checks. Everything is generated
 in code. No paid services.
 
@@ -19,11 +20,11 @@ python -m pbs build episodes/foundation_v3     # version 3: paper-doll character
 python -m pbs build episodes/reacher_killing_floor_test   # any show: templates + a show pack, no episode code
 ```
 
-## Any show: show packs and templates
-- `shows/<name>/show.json`: the show's cast (each character as palette materials and kinds: skin, hair and hair style,
+## Any topic: show packs and templates
+- `shows/<name>/show.json`: a topic or series pack (the name is historical): the cast (each character as palette materials and kinds: skin, hair and hair style,
   top and top kind, bottom and bottom kind, shoes, build), its sets (a kit plus options), and its music (root, mode, tempo).
 - `pbs/templates.py`: the shot types every show shares: `establish`, `walk`, `stand` (with gestures: point, raise,
-  reach, talk), `talk`, `closeup`, `versus` (book and show side by side) and `title`.
+  reach, talk), `talk`, `closeup`, `versus` (any two things side by side, labels set per shot) and `title`.
 - `pbs/library/kits.py`: set kits: `street`, `diner`, `office`, `country_road`, `backdrop` (sky and time of day as options).
 - `pbs/library/character.py`: one paper-doll character for every show: shirts, jackets, robes, trousers, skirts,
   hair styles, beards, and gestures with wind-up and overshoot.
