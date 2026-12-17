@@ -53,16 +53,25 @@ def _set(key):
 
 def get_set(show, name):
     import json
-    return _set(json.dumps(show['sets'][name], sort_keys=True))
+    spec = show['sets'][name]; scene.state['rim'] = spec.get('rim')
+    kit = {k: v for k, v in spec.items() if k != 'rim'}
+    return _set(json.dumps(kit, sort_keys=True))
 
 _chars = {}
-def figure(show, who, pose, s=1.6, blink=False):
+FIG = 2.0   # figure scale shared by every template: about 100 px tall in the 480x270 frame, the v3 Foundation size
+
+def figure(show, who, pose, s=FIG, blink=False):
     """A cast member's frame. Honours the episode mood and the check stage's 'hide characters' switch."""
     spec = show['cast'][who]
     key = (who, s)
     if key not in _chars: _chars[key] = Character(spec, s=s)
     img, anchor = _chars[key].frame(pose, blink=blink)
     img = PAL.apply_mood(img, scene.state.get('mood', 'day'))
+    rim = scene.state.get('rim')
+    if rim:   # rim light: the lit edge of the silhouette picks up the set's key light (v3 used this in dark rooms)
+        img = np.array(img); m = img[..., 3] > 0
+        edge = m & ~np.roll(m, -1, axis=1); edge[int(img.shape[0] * 0.8):] = False
+        img[edge, :3] = PAL.MATERIALS[rim][-1]
     im = Image.fromarray(np.ascontiguousarray(img))
     if scene.state.get('hide_chars'):
         blankim = Image.new('RGBA', im.size, (0, 0, 0, 0)); bb = im.getbbox()
@@ -92,13 +101,17 @@ def camera(set_, move, t, dur, focus=None):
     if move == 'pan_right': return (cx - 40 + 80 * k, cy, 1.05)
     return (cx, cy, 1.0)
 
+def _ground_index(set_):
+    """Index of the layer the cast stands on (parallax 1.0); layers after it are foreground (parallax over 1)."""
+    return max(i for i, (_, p) in enumerate(set_.layers) if p <= 1.0)
+
 def layers(set_, act=None):
     out = [lay(img, p, set_.cam0) for img, p in set_.layers]
-    if act is not None: out.append(lay(act, 1.0, set_.cam0))
+    if act is not None: out.insert(_ground_index(set_) + 1, lay(act, 1.0, set_.cam0))   # cast in front of the ground, behind foreground
     return out
 
 def action_layer(set_):
-    img, _ = set_.layers[-1]; return canvas(img.width, img.height)
+    img, _ = set_.layers[_ground_index(set_)]; return canvas(img.width, img.height)
 
 def ui_tag(p, t):
     if not p.get('tag'): return []
@@ -109,6 +122,7 @@ GRADE = {'day': dict(gain=(1.0, 1.0, 1.0), lift=(0, 0, 0), bloom=0.35), 'dusk': 
          'night': dict(gain=(0.95, 0.97, 1.05), lift=(0, 0, 8), bloom=0.7), 'dawn': dict(gain=(1.03, 0.98, 0.96), lift=(4, 2, 0), bloom=0.45)}
 
 def finish(shot, set_spec, **kw):
+    scene.state['rim'] = None
     g = GRADE.get(set_spec.get('time', 'day'), GRADE['day'])
     return dict(shot, **{k: v for k, v in g.items() if k not in shot}, **kw)
 
@@ -143,7 +157,7 @@ def establish(t, dur, p, show):
         wp = p['worm']; rise = lin(t, wp.get('at', 0.4), wp.get('at', 0.4) + wp.get('rise', 1.2))
         img = worm(t, 400, wp.get('body', 'stone'), wp.get('mouth', 'robe_red'), rise)
         par = wp.get('parallax', 0.6); wl = (img, par, img.width / 2 - st.cam0[0] * par + wp.get('x', 0), img.height / 2 - st.cam0[1] * par)
-        lay_.insert(len(lay_) - 1, wl)
+        lay_.insert(_ground_index(st), wl)
     cam = camera(st, p.get('move', 'push'), t, dur, p.get('focus'))
     if p.get('worm') and p['worm'].get('shake', True):
         k = lin(t, p['worm'].get('at', 0.4), p['worm'].get('at', 0.4) + 0.5)
@@ -167,7 +181,7 @@ def walk(t, dur, p, show):
 def stand(t, dur, p, show):
     st = get_set(show, p['set']); act = action_layer(st)
     for f in p['figures']:
-        put(act, figure(show, f['who'], pose_for(f, t), s=1.6 * f.get('scale', 1.0), blink=0 < (t - f.get('blink', 1.3)) < 0.08), f['x'], st.ground, f.get('flip', False))
+        put(act, figure(show, f['who'], pose_for(f, t), s=FIG * f.get('scale', 1.0), blink=0 < (t - f.get('blink', 1.3)) < 0.08), f['x'], st.ground, f.get('flip', False))
     focus = p.get('focus'); focus = (focus, st.cam0[1]) if isinstance(focus, (int, float)) else focus
     return finish(dict(layers=layers(st, act), cam=camera(st, p.get('move', 'push'), t, dur, focus), ui=ui_tag(p, t)), show['sets'][p['set']])
 
@@ -181,23 +195,43 @@ def talk(t, dur, p, show):
 def st_x(p, dx): return p.get('center', 320) + dx
 
 def closeup(t, dur, p, show):
-    st = get_set(show, p['set']); act = action_layer(st)
-    s = 4.0
-    big = figure(show, p['who'], idle_pose(step12(t)), s=s, blink=0 < (t - p.get('blink', 1.0)) < 0.08)
-    x = p.get('x', st.cam0[0]); cy = st.cam0[1] - 10
-    # the head centre sits about 40.7*s above the feet; put it a little above the middle of the frame
-    put(act, big, x, cy - 15 + 40.7 * s, p.get('flip', False))
+    """Head-and-shoulders closeup, front view (the v3 emperor closeup): the cast member drawn by the front rig in the
+    same costume, eyes on the upper third, shoulders running off the frame, a rim light on the lit side."""
+    from pbs.library import rig
+    st = get_set(show, p['set'])
+    who = p['who']; key = f'_front_{who}'
+    if key not in rig.FRONT_SPECS: rig.register_front(key, show['cast'][who])
+    tt = step12(t)
+    im, _ = rig.front_char(key, scale=p.get('scale', 4.0), breath=math.sin(tt * 2) * 1.0, blink=0 < (t - p.get('blink', 1.0)) < 0.08)
+    im = PAL.apply_mood(np.asarray(im), scene.state.get('mood', 'day'))
+    a = np.array(im); m = a[..., 3] > 0
+    if p.get('rim', True):                                   # rim light down the lit edge of the silhouette
+        edge = m & ~np.roll(m, -2, axis=1); top_part = np.arange(a.shape[0])[:, None] < a.shape[0] * 0.6
+        a[edge & top_part, :3] = PAL.MATERIALS[p.get('rim_mat', 'shirt_white')][-1]
+    if scene.state.get('hide_chars'): a[..., 3] = 0
+    img = Image.fromarray(PAL.enforce(a))
+    bb = img.getbbox() or (0, 0, img.width, img.height)
     k = ease_io(lin(t, 0, dur))
-    return finish(dict(layers=layers(st, act), cam=(x, cy, 1.0 + 0.06 * k), ui=ui_tag(p, t)), show['sets'][p['set']])
+    x = p.get('x', st.cam0[0]); cy = st.cam0[1]
+    top = 60
+    bust = img.crop((bb[0], bb[1], bb[2], min(bb[3], bb[1] + 300 - top)))
+    act = action_layer(st).copy()
+    act.alpha_composite(bust, (int(round(x - bust.width / 2)), int(top)))
+    zoom = p.get('zoom', 1.7) + 0.06 * k                       # framed on the head and shoulders, slow push in
+    return finish(dict(layers=layers(st, act), cam=(x, top + 64 - 4 * k, zoom), ui=ui_tag(p, t)), show['sets'][p['set']])
 
 def _panel(side, t, show, w):
     st = get_set(show, side['set']); act = action_layer(st)
     for f in side['figures']:
-        fig = figure(show, f['who'], pose_for(f, t), s=1.6 * f.get('scale', 1.0))
+        fig = figure(show, f['who'], pose_for(f, t), s=FIG * f.get('scale', 1.0))
         put(act, fig, f['x'], st.ground, f.get('flip', False))
-    frame = canvas(st.layers[-1][0].width, 300)
-    for img, _ in st.layers: frame.alpha_composite(img, (0, 0)) if img.width == frame.width else frame.alpha_composite(img.crop((0, 0, frame.width, 300)))
+    gi = _ground_index(st); frame = canvas(st.layers[gi][0].width, 300)
+    def paste(img):
+        if img.width >= frame.width: frame.alpha_composite(img.crop((0, 0, frame.width, 300)))
+        else: frame.alpha_composite(img, (0, 0))
+    for img, _ in st.layers[:gi + 1]: paste(img)
     frame.alpha_composite(act)
+    for img, _ in st.layers[gi + 1:]: paste(img)
     cx = side.get('focus', st.cam0[0]); y0 = min(st.ground - 200, 300 - 270)
     return frame.crop((int(cx - w / 2), y0, int(cx + w / 2), y0 + 270))
 

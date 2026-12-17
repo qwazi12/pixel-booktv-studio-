@@ -45,3 +45,9 @@ Each rule names where it came from. Full notes from PixelLab's documentation (ab
 25. Pair each character with a set from a different hue family (a purple emperor does not walk on a purple carpet). Skins have their own shadow steps, separate from wood and hair. [v3 review]
 26. Limbs read apart: far-side arm and leg two steps darker, near sleeve one step lighter, inner outline where a limb crosses the body, and a wide arm and leg swing. [v3 review; PixelLab and Slynyrd walk guidance]
 
+## Review (added after the first Dune test)
+27. Passing the automatic checks is not a review. Before any render is called ready, run `python -m pbs review EP --against <accepted episode>` and look at the sheet: this render, the accepted baseline (now Foundation v3) and any reference stills, row by row. Write down every place it looks worse (characters, faces, sets, light, composition, motion), even when every check passes, and report those shortfalls with the render.
+28. One character design for every show. People are drawn only by `pbs.library.character.Character` (side view) and `pbs.library.rig.front_char` (front view, closeups). A show pack changes costume, colour and props, never proportions, faces or the body.
+29. Figures stand about 100 px tall in the 480x270 frame (the v3 size). Closeups are head-and-shoulders busts from the front rig, eyes on the upper third.
+30. Dark sets light their cast: a key light behind centre stage, light pools on the floor, and a rim light on the figures' lit edge.
+

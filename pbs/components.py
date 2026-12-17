@@ -316,10 +316,11 @@ def c7():
     return sheet(panels, 'C7 · Lighting moods as palette swaps (every colour stays in the palette)', f'{OUT}/C7_moods.png', cols=6)
 
 def c8():
-    from pbs.library.doll import Doll, walk_pose as dwalk
+    from pbs.library.doll import SPECS
+    from pbs.library.character import Character, walk_pose as dwalk
     rows, qs, gifs = [], [], []
     for name, carry in (('seldon', False), ('settler1', True), ('settler2', False)):
-        d = Doll(name); fr = []
+        d = Character(SPECS[name]); fr = []
         for f in range(8):
             p = dwalk(f); p['carry'] = carry; fr.append(d.frame(p)[0])
         strip = Image.new('RGBA', (d.W * 8, d.H), (54, 58, 74, 255))

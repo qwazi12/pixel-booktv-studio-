@@ -4,6 +4,7 @@
 #   python -m pbs sheet EP 1.0,5.5,12.0                   contact sheet of single frames (fast preview)
 #   python -m pbs contrast EP                             value-contrast check only (fast, no encode)
 #   python -m pbs components                              rebuild the art-engine component sheets and their checks
+#   python -m pbs review EP --against BASE              visual review against an accepted episode (sheet + measurements)
 #   python -m pbs storyboard EP                          shot-by-shot storyboard (markdown) for review
 #   python -m pbs doctor                                  check that everything needed is installed
 import argparse, shutil, sys, time
@@ -40,6 +41,8 @@ def main(argv=None):
     c = sub.add_parser('components'); c.add_argument('--out', default='out/components'); c.add_argument('which', nargs='*')
     pp = sub.add_parser('palette'); pp.add_argument('--out', default='out/palette_review.png')
     sb = sub.add_parser('storyboard'); sb.add_argument('episode'); sb.add_argument('--out'); sb.add_argument('--build-dir')
+    rv = sub.add_parser('review'); rv.add_argument('episode'); rv.add_argument('--against', required=True); rv.add_argument('--refs'); rv.add_argument('--build-dir')
+    me = sub.add_parser('measure'); me.add_argument('episode'); me.add_argument('--out', required=True); me.add_argument('--build-dir')
     sub.add_parser('doctor')
     a = ap.parse_args(argv)
     if a.cmd == 'doctor': sys.exit(0 if doctor() else 1)
@@ -51,6 +54,10 @@ def main(argv=None):
     ep = Episode(a.episode, a.build_dir)
     if a.cmd == 'contrast':
         from pbs.stages import contrast; sys.exit(0 if contrast.report(ep) else 1)
+    if a.cmd == 'review':
+        from pbs import review; sys.exit(0 if review.run(ep, a.against, a.refs) else 1)
+    if a.cmd == 'measure':
+        from pbs import review; review.run_measure(ep, a.out); return
     if a.cmd == 'storyboard':
         from pbs import storyboard; storyboard.run(ep, a.out or str(ep.build / 'storyboard.md')); return
     if a.cmd == 'sheet':

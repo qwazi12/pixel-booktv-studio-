@@ -7,6 +7,8 @@ from pbs.engine.pix import *
 from pbs.library.rig import front_char, front_walk
 from pbs.library.doll_compat import side_char, walk_pose, idle_pose   # v3: paper-doll side-view characters
 from pbs.library import sets as S
+from pbs.library.kits import texture   # shared surface texture (rule 31)
+from pbs.library.character import gesture_pose
 
 ASSETS = Path(__file__).parent / 'assets'
 
@@ -114,6 +116,7 @@ def s2(t):
                 d.rectangle((x, y + 28 - bh, x + bw - 1, y + 27), fill=hexc(r.choice(['#7a3a32', '#3a5a6a', '#8a7a4a', '#4a3a6a', '#6a6a5a'])))
                 d.line((x, y + 28 - bh, x, y + 27), fill=hexc('#20181a')); x += bw + (1 if r.random() < 0.2 else 0)
         floor = S.sky(520, 60, [(0, '#16242a'), (1, '#0a1014')]); wall.alpha_composite(floor, (0, 240))
+        wall = texture(wall, (0, 0, 520, 240), 'panel', 0.05, 2); wall = texture(wall, (0, 240, 520, 300), 'wood', 0.05, 3)
         fg = canvas(700, 300); dd = ImageDraw.Draw(fg)
         dd.polygon([(0, 300), (0, 228), (40, 222), (90, 240), (130, 300)], fill=hexc('#05080a'))  # dark desk corner, foreground depth
         return wall, fg, S.holo_table()
@@ -402,7 +405,7 @@ def s6(t, lt_tag=True):
     box.alpha_composite(text_img(f'{n:,} YRS', col), (6, 20))
     ui.append((box, 346, 10))
     kk = ease_io(lin(t, 0, 2.55))
-    cam = (300 + 70 * kk, 160, 1.12)
+    cam = (300 + 70 * kk, 170, 1.3)                 # closer: figures read on a phone
     return dict(layers=[lay(sky, 0.05, cam0), lay(mesa, 0.35, cam0), lay(act, 1.0, cam0)], cam=cam, ui=ui,
                 gain=(1.05, 0.96, 0.98), lift=(6, 2, 8), bloom=0.6)
 
@@ -418,6 +421,7 @@ def s7(t):
         for y in range(150, 230, 10):
             for x in range((y // 10 % 2) * 12, 520, 24): d.rectangle((x, y, x + 22, y + 8), outline=hexc('#4a3424'))
         floor = S.sky(520, 90, [(0, '#5a3e28'), (1, '#24160c')]); wall.alpha_composite(floor, (0, 230))
+        wall = texture(wall, (0, 0, 520, 150), 'plaster', 0.05, 4); wall = texture(wall, (0, 230, 520, 320), 'wood', 0.05, 5)
         beams = canvas(520, 320)
         for x0 in (90, 230, 370):
             beams.alpha_composite(S.light_beam(520, 320, x0 + 30, 50, x0 + 110, 90, '#ffe6b0', 0.38, y0=40, y1=300))
@@ -435,7 +439,8 @@ def s7(t):
         im = front_char(name, breath=math.sin(tt * 2.1 + x) * 1.0, blink=abs(tt - blinkt) < 0.06, point=pt if pt is not None and pt < 175 else None)
         put_char(act, im, x, 192)
     act.alpha_composite(bench, (110, 168))
-    sel = side_char('seldon', idle_pose(tt), s=1.5, blink=abs(tt - 1.2) < 0.06)
+    # Seldon answers the verdict: hand to his chest as the centre commissioner points (spring timing, shared rig)
+    sel = side_char('seldon', gesture_pose('hand_on_chest', lin(tt, 2.2, 2.9), tt, base=idle_pose(tt)), s=1.5, blink=abs(tt - 1.2) < 0.06)
     fg = canvas(620, 320); put_char(fg, sel, 190, 318)
     kk = ease_io(lin(t, 0, 3.6))
     cam = (260 + 10 * kk, 176 - 10 * kk, 1.0 + 0.08 * kk)
@@ -459,6 +464,7 @@ def throne_set():
     for i in range(-10, 11): fl.line((300 + i * 14, 0, 300 + i * 70, 160), fill=hexc('#24305a'))
     fl.polygon([(286, 0), (314, 0), (380, 160), (220, 160)], fill=hexc('#6e2727'))   # v3: crimson carpet so the purple emperor stands out; fl.line((286, 0, 220, 160), fill=hexc('#d8a640')); fl.line((314, 0, 380, 160), fill=hexc('#d8a640'))
     wall.alpha_composite(floor, (0, 200))
+    wall = texture(wall, (0, 0, 600, 192), 'stone', 0.05, 6); d = ImageDraw.Draw(wall)
     for k in range(4):  # steps up to the throne
         y = 196 - k * 5; d.rectangle((250 + k * 8, y, 350 - k * 8, y + 5), fill=hexc('#2c3654')); d.line((250 + k * 8, y, 350 - k * 8, y), fill=hexc('#6a78a8'))
     mid = canvas(700, 360)
@@ -542,7 +548,7 @@ def s10(t, cues):
         if k >= 1: lab.append((text_img(label, (255, 230, 170)), x - text_img(label, (0, 0, 0)).width // 2, 236))
     for im_, x_, y_ in lab: act.alpha_composite(im_, (int(x_), int(y_)))
     kk = ease_io(lin(t, 0, 2.0))
-    return dict(layers=[lay(bg, 0.8, cam0), lay(act, 1.0, cam0)], cam=(240, 172, 1.32 + 0.06 * kk), ui=[],
+    return dict(layers=[lay(bg, 0.8, cam0), lay(act, 1.0, cam0)], cam=(240, 186, 1.5 + 0.06 * kk), ui=[],
                 gain=(1.0, 0.96, 1.0), lift=(4, 2, 8), bloom=0.7)
 
 # ====================================================================== S11 the same face, ruling forever
@@ -579,7 +585,7 @@ def s12(t, total):
     im, (ax, ay) = front_char('day', breath=math.sin(tt * 2) * 1.0, blink=abs(tt - 1.6) < 0.06)
     act.alpha_composite(im.crop((0, 0, im.width, int(im.height * 0.78))), (300 - ax, 176 - ay + int(im.height * 0.22)))
     fg = canvas(760, 360)
-    put_char(fg, side_char('seldon', idle_pose(tt), s=1.6, blink=abs(tt - 2.4) < 0.06), 205, 322)
+    put_char(fg, side_char('seldon', gesture_pose('reach', lin(tt, 0.6, 1.4), tt, base=idle_pose(tt)), s=1.6, blink=abs(tt - 2.4) < 0.06), 205, 322)
     kk = ease_io(lin(t, 0, total - 1.4))
     cam = (215 + 85 * kk, 240 - 70 * kk, 1.45 - 0.45 * kk)
     ui = []

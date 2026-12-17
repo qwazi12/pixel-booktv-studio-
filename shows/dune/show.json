@@ -50,16 +50,17 @@
       "skin": "skin_6",
       "hair": "hair_black",
       "hair_style": "short",
-      "top": "stillsuit",
-      "top_kind": "shirt",
+      "top": "atreides",
+      "top_kind": "jacket",
       "bottom": "stillsuit",
       "belt": "sand_dune",
-      "shoes": "jacket_leather"
+      "shoes": "jacket_leather",
+      "inner": "stillsuit"
     },
     "paul_fremen": {
       "skin": "skin_6",
       "hair": "hair_black",
-      "hair_style": "wrap",
+      "hair_style": "short",
       "top": "stillsuit",
       "top_kind": "robe",
       "inner": "sand_dune",
@@ -151,7 +152,8 @@
       "top_kind": "robe",
       "bottom": "stillsuit",
       "bottom_kind": "robe",
-      "shoes": "stillsuit"
+      "shoes": "stillsuit",
+      "child": true
     },
     "fremen": {
       "skin": "skin_4",
@@ -184,26 +186,36 @@
       "time": "night",
       "sand": "stillsuit",
       "rock": "stillsuit",
-      "seed": 31
+      "seed": 31,
+      "rim": "shirt_white"
     },
     "sietch": {
       "kit": "cave",
       "rock": "sand_dune",
-      "lamp": "fire"
+      "lamp": "fire",
+      "cloth": "spice",
+      "rim": "shirt_white"
     },
     "harkonnen_hall": {
       "kit": "hall",
       "wall": "metal",
       "trim": "metal",
-      "floor": "metal",
-      "banners": "robe_red"
+      "floor": "stillsuit",
+      "banners": "robe_red",
+      "light": "shirt_white",
+      "dark": false,
+      "seed": 41,
+      "rim": "shirt_white"
     },
     "atreides_hall": {
       "kit": "hall",
-      "wall": "robe_ivory",
+      "wall": "sand_dune",
       "trim": "gold",
-      "floor": "stone",
-      "banners": "atreides"
+      "floor": "sand_dune",
+      "banners": "atreides",
+      "light": "shirt_white",
+      "dark": false,
+      "rim": "shirt_white"
     },
     "title": {
       "kit": "backdrop",
@@ -228,6 +240,31 @@
         3,
         5
       ]
+    },
+    "closeup_warm": {
+      "kit": "bokeh",
+      "material": "sand_dune",
+      "steps": [
+        2,
+        4
+      ],
+      "lights": [
+        "spice",
+        "sand_dune"
+      ]
+    },
+    "closeup_night": {
+      "kit": "bokeh",
+      "material": "night_blue",
+      "steps": [
+        1,
+        2
+      ],
+      "lights": [
+        "spice",
+        "sand_dune"
+      ],
+      "seed": 9
     }
   }
 }

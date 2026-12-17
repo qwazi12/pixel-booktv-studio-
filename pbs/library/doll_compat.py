@@ -3,7 +3,8 @@
 import math
 from PIL import Image
 import numpy as np
-from pbs.library.doll import Doll, SPECS, walk_pose as _walk, idle_pose as _idle
+from pbs.library.doll import SPECS
+from pbs.library.character import Character, walk_pose as _walk, idle_pose as _idle   # one shared character design
 from pbs.library import scene
 from pbs.engine import palette as PAL
 
@@ -24,9 +25,14 @@ def side_char(name, pose, s=1.0, blink=False, carry=False, crate_light=0.0):
     if cast and name not in cast:
         raise SystemExit(f'character {name!r} has no entry in the episode cast')
     spec = {**SPECS.get(name, {}), **cast.get(name, {})}
-    if (name, k) not in _dolls: _dolls[(name, k)] = Doll(name, s=k, spec=spec)
+    if (name, k) not in _dolls: _dolls[(name, k)] = Character(spec, s=k)
     mood = scene.state.get('mood', 'day')
-    key = (name, k, pose.get('_key'), blink, mood)
+    pose = dict(pose)
+    if 'uaf' in pose:   # v2 shot code drives the near arm with uaf/elf (upper arm forward, elbow): map onto the shared rig
+        pose['near_arm'] = (pose.pop('uaf'), pose.pop('elf', 16))
+    extra = tuple(sorted((kk, tuple(v) if isinstance(v, (list, tuple)) else round(v, 1)) for kk, v in pose.items()
+                         if kk in ('near_arm', 'far_arm', 'near_reach', 'far_reach', 'lean')))
+    key = (name, k, pose.get('_key'), extra, blink, mood)
     if key not in _frames:
         pose = dict(pose); pose['carry'] = pose.get('carry', False) or carry
         img, anchor = _dolls[(name, k)].frame(pose, blink=blink)

@@ -6,7 +6,8 @@ import random
 from dataclasses import dataclass, field
 import numpy as np
 from PIL import Image, ImageDraw
-from pbs.engine.pix import dither_gradient
+from pbs.engine.pix import dither_gradient, dither_alpha
+import math
 from pbs.engine import palette as PAL
 
 def col(mat, step):
@@ -161,61 +162,214 @@ def _dunes(w, h, base_y, amp, seed, mat, steps=(2, 4), wl=(180, 320)):
 DESERT_SKIES = {'day': [(0, 'sky_day', 1), (0.55, 'sky_day', 2), (1, 'sand_dune', 5)],
                 'dusk': SKIES['dusk'], 'night': SKIES['night'], 'dawn': SKIES['dawn']}
 
-def desert(time='day', seed=17, sand='sand', rock='stone', width=900, rocks=True):
-    """Open desert: sky, far rock shelf, three dune ridges in depth."""
-    H = 300
+def glow(w, h, cx, cy, rx, ry, mat, step=-1, strength=0.6):
+    """Dithered pool of light (palette colour, ordered dither so it stays pixel art)."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    cov = np.clip(1 - np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2), 0, 1) ** 1.4 * strength
+    m = dither_alpha(cov); a = np.zeros((h, w, 4), np.uint8); a[m, :3] = col(mat, step); a[m, 3] = 255
+    return Image.fromarray(a)
+
+def beam(w, h, x_top, w_top, x_bot, w_bot, mat, step=-1, strength=0.35, y0=0, y1=None):
+    """Shaft of light from a window, narrowing or widening toward the floor (as in the v3 council and throne sets)."""
+    y1 = y1 or h; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    f = np.clip((yy - y0) / max(1, y1 - y0), 0, 1); cx = x_top + (x_bot - x_top) * f; hw = (w_top + (w_bot - w_top) * f) / 2
+    cov = np.clip(1 - np.abs(xx - cx) / np.maximum(hw, 1), 0, 1) ** 0.8 * strength * (1 - f * 0.4); cov[(yy < y0) | (yy > y1)] = 0
+    m = dither_alpha(cov); a = np.zeros((h, w, 4), np.uint8); a[m, :3] = col(mat, step); a[m, 3] = 255
+    return Image.fromarray(a)
+
+def haze(w, h, y0, y1, mat, step, maxa=0.5):
+    yy = np.arange(h, dtype=np.float32)[:, None].repeat(w, 1)
+    cov = np.clip(1 - np.abs((yy - (y0 + y1) / 2) / max(1, (y1 - y0) / 2)), 0, 1) * maxa
+    m = dither_alpha(cov); a = np.zeros((h, w, 4), np.uint8); a[m, :3] = col(mat, step); a[m, 3] = 255
+    return Image.fromarray(a)
+
+def _rock(d, x, y, w, h, mat, r):
+    """A weathered boulder: dark base, lit top-right face, a crack."""
+    pts = [(x, y), (x + w * 0.15, y - h * 0.8), (x + w * 0.5, y - h), (x + w * 0.85, y - h * 0.7), (x + w, y)]
+    d.polygon(pts, fill=col(mat, 1)); d.polygon([(x + w * 0.5, y - h), (x + w * 0.85, y - h * 0.7), (x + w, y), (x + w * 0.55, y)], fill=col(mat, 2))
+    d.line((x + w * 0.15, y - h * 0.8, x + w * 0.5, y - h), fill=col(mat, 3)); d.line((x + w * 0.5, y - h, x + w * 0.85, y - h * 0.7), fill=col(mat, 4))
+    d.line((x + w * 0.4, y - h * 0.6, x + w * 0.46, y - h * 0.2), fill=col(mat, 0))
+    d.line((x - 2, y, x + w + 6, y), fill=col(mat, 0))                                   # contact shadow
+
+def _dunes(w, h, base_y, amp, seed, mat, steps=(2, 4), wl=(180, 320), streaks=0):
+    """A ridge of smooth dunes: the face turned to the light brighter, a crest line, wind ripples on the lit faces."""
+    im = blank(w, h); d = ImageDraw.Draw(im); r = random.Random(seed)
+    xs = np.arange(w, dtype=float); L1, L2 = r.uniform(*wl), r.uniform(*wl) * 0.45; p1, p2 = r.random() * 6, r.random() * 6
+    y = base_y - amp * (0.65 * (0.5 + 0.5 * np.sin(xs / L1 * 2 * np.pi + p1)) + 0.35 * (0.5 + 0.5 * np.sin(xs / L2 * 2 * np.pi + p2)))
+    yi = np.round(y).astype(int); slope = np.gradient(y)
+    n = len(PAL.MATERIALS[mat])
+    for x in range(w):
+        lit = slope[x] > 0.02
+        d.line((x, yi[x], x, h), fill=col(mat, steps[1] if lit else steps[0]))
+        d.point((x, yi[x]), fill=col(mat, min(steps[1] + 1, n - 1)))
+    for _ in range(streaks):                                                               # wind ripples
+        x = r.randrange(w - 30); yy = yi[x] + r.randrange(6, 40); ln = r.randrange(8, 26)
+        if yy < h: d.line((x, yy, x + ln, yy + r.choice((-1, 0, 1))), fill=col(mat, max(0, steps[0] - 1)) if r.random() < 0.5 else col(mat, min(n - 1, steps[1] + 1)))
+    return im
+
+DESERT_SKIES = {'day': [(0, 'sky_day', 1), (0.55, 'sky_day', 2), (1, 'sand_dune', 5)],
+                'dusk': SKIES['dusk'], 'night': SKIES['night'], 'dawn': SKIES['dawn']}
+
+def desert(time='day', seed=17, sand='sand', rock='stone', width=900, rocks=True, sun=True):
+    """Open desert in depth: sky with sun and halo, hazy far mesas, three dune ridges with wind ripples,
+    boulders on the ground the cast stands on, and a dark dune lip in the foreground (parallax over 1)."""
+    H = 300; night = time == 'night'
     sky = grad(600, H, DESERT_SKIES.get(time, SKIES[time]))
+    if sun:
+        sx, sy = (420, 70) if time == 'day' else (300, 150)
+        sky.alpha_composite(glow(600, H, sx, sy, 90, 70, 'fire' if time != 'day' else 'shirt_white', -1, 0.55))
+        ImageDraw.Draw(sky).ellipse((sx - 13, sy - 13, sx + 13, sy + 13), fill=col('shirt_white', -1) if time == 'day' else col('fire', -1))
+        if night: ImageDraw.Draw(sky).ellipse((sx - 9, sy - 9, sx + 9, sy + 9), fill=col('metal', -1))
     far = blank(800, H); d = ImageDraw.Draw(far); r = random.Random(seed)
     if rocks:
         x = 0
         while x < 800:
-            w = r.randrange(60, 160); hh = r.randrange(14, 40)
-            d.polygon([(x, 176), (x + 10, 176 - hh), (x + w - 14, 176 - hh), (x + w, 176)], fill=col(rock, 1))
-            d.polygon([(x + w // 2, 176 - hh), (x + w - 14, 176 - hh), (x + w, 176), (x + w // 2 + 6, 176)], fill=col(rock, 2))
-            d.line((x + 10, 176 - hh, x + w - 14, 176 - hh), fill=col(rock, 3)); x += w + r.randrange(20, 90)
-    back = _dunes(820, H, 196, 20, seed + 1, sand, (1, 2))
-    mid = _dunes(860, H, 220, 24, seed + 2, sand, (2, 3))
-    act = _dunes(width, H, 246, 5, seed + 3, sand, (3, 4), wl=(400, 700))
-    return Set([(sky, 0.04), (far, 0.2), (back, 0.4), (mid, 0.65), (act, 1.0)], ground=250, cam0=(width // 2, 150))
+            w = r.randrange(60, 170); hh = r.randrange(16, 46)
+            d.polygon([(x, 178), (x + 10, 178 - hh), (x + w - 14, 178 - hh), (x + w, 178)], fill=col(rock, 1))
+            d.polygon([(x + w // 2, 178 - hh), (x + w - 14, 178 - hh), (x + w, 178), (x + w // 2 + 6, 178)], fill=col(rock, 2))
+            for sy_ in range(178 - hh + 6, 176, 7): d.line((x + 6, sy_, x + w - 6, sy_), fill=col(rock, 0))   # strata
+            d.line((x + 10, 178 - hh, x + w - 14, 178 - hh), fill=col(rock, 3)); x += w + r.randrange(20, 90)
+    far.alpha_composite(haze(800, H, 150, 196, sand, -1, 0.55))                            # heat haze softens the far edge
+    back = _dunes(820, H, 198, 20, seed + 1, sand, (1, 2), streaks=30)
+    back.alpha_composite(haze(820, H, 186, 214, sand, -2, 0.35))
+    mid = _dunes(860, H, 222, 24, seed + 2, sand, (2, 3), streaks=60)
+    act = _dunes(width, H, 246, 5, seed + 3, sand, (3, 4), wl=(400, 700), streaks=90)
+    da = ImageDraw.Draw(act); rr = random.Random(seed + 9)
+    for x in (rr.randrange(30, 140), rr.randrange(width - 200, width - 60)):              # boulders away from centre stage
+        _rock(da, x, 258, rr.randrange(34, 60), rr.randrange(18, 30), rock, rr)
+    lip = blank(width + 200, H); dl = ImageDraw.Draw(lip)                                  # foreground dune lip
+    xs = np.arange(width + 200)
+    for x in xs:
+        yb = 292 - 16 * max(0, math.sin(x / 140.0)) - 10 * max(0, math.sin(x / 61.0 + 1))
+        if x % 420 < 150 or x % 420 > 360: dl.line((x, int(yb), x, H), fill=col(sand, 1)); dl.point((x, int(yb)), fill=col(sand, 2))
+    return Set([(sky, 0.04), (far, 0.2), (back, 0.4), (mid, 0.65), (act, 1.0), (lip, 1.25)], ground=250, cam0=(width // 2, 150))
 
-def cave(time='night', seed=19, rock='stone', lamp='fire', width=640):
-    """Sietch / cave interior: rough rock walls, lamp niches, packed floor."""
+def cave(time='night', seed=19, rock='stone', lamp='fire', width=640, cloth='robe_red'):
+    """Sietch interior: dark sandstone strata, lamp niches throwing warm pools of light, hanging cloth, rugs,
+    water jars, and a dark rock arch in the foreground for depth."""
     H = 300
     back = blank(width, H); d = ImageDraw.Draw(back); r = random.Random(seed)
-    back.paste(grad(width, 240, [(0, rock, 0), (0.6, rock, 1), (1, rock, 2)]), (0, 0))
+    back.paste(grad(width, 240, [(0, rock, 1), (0.7, rock, 2), (1, rock, 3)]), (0, 0))
     y = 8
-    while y < 236:                                   # sandstone strata: wavy bands, two tones
-        hgt = r.randrange(10, 26); ph = r.random() * 6; tone = r.choice((1, 2, 3))
+    while y < 236:                                   # sandstone strata
+        hgt = r.randrange(10, 26); ph = r.random() * 6; tone = r.choice((1, 2, 2, 3))
         for x in range(width):
             top = y + int(3 * np.sin(x / 40 + ph))
             d.line((x, top, x, top + hgt), fill=col(rock, tone)); d.point((x, top), fill=col(rock, tone + 1))
         y += hgt
-    for i in range(14):                              # cracks
+    for i in range(18):                              # cracks
         x = r.randrange(width); y0 = r.randrange(10, 200)
         d.line((x, y0, x + r.randrange(-6, 7), y0 + r.randrange(14, 40)), fill=col(rock, 0))
-    lights = []
-    for lx in range(70, width, 170):
-        d.rectangle((lx - 8, 120, lx + 8, 140), fill=col(rock, 0)); d.ellipse((lx - 3, 128, lx + 3, 134), fill=col(lamp, -2))
-        lights.append((lx, 131, 46, lamp))
+    for lx in range(80, width, 160):                 # lamp niches and their light
+        back.alpha_composite(glow(width, H, lx, 128, 95, 80, lamp, -2, 0.5))
+        d.rounded_rectangle((lx - 10, 116, lx + 10, 142), 5, fill=col(rock, 0)); d.ellipse((lx - 4, 126, lx + 4, 134), fill=col(lamp, -1))
+        d.point((lx, 124), fill=col('shirt_white', -1))
+    for cx in (150, 470):                            # hanging cloth with folds
+        for j in range(5):
+            d.line((cx + j * 6, 24, cx + j * 6 + (j % 2), 90 + (j % 2) * 6), fill=col(cloth, 1 + (j % 2)), width=6)
+        d.line((cx - 3, 22, cx + 33, 22), fill=col('wood', 2), width=3)
     act = blank(width, H); act.paste(grad(width, H - 240, [(0, rock, 2), (1, rock, 0)]), (0, 240))
-    return Set([(back, 0.85), (act, 1.0)], ground=262, cam0=(width // 2, 150), lights=lights)
+    da = ImageDraw.Draw(act)
+    for rx in (90, 400):                             # rugs on the floor
+        da.polygon([(rx, 268), (rx + 150, 268), (rx + 170, 284), (rx - 20, 284)], fill=col(cloth, 1))
+        da.line((rx - 18, 282, rx + 168, 282), fill=col('gold', 2))
+    for jx in (40, 580):                             # water jars
+        da.ellipse((jx - 10, 224, jx + 10, 252), fill=col('wood', 2)); da.rectangle((jx - 5, 218, jx + 5, 226), fill=col('wood', 1))
+        da.arc((jx - 10, 224, jx + 10, 252), 290, 360, fill=col('wood', 4))
+    arch = blank(width + 160, H); dr = ImageDraw.Draw(arch)
+    dr.polygon([(0, 0), (150, 0), (90, 40), (50, 140), (30, 300), (0, 300)], fill=col('deep_shadow', 0))
+    dr.polygon([(width + 160, 0), (width + 10, 0), (width + 60, 50), (width + 110, 300), (width + 160, 300)], fill=col('deep_shadow', 0))
+    return Set([(back, 0.85), (act, 1.0), (arch, 1.2)], ground=262, cam0=(width // 2, 150))
 
-def hall(time='day', seed=23, wall='stone', trim='gold', floor='stone', banners=None, width=700):
-    """Palace or great hall: tall wall, pillars, banners, polished floor."""
-    H = 300
-    back = blank(width, H); d = ImageDraw.Draw(back)
-    back.paste(grad(width, 240, [(0, wall, 1), (1, wall, 3)]), (0, 0))
-    for px in range(40, width, 110):
-        d.rectangle((px, 20, px + 22, 240), fill=col(wall, 4)); d.line((px, 20, px, 240), fill=col(wall, 5))
-        d.rectangle((px - 4, 16, px + 26, 22), fill=col(trim, 3))
+def hall(time='day', seed=23, wall='stone', trim='gold', floor='stone', banners=None, width=700, light='shirt_white',
+         throne=True, dark=True):
+    """Great hall: block-stone wall, tall windows throwing shafts of light to the floor, pillars with lit and shadow
+    sides, banners, a dais and throne at the back, and a tiled floor in perspective."""
+    H = 300; w0 = 1 if dark else 3
+    back = blank(width, H); d = ImageDraw.Draw(back); r = random.Random(seed)
+    back.paste(grad(width, 240, [(0, wall, w0 - 1 if dark else w0), (1, wall, w0 + 1)]), (0, 0))
+    for yy in range(8, 240, 12):                     # stone blocks
+        d.line((0, yy, width, yy), fill=col(wall, max(0, w0 - 1)))
+        off = 0 if (yy // 12) % 2 else 14
+        for xx in range(off, width, 28): d.line((xx, yy, xx, yy + 12), fill=col(wall, max(0, w0 - 1)))
+    wins = list(range(95, width, 210))
+    for wx in wins:                                  # tall arched windows
+        d.rectangle((wx - 16, 30, wx + 16, 150), fill=col(light, -2)); d.ellipse((wx - 16, 14, wx + 16, 46), fill=col(light, -2))
+        d.rectangle((wx - 11, 36, wx + 11, 146), fill=col(light, -1)); d.line((wx, 26, wx, 150), fill=col(wall, 0), width=2)
+        d.line((wx - 16, 90, wx + 16, 90), fill=col(wall, 0), width=2)
+    for px in range(40, width, 105):                 # pillars
+        if any(abs(px + 11 - wx) < 34 for wx in wins): continue
+        d.rectangle((px, 20, px + 22, 240), fill=col(wall, w0 + 1)); d.rectangle((px + 14, 20, px + 22, 240), fill=col(wall, w0))
+        d.line((px, 20, px, 240), fill=col(wall, w0 + 2))
+        d.rectangle((px - 4, 14, px + 26, 22), fill=col(trim, 3)); d.rectangle((px - 4, 232, px + 26, 240), fill=col(trim, 2))
         if banners:
-            d.rectangle((px + 40, 40, px + 70, 130), fill=col(banners, 2)); d.polygon([(px + 40, 130), (px + 70, 130), (px + 55, 142)], fill=col(banners, 2))
-            d.line((px + 40, 40, px + 70, 40), fill=col(trim, 4))
-    act = blank(width, H); act.paste(grad(width, H - 240, [(0, floor, 3), (1, floor, 1)]), (0, 240))
-    ImageDraw.Draw(act).line((0, 240, width, 240), fill=col(trim, 3))
+            bx = px + 34
+            d.rectangle((bx, 40, bx + 24, 128), fill=col(banners, 2)); d.polygon([(bx, 128), (bx + 24, 128), (bx + 12, 140)], fill=col(banners, 2))
+            d.rectangle((bx + 18, 40, bx + 24, 128), fill=col(banners, 1)); d.line((bx - 2, 40, bx + 26, 40), fill=col(trim, 4))
+            d.ellipse((bx + 6, 70, bx + 18, 82), fill=col(trim, 3))          # house emblem
+    back.alpha_composite(glow(width, H, width // 2, 170, 170, 95, light, -2, 0.55))   # key light on the back wall behind centre stage
+    if throne:                                       # dais and throne at the back, off centre so the cast never stands in front of it
+        cx = width // 2 + 170
+        d.rectangle((cx - 60, 222, cx + 60, 240), fill=col(trim, 1)); d.line((cx - 60, 222, cx + 60, 222), fill=col(trim, 3))
+        d.rectangle((cx - 16, 150, cx + 16, 222), fill=col(wall, w0 + 2)); d.rectangle((cx - 20, 190, cx + 20, 222), fill=col(trim, 2))
+        d.polygon([(cx - 16, 150), (cx, 136), (cx + 16, 150)], fill=col(trim, 3))
+    act = blank(width, H); da = ImageDraw.Draw(act)
+    act.paste(grad(width, H - 240, [(0, floor, 2 if dark else 3), (1, floor, 0)]), (0, 240))
+    vx = width // 2
+    for k in range(-14, 15):                         # floor tiles in perspective
+        da.line((vx + k * 12, 240, vx + k * 60, H), fill=col(floor, 0 if dark else 1))
+    for yy in (246, 254, 266, 282): da.line((0, yy, width, yy), fill=col(floor, 0 if dark else 1))
+    da.line((0, 240, width, 240), fill=col(trim, 3))
+    shafts = blank(width, H)
+    for wx in wins:                                  # light shafts falling across to the floor
+        shafts.alpha_composite(beam(width, H, wx, 28, wx + 60, 96, light, -1, 0.32, y0=30, y1=290))
+        act.alpha_composite(glow(width, H, wx + 60, 270, 60, 14, light, -1, 0.5))
+    back.alpha_composite(shafts)
     return Set([(back, 0.85), (act, 1.0)], ground=262, cam0=(width // 2, 150))
 
-KITS = {'desert': desert, 'cave': cave, 'hall': hall, 'street': street, 'diner': diner, 'office': office, 'country_road': country_road, 'backdrop': backdrop}
+def bokeh(material='night_sky', steps=(0, 3), lights=('fire', 'gold'), seed=5, width=520):
+    """Out-of-focus backdrop for closeups: a dithered gradient with soft discs of light (the v3 closeup look)."""
+    im = grad(width, 300, [(0, material, steps[0]), (1, material, steps[1])]); r = random.Random(seed)
+    for _ in range(16):
+        im.alpha_composite(glow(width, 300, r.randrange(width), r.randrange(300), (rr := r.randrange(14, 36)), rr, r.choice(lights), -1, 0.5))
+    return Set([(im, 0.0)], ground=250, cam0=(width // 2, 150))
+
+def texture(img, box, kind='plaster', density=0.06, seed=1):
+    """Surface texture for any set layer (shared core, rule 31): speckle one palette step either side of the surface
+    colour, plus stone joints, wood grain or panel seams. Works on any RGBA layer and keeps it in the palette."""
+    a = np.array(img); x0, y0, x1, y1 = box; r = np.random.default_rng(seed)
+    reg = a[y0:y1, x0:x1]; solid = reg[..., 3] > 0
+    def shift(px, f):
+        c = np.clip(px[..., :3].astype(np.float32) * f, 0, 255).astype(np.uint8)
+        return c
+    m = (r.random(solid.shape) < density) & solid
+    up = m & (r.random(solid.shape) < 0.5); dn = m & ~up
+    reg[up, :3] = shift(reg[up], 1.16); reg[dn, :3] = shift(reg[dn], 0.82)
+    h, w = solid.shape
+    if kind == 'stone':
+        for yy in range(0, h, 10):
+            row = (yy // 10) % 2
+            line = (r.random(w) < 0.9) & solid[yy]
+            reg[yy, line, :3] = shift(reg[yy, line], 0.72)
+            for xx in range(row * 11, w, 22):
+                ys = slice(yy, min(h, yy + 10)); col_ = solid[ys, xx]
+                reg[ys, xx][col_, :3] = shift(reg[ys, xx][col_], 0.72)
+    elif kind == 'wood':
+        for yy in range(0, h, 6):
+            ph = r.random() * 6
+            for xx in range(w):
+                y = yy + int(1.2 * math.sin(xx / 23 + ph))
+                if 0 <= y < h and solid[y, xx] and r.random() < 0.8: reg[y, xx, :3] = shift(reg[y, xx], 0.8)
+            for xx in range(int(r.random() * 40), w, 48):          # plank ends
+                if yy + 6 <= h: reg[yy:yy + 6, xx][solid[yy:yy + 6, xx], :3] = shift(reg[yy:yy + 6, xx][solid[yy:yy + 6, xx]], 0.7)
+    elif kind == 'panel':
+        for xx in range(0, w, 40):
+            reg[:, xx][solid[:, xx], :3] = shift(reg[:, xx][solid[:, xx]], 0.75)
+            if xx + 1 < w: reg[:, xx + 1][solid[:, xx + 1], :3] = shift(reg[:, xx + 1][solid[:, xx + 1]], 1.15)
+    a[y0:y1, x0:x1] = reg
+    return Image.fromarray(PAL.enforce(a))
+
+KITS = {'bokeh': bokeh, 'desert': desert, 'cave': cave, 'hall': hall, 'street': street, 'diner': diner, 'office': office, 'country_road': country_road, 'backdrop': backdrop}
 
 def build(spec):
     """spec: {'kit': name, ...options} from a show pack."""

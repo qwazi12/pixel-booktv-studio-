@@ -43,6 +43,8 @@ def R(*hs): return [_hex(h) for h in hs]
 # Material ramps, darkest -> lightest, every colour a Resurrect 64 colour. Ramps start from a shared deep shadow
 # where the material needs depth, so all shadows in a scene belong together.
 MATERIALS = {
+    'coat_slate': R('2e222f', '3e3546', '625565', '7f708a', '9babb2'),   # muted slate coat (calm against lit sets)
+    'coat_tan': R('4c3e24', '694f62', '966c6c', 'ab947a', 'c7dcd0'),     # muted tan-mauve coat
     # skin, deep -> pale. Skins keep their own shadow steps (purple-reds), not the browns used by wood and hair,
     # so a face never shades into the clothes or the props next to it.
     'skin_1': R('151d28', '45293f', '6e2727', '7a3045', '9e4539'),

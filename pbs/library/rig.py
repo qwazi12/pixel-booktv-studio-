@@ -165,10 +165,25 @@ def _from_palette(mat):
 def front_spec(name):
     """Front-view look: the built-in spec, with any palette materials the episode cast names on top."""
     from pbs.library import scene
-    sp = dict(FRONT_SPECS[name]); over = scene.state.get('cast', {}).get(name, {})
+    sp = dict(FRONT_SPECS[name]); over = {} if sp.get('_cast') else scene.state.get('cast', {}).get(name, {})
     for k in ('skin', 'robe', 'trim', 'hair', 'cape', 'gold', 'boot'):
         if k in over: sp[k] = _from_palette(over[k])
     return sp
+
+def register_front(name, cast):
+    """Front-view look built from a show pack's cast entry (the same costume the side-view figure wears), so a
+    closeup of any cast member is drawn by the same front rig as the v3 emperor closeup."""
+    hs = cast.get('hair_style', 'short')
+    style = {'bald': 'bald', 'long': 'long', 'ponytail': 'grey', 'hood': 'hood', 'wrap': 'hood'}.get(hs, 'short')
+    if cast.get('robe') and cast.get('bald'): style = 'bald'
+    top = cast.get('top') or cast.get('robe')
+    trim = cast.get('inner') or cast.get('belt') or cast.get('trim') or top
+    beard = {True: 'full', 'stubble': 'short'}.get(cast.get('beard'))
+    FRONT_SPECS[name] = dict(skin=_from_palette(cast['skin']), hair=_from_palette(top if style == 'hood' else cast['hair']),
+                             robe=_from_palette(top), trim=_from_palette(trim),
+                             gold=_from_palette(cast.get('belt') or cast.get('trim') or trim),
+                             boot=_from_palette(cast.get('shoes') or top), cape=None, hairstyle=style, beard=beard,
+                             s=0.8 if cast.get('child') else 1.0, _cast=True)
 
 def front_char(name, t=0.0, step=0.0, lift=0.0, arm_l=8, arm_r=8, el_l=10, el_r=10, swing=0.0, blink=False,
                cape_dx=0.0, breath=0.0, eyes_closed=False, seated=False, point=None, crop_to=None, scale=None, mouth_open=0.0):
@@ -245,6 +260,14 @@ def front_char(name, t=0.0, step=0.0, lift=0.0, arm_l=8, arm_r=8, el_l=10, el_r=
                  (hx + 6.2 * s, hy - 5 * s), (hx + 6.6 * s, hy + 1 * s), (hx + 4.5 * s, hy - 5.4 * s), (hx - 4.5 * s, hy - 5.4 * s)], HAIR)
     elif st == 'bald':
         im.rect(hx - 6.6 * s, hy - 2 * s, hx - 5 * s, hy + 2 * s, HAIR); im.rect(hx + 5 * s, hy - 2 * s, hx + 6.6 * s, hy + 2 * s, HAIR)
+    elif st == 'long':   # long hair falling behind the shoulders, parted over the forehead
+        im.poly([(hx - 7.2 * s, sh_y + 6 * s), (hx - 7.0 * s, hy - 4 * s), (hx - 3 * s, hy - 8.6 * s), (hx + 3 * s, hy - 8.6 * s),
+                 (hx + 7.0 * s, hy - 4 * s), (hx + 7.2 * s, sh_y + 6 * s), (hx + 5.6 * s, sh_y + 6 * s), (hx + 5.8 * s, hy - 3 * s),
+                 (hx + 1 * s, hy - 5.6 * s), (hx - 4.6 * s, hy - 4 * s), (hx - 5.8 * s, hy - 1 * s), (hx - 5.6 * s, sh_y + 6 * s)], HAIR)
+    elif st == 'hood':   # hood in the costume's own cloth framing the face, down onto the shoulders
+        im.poly([(hx - 8.4 * s, sh_y + 2 * s), (hx - 8.2 * s, hy - 4 * s), (hx - 4 * s, hy - 9.6 * s), (hx + 4 * s, hy - 9.6 * s),
+                 (hx + 8.2 * s, hy - 4 * s), (hx + 8.4 * s, sh_y + 2 * s), (hx + 5.4 * s, sh_y), (hx + 5.6 * s, hy - 4.6 * s),
+                 (hx, hy - 6.6 * s), (hx - 5.6 * s, hy - 4.6 * s), (hx - 5.4 * s, sh_y)], HAIR)
     if sp.get('cape'):  # circlet = imperial office
         im.rect(hx - 5.6 * s, hy - 4.6 * s, hx + 5.6 * s, hy - 3.6 * s, GOLD)
         im.px(hx, hy - 5 * s, GOLD)
