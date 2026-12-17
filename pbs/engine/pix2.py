@@ -114,7 +114,7 @@ def heights(part_map, shapes, full=None):
     return h
 
 def shade(mat, part, shapes, ramps, light=(-0.55, -0.65, 0.52), ambient=0.30, dither_min_area=140, spec=True,
-          outline='selout', outline_dark=(22, 16, 30), interior_lines=True, point=None, full=None, wrap=0.45, small_part=60):
+          outline='selout', outline_dark=(9, 10, 20), interior_lines=True, point=None, full=None, wrap=0.45, small_part=60):
     """mat/part: uint8 maps. ramps: {mat_id: [darkest..lightest]} (len >= 3). Returns RGBA."""
     H, W = mat.shape
     h = heights(part, shapes, full)

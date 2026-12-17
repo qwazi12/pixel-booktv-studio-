@@ -40,12 +40,16 @@ Fast preview of single frames: `python -m pbs sheet episodes/foundation_v2 1.0,5
 
 ## Library
 - `pbs/engine/pix.py`: v2 pixel primitives (easing, dithering, index-map shading, pixel text).
+- `pbs/engine/palette.py`: the locked master palette (Resurrect 64 by Kerrie Lake + 4 deep shadows from Apollo by AdamCYounis, both from the Lospec palette list), 25 material ramps, mood swaps, palette checks.
 - `pbs/engine/pix2.py`: v3 art engine: hue-shifted colour ramps (Slynyrd method), per-part form shading,
   selective outlines, inner lines, stray-pixel clean-up, RotSprite rotation.
 - `pbs/library/rig.py`, `sets.py`: v2 characters, walk and idle cycles, sets and props.
 - `pbs/library/sound.py`: synthesised pads, pulses and effects.
 - `pbs/library/sprite_stack.py`: sprite-stack renderer (MIT, from danielwh2/sprite-stacking, licence in the file).
 - `python -m pbs components` rebuilds the art-engine test sheets in `docs/components/` with their check numbers.
+
+## Rules
+`docs/RULES.md` is the style bible: every rule with its source. `docs/research/` holds the notes from PixelLab's documentation.
 
 ## Status (Dec 17, 2026)
 - Version 2 is reproduced by `python -m pbs build episodes/foundation_v2` and passes all six checks.

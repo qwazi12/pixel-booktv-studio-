@@ -28,9 +28,9 @@ def qa(rgba):
     # doubled corners: 2x2 block of one outline colour (Lospec: lines should be one pixel wide)
     dark = solid & (a[..., :3].sum(-1) < 120)
     dbl = int((dark[:-1, :-1] & dark[1:, :-1] & dark[:-1, 1:] & dark[1:, 1:]).sum())
-    return dict(orphans=orphans, colours=colours, gaps=gaps, doubled=dbl)
+    return dict(orphans=orphans, colours=colours, gaps=gaps, doubled=dbl, off_palette=PAL.off_palette(rgba))
 
-def qa_text(q): return f"stray px {q['orphans']} · colours {q['colours']} · holes {q['gaps']} · thick lines {q['doubled']}"
+def qa_text(q): return f"stray px {q['orphans']} · colours {q['colours']} · holes {q['gaps']} · thick lines {q['doubled']} · off-palette {q['off_palette']}"
 
 def big(img, s):
     img = img if isinstance(img, Image.Image) else Image.fromarray(img)
@@ -63,28 +63,45 @@ def straight_ramp(base, n=6):  # the v2 way: same hue, only brightness scaled
     r, g, b = pix2.hexc(base)
     return [tuple(int(c * (0.28 + 0.9 * i / (n - 1))) if True else 0 for c in (r, g, b)) for i in range(n)]
 
+def swatches(cols, sw=18, per_row=16):
+    rows = math.ceil(len(cols) / per_row)
+    im = Image.new('RGB', (per_row * sw, rows * sw), BG); d = ImageDraw.Draw(im)
+    for i, c in enumerate(cols):
+        x, y = (i % per_row) * sw, (i // per_row) * sw; d.rectangle((x, y, x + sw - 2, y + sw - 2), fill=tuple(c))
+    return im
+
 def c1():
-    sw = 22; rows = []
-    W = 2 * (6 * sw) + 260; H = len(MATS) * (sw + 8) + 30
-    im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
-    d.text((150, 0), 'v2: brightness only', font=FS, fill=(200, 200, 200))
-    d.text((150 + 6 * sw + 60, 0), 'v3: hue-shifted', font=FS, fill=(200, 200, 200))
-    for k, (name, base) in enumerate(MATS.items()):
-        y = 28 + k * (sw + 8)
-        d.text((0, y), name, font=FS, fill=(200, 200, 200))
-        for i, c in enumerate(straight_ramp(base)):
-            d.rectangle((150 + i * sw, y, 150 + i * sw + sw - 1, y + sw - 1), fill=tuple(min(255, v) for v in c))
-        for i, c in enumerate(ramp(base)):
-            x0 = 150 + 6 * sw + 60 + i * sw
-            d.rectangle((x0, y, x0 + sw - 1, y + sw - 1), fill=c)
-    n = len(MATS) * 6
-    return sheet([(im, [f'One master palette: {len(MATS)} materials x 6 steps = {n} colours',
-                        'Shadows drift to cool violet, highlights to warm yellow (Slynyrd method)'])],
-                 'C1 · Colour ramps', f'{OUT}/C1_palette.png')
+    old = [c for r in OLD_RAMPS.values() for c in r]
+    po = PAL.stats(old); pn = PAL.stats(PAL.MASTER)
+    panels = [(big(swatches(old, 16, 6 * 2), 1).resize((12 * 22, math.ceil(len(old) / 12) * 22), Image.NEAREST),
+               [f'Before: {len(old)} colours made by our code', f"{po['hue_families']} hue families, 1 skin ramp, darkest luma {po['darkest']}"]),
+              (swatches(PAL.MASTER, 22, 16), [f'After: Resurrect 64 + 4 Apollo deep shadows = {len(PAL.MASTER)} colours',
+               f"{pn['hue_families']} hue families, 6 skin ramps, darkest luma {pn['darkest']}"])]
+    for name, pal in PAL.COMPARED.items():
+        st = PAL.stats(pal)
+        panels.append((swatches(pal, 22, 16), [f'Compared: {name}',
+                       f"{st['colours']} colours · darkest luma {st['darkest']} · {st['darks']} darks · {st['skin_like']} skin-like"]))
+    sheet(panels, 'C1 · Palette: before, after, and the palettes compared', f'{OUT}/C1_palette.png', cols=2)
+    # material ramps
+    names = list(PAL.MATERIALS); sw = 22
+    im = Image.new('RGB', (190 + 7 * sw, len(names) * (sw + 4) + 10), BG); d = ImageDraw.Draw(im)
+    for k, n in enumerate(names):
+        y = 5 + k * (sw + 4); d.text((4, y + 2), n, font=FS, fill=(200, 200, 200))
+        for i, c in enumerate(PAL.MATERIALS[n]): d.rectangle((190 + i * sw, y, 190 + i * sw + sw - 2, y + sw - 2), fill=c)
+    return sheet([(im, [f'{len(names)} materials, each a ramp of palette colours (dark to light)',
+                        'six skin tones, cloth, hair, metal, stone, wood, foliage, holo, fire, night'])],
+                 'C1b · Material ramps', f'{OUT}/C1b_materials.png')
 
 RAMPS = {i + 1: ramp(b) for i, b in enumerate(MATS.values())}
 MID = {name: i + 1 for i, name in enumerate(MATS)}
-RAMPS_FLAT = {i + 1: straight_ramp(b) for i, b in enumerate(MATS.values())}
+from pbs.engine import palette as PAL
+OLD_RAMPS = RAMPS                       # the 54-colour generated ramps (kept for the comparison sheet)
+OLD_TO_NEW = {'skin': 'skin_4', 'robe_blue': 'robe_blue', 'gold': 'gold', 'stone': 'stone', 'wood': 'wood', 'leaf': 'leaf',
+              'metal': 'metal', 'hair_grey': 'hair_grey', 'red': 'robe_red'}
+MID = {name: i + 1 for i, name in enumerate(PAL.MATERIALS)}
+for old, new in OLD_TO_NEW.items(): MID[old] = MID[new]
+RAMPS = {i + 1: r for i, r in enumerate(PAL.MATERIALS.values())}
+RAMPS_FLAT = {MID[o]: straight_ramp(MATS[o]) for o in OLD_TO_NEW}   # the v2 way, for the baseline panel
 
 # ================================================================ C2 head (3/4 view, scholar with grey beard)
 def head_canvas(ss=4):
@@ -99,13 +116,13 @@ def head_canvas(ss=4):
     c.poly([(9, 18), (6.5, 21.5), (9, 23)], sk)                                # nose (3/4 view, points left)
     return c
 
-def eyes(img, dark=(30, 22, 34), clean=False):
+def eyes(img, dark=(46, 34, 47), clean=False, snap=True):
     a = pix2.cleanup(img) if clean else img.copy()
     for (x, y) in ((12, 17), (19, 17)):                                        # eyes: 1x2 dark + brow
         a[y:y + 2, x, :3] = dark; a[y:y + 2, x, 3] = 255
-        a[y - 2, x - 1:x + 2, :3] = (120, 112, 108); a[y - 2, x - 1:x + 2, 3] = 255
-    a[27, 13:17, :3] = (92, 40, 46)                                            # mouth line inside beard
-    return a
+        a[y - 2, x - 1:x + 2, :3] = (127, 112, 138); a[y - 2, x - 1:x + 2, 3] = 255
+    a[27, 13:17, :3] = (122, 48, 69)                                           # mouth line inside beard
+    return PAL.enforce(a) if snap else a
 
 def flat_v2(mat, part):
     """Baseline like v2: flat fill per material, one darker band on the lower-right edge, black outline."""
@@ -123,7 +140,7 @@ def flat_v2(mat, part):
 
 def c2():
     c1x = head_canvas(ss=1); m1, p1 = c1x.maps()
-    base = eyes(flat_v2(m1, p1))
+    base = eyes(flat_v2(m1, p1), snap=False)
     c4 = head_canvas(ss=4); m4, p4 = c4.maps()
     full = c4.full_masks()
     raw = shade(m4, p4, c4.shape, RAMPS, outline=None, interior_lines=False, spec=False, dither_min_area=10 ** 9, full=full)
@@ -158,8 +175,8 @@ def hand_idx():
     return np.array([[m[ch] for ch in r] for r in rows], np.uint8)
 
 def idx_rgba(idx):
-    sk = ramp(MATS['skin'])
-    pal = {1: (40, 24, 34), 2: sk[3], 3: sk[2]}
+    sk = PAL.MATERIALS['skin_4']
+    pal = {1: (46, 34, 47), 2: sk[3], 3: sk[2]}
     out = np.zeros(idx.shape + (4,), np.uint8)
     for k, c in pal.items(): out[idx == k, :3] = c; out[idx == k, 3] = 255
     return out
@@ -228,8 +245,8 @@ def walker(f, ss=4, ground=47, **kw):
     img = shade(m, pp, c.shape, RAMPS, full=c.full_masks(), dither_min_area=10 ** 9, light=(0.35, -0.7, 0.62))
     img = pix2.cleanup(img)
     a = img.copy(); ey, ex = int(round(hy0 - 0.5)), int(round(hx0 + 2.5))
-    a[ey, ex, :3] = (30, 22, 34)
-    return a
+    a[ey, ex, :3] = (46, 34, 47)
+    return PAL.enforce(a)
 
 def c4():
     frames = [walker(f) for f in range(8)]
@@ -289,7 +306,16 @@ def c6():
         panels.append((big(bg, 6), [name, qa_text(qa(img))]))
     return sheet(panels, 'C6 · Lighting pass: same column, light moved (6x)', f'{OUT}/C6_light.png')
 
-ALL = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']
+def c7():
+    c4_ = head_canvas(ss=4); m4, p4 = c4_.maps()
+    base = eyes(shade(m4, p4, c4_.shape, RAMPS, dither_min_area=10 ** 9, full=c4_.full_masks()), clean=True)
+    panels = []
+    for mood in ('day', 'dawn', 'dusk', 'night', 'fire', 'holo'):
+        im = PAL.apply_mood(base, mood)
+        panels.append((big(on_bg(Image.fromarray(im), (32, 34, 48)), 5), [mood, f"off-palette {PAL.off_palette(im)}"]))
+    return sheet(panels, 'C7 · Lighting moods as palette swaps (every colour stays in the palette)', f'{OUT}/C7_moods.png', cols=6)
+
+ALL = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']
 
 def run(out, which=None):
     global OUT
