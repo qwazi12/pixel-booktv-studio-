@@ -46,8 +46,8 @@ Each rule names where it came from. Full notes from PixelLab's documentation (ab
 26. Limbs read apart: far-side arm and leg two steps darker, near sleeve one step lighter, inner outline where a limb crosses the body, and a wide arm and leg swing. [v3 review; PixelLab and Slynyrd walk guidance]
 
 ## Review (added after the first Dune test)
-27. Passing the automatic checks is not a review. Before any render is called ready, run `python -m pbs review EP --against <accepted episode>` and look at the sheet: this render, the accepted baseline (now Foundation v3) and any reference stills, row by row. Write down every place it looks worse (characters, faces, sets, light, composition, motion), even when every check passes, and report those shortfalls with the render.
+27. Passing the automatic checks is not a review. Before any render is called ready, run `python -m pbs review EP` (it compares against the approved baseline named in studio.json, Foundation v3 since Dec 17, 2026) and look at the sheet: this render, the accepted baseline (now Foundation v3) and any reference stills, row by row. Write down every place it looks worse (characters, faces, sets, light, composition, motion), even when every check passes, and report those shortfalls with the render.
 28. One character design for every show. People are drawn only by `pbs.library.character.Character` (side view) and `pbs.library.rig.front_char` (front view, closeups). A show pack changes costume, colour and props, never proportions, faces or the body.
 29. Figures stand about 100 px tall in the 480x270 frame (the v3 size). Closeups are head-and-shoulders busts from the front rig, eyes on the upper third.
 30. Dark sets light their cast: a key light behind centre stage, light pools on the floor, and a rim light on the figures' lit edge.
-
+31. Default outfit is a tunic over trousers so legs always read; a show pack gets a robe only by asking for it (outfit: robe, or top_kind/bottom_kind robe).

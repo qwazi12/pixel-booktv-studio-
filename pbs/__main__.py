@@ -41,7 +41,7 @@ def main(argv=None):
     c = sub.add_parser('components'); c.add_argument('--out', default='out/components'); c.add_argument('which', nargs='*')
     pp = sub.add_parser('palette'); pp.add_argument('--out', default='out/palette_review.png')
     sb = sub.add_parser('storyboard'); sb.add_argument('episode'); sb.add_argument('--out'); sb.add_argument('--build-dir')
-    rv = sub.add_parser('review'); rv.add_argument('episode'); rv.add_argument('--against', required=True); rv.add_argument('--refs'); rv.add_argument('--build-dir')
+    rv = sub.add_parser('review'); rv.add_argument('episode'); rv.add_argument('--against', help='accepted episode to compare with (default: the baseline in studio.json)'); rv.add_argument('--refs'); rv.add_argument('--build-dir')
     me = sub.add_parser('measure'); me.add_argument('episode'); me.add_argument('--out', required=True); me.add_argument('--build-dir')
     sub.add_parser('doctor')
     a = ap.parse_args(argv)
@@ -55,7 +55,9 @@ def main(argv=None):
     if a.cmd == 'contrast':
         from pbs.stages import contrast; sys.exit(0 if contrast.report(ep) else 1)
     if a.cmd == 'review':
-        from pbs import review; sys.exit(0 if review.run(ep, a.against, a.refs) else 1)
+        import json as _j
+        against = a.against or _j.loads(Path('studio.json').read_text())['baseline']
+        from pbs import review; sys.exit(0 if review.run(ep, against, a.refs) else 1)
     if a.cmd == 'measure':
         from pbs import review; review.run_measure(ep, a.out); return
     if a.cmd == 'storyboard':

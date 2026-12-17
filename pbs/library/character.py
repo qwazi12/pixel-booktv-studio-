@@ -1,7 +1,8 @@
 # Generic paper-doll characters for any show (side view, facing right; flip for left).
 # A character is a spec of palette materials and kinds, not drawing code:
 #   skin, hair, hair_style (bald | short | long | ponytail), beard (False | True | 'stubble'),
-#   top (material), top_kind (robe | shirt | jacket), inner (material under a jacket),
+#   top (material), top_kind (tunic | shirt | jacket | robe), inner (material under a jacket),
+#   default outfit is a tunic over trousers; a spec with 'robe' gets a robe only when it says outfit='robe',
 #   bottom (material), bottom_kind (robe | trousers | skirt), shoes (material), belt (material or None), build (width).
 # The head is drawn once and locked; the body is rebuilt each frame from a skeleton pose (rules 2, 13, 26).
 import math
@@ -67,7 +68,11 @@ class Character:
     def __init__(self, spec, s=1.0, ss=4):
         sp = {**DEFAULTS, **spec}
         if 'robe' in sp and 'top' not in sp:                 # v3 robe spec
-            sp.update(top=sp['robe'], top_kind='robe', bottom=sp.get('legs', sp['robe']), bottom_kind='robe', belt=sp.get('trim'))
+            if spec.get('outfit') == 'robe':     # a show asked for a robe
+                sp.update(top=sp['robe'], top_kind='robe', bottom=sp.get('legs', sp['robe']), bottom_kind='robe', belt=sp.get('trim'))
+            else:                                # default outfit: hip-length tunic over trousers (pants), belted
+                sp.update(top=sp['robe'], top_kind='tunic', bottom=sp.get('legs', 'suit_charcoal'), bottom_kind='trousers',
+                          belt=sp.get('trim'))
             sp['hair_style'] = 'bald' if sp.get('bald') else spec.get('hair_style', 'cap')
             if 'shoes' not in spec: sp['shoes'] = 'wood'
         self.sp = sp; self.ss = ss; self.s = s
@@ -214,7 +219,7 @@ class Character:
             leg('near', I['BT'])
             if sp['bottom_kind'] == 'skirt':
                 c.poly([(hipx - 5 * k, hy - 2 * k), (hipx + 5 * k, hy - 2 * k), (hipx + 7 * k, hy + 7 * k), (hipx - 7 * k, hy + 7 * k)], I['BT'], shape='cyl')
-            tail = 3.0 * k if sp['top_kind'] == 'jacket' else 0.5 * k
+            tail = {'jacket': 3.0 * k, 'tunic': 5.0 * k}.get(sp['top_kind'], 0.5 * k)
             c.poly([(hipx - 4.5 * k * bw + lx, top), (hipx + 4.5 * k * bw + lx, top), (hipx + 5.2 * k * bw, hy + tail),
                     (hipx - 5.2 * k * bw, hy + tail)], I['TP'], shape='cyl')
             if sp['top_kind'] == 'jacket' and sp['inner']:   # shirt showing at the open front

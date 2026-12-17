@@ -216,7 +216,7 @@
    "trim": "wood",
    "beard": false,
    "bald": false,
-   "legs": "denim"
+   "legs": "plastic_white"
   },
   "settler2": {
    "engine": "doll",
@@ -226,7 +226,7 @@
    "trim": "wood",
    "beard": false,
    "bald": false,
-   "legs": "jacket_brown"
+   "legs": "concrete"
   },
   "day": {
    "engine": "v2-front",
