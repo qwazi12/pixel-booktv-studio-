@@ -15,25 +15,26 @@ Each rule names where it came from. Full notes from PixelLab's documentation (ab
 ## Style: palette, outline, shading, detail
 6. **[check]** One locked palette: Resurrect 64 (Kerrie Lake) plus four deep shadows from Apollo (AdamCYounis), 68 colours. Any pixel outside it fails. [PixelLab palette options; Lospec palette list]
 7. Materials are ramps of palette colours, dark to light, with hue shift: shadows lean purple, lights lean warm. Basic to medium shading: 3 to 5 tones per material, fewer on small parts. [PixelLab shading options; Slynyrd Pixelblog colour ramps]
-8. Time of day is a palette swap (dawn, day, dusk, night, fire, holo), so lighting never adds colours. [classic game technique; enforced by our palette check]
-9. Selective outline: darker on the shadow side, lighter on the lit side; inner lines one step darker. Medium detail. [PixelLab outline and detail options; Lospec outline tutorial]
+8. The storyboard decides colour; the code only carries it out. Every shot in episode.json names a lighting mood, and the cast block names each character's materials (skin, robe, hair, trim). **[check]** A shot without a mood, or a character without a cast entry, fails.
+9. Time of day is a palette swap (dawn, day, dusk, night, fire, holo), so lighting never adds colours. [classic game technique; enforced by our palette check]
+10. Selective outline: darker on the shadow side, lighter on the lit side; inner lines one step darker. Medium detail. [PixelLab outline and detail options; Lospec outline tutorial]
 
 ## Animation
-10. Animate at 12 drawings a second (on twos at 24); the camera moves every frame at 30 fps with sub-pixel steps. [Pixel Overload video, measured]
-11. Keyframes first (walk: contact, down, passing, up), then in-betweens. Frame 1 is the untouched base sprite. Even frame counts, 4 to 16. [PixelLab interpolation and animate docs; Slynyrd walk cycle]
-12. Ease in and out of every move (1 to 2 px a frame at the ends, 8 to 9 in the middle); anticipation, overshoot and follow-through on gestures and cloth. [Pixel Overload video]
-13. Characters are paper dolls: authored parts on a skeleton; lock the head sprite when the face must not change; outfits are layers applied to every frame. [PixelLab skeleton, edit-animation and transfer-outfit docs; PixelLab 3/4 character tutorial]
-14. Turn parts with a pixel-art rotation (RotSprite), never bilinear filtering. [Pixelorama via PixelLab docs; MMPX paper, McGuire 2021]
+11. Animate at 12 drawings a second (on twos at 24); the camera moves every frame at 30 fps with sub-pixel steps. [Pixel Overload video, measured]
+12. Keyframes first (walk: contact, down, passing, up), then in-betweens. Frame 1 is the untouched base sprite. Even frame counts, 4 to 16. [PixelLab interpolation and animate docs; Slynyrd walk cycle]
+13. Ease in and out of every move (1 to 2 px a frame at the ends, 8 to 9 in the middle); anticipation, overshoot and follow-through on gestures and cloth. [Pixel Overload video]
+14. Characters are paper dolls: authored parts on a skeleton; lock the head sprite when the face must not change; outfits are layers applied to every frame. [PixelLab skeleton, edit-animation and transfer-outfit docs; PixelLab 3/4 character tutorial]
+15. Turn parts with a pixel-art rotation (RotSprite), never bilinear filtering. [Pixelorama via PixelLab docs; MMPX paper, McGuire 2021]
 
 ## Sets and tiles
-15. Tiles are 16 or 32 px and must repeat with no seam. [PixelLab map-tiles guide and tileset docs]
-16. Anything standing on the ground moves with the ground layer in parallax. [PixelLab sidescroller tutorial]
+16. Tiles are 16 or 32 px and must repeat with no seam. [PixelLab map-tiles guide and tileset docs]
+17. Anything standing on the ground moves with the ground layer in parallax. [PixelLab sidescroller tutorial]
 
 ## Clean-up and quality
-17. **[check]** No stray single pixels, no holes in outlines, no lines doubled to 2 px. [PixelLab tutorials: zoom in and fix stray pixels]
-18. Work rough to fine: block shapes, then colour, then shading, then detail; when fixing, freeze everything outside the part being changed. [PixelLab init-image and inpainting docs]
-19. Seed every random choice and keep the seed with the asset, so any shot renders the same twice. [PixelLab general options]
+18. **[check]** No stray single pixels, no holes in outlines, no lines doubled to 2 px. [PixelLab tutorials: zoom in and fix stray pixels]
+19. Work rough to fine: block shapes, then colour, then shading, then detail; when fixing, freeze everything outside the part being changed. [PixelLab init-image and inpainting docs]
+20. Seed every random choice and keep the seed with the asset, so any shot renders the same twice. [PixelLab general options]
 
 ## Story and pacing
-20. **[check]** Every shot names the line it serves and its purpose. Shots last 2 to 5 seconds. [Room 42 and Fern, measured frame by frame]
-21. **[check]** Picture and sound the same length; no frozen or black stretches; -14 LUFS, true peak -1.5 dBTP. [YouTube playback level; our checklist]
+21. **[check]** Every shot names the line it serves and its purpose. Shots last 2 to 5 seconds. [Room 42 and Fern, measured frame by frame]
+22. **[check]** Picture and sound the same length; no frozen or black stretches; -14 LUFS, true peak -1.5 dBTP. [YouTube playback level; our checklist]

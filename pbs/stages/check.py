@@ -24,6 +24,21 @@ def run(ep, final=None):
     res['shot_length'] = (max(lens) <= 5.0, f'average {sum(lens) / len(lens):.2f} s, longest {max(lens):.2f} s (limit 5 s)')
     res['every_shot_has_a_purpose'] = (all(s.get('purpose') and s.get('serves') for s in ep.cfg['shots']),
                                        'each shot names the line it serves and why')
+    # colour decided by the storyboard: every shot names a mood, every character in shots.py has a cast entry
+    from pbs.engine.palette import MOODS, MATERIALS
+    if ep.cfg.get('cast') is not None:
+        bad_mood = [s['id'] for s in ep.cfg['shots'] if s.get('mood') not in MOODS]
+        res['every_shot_has_a_mood'] = (not bad_mood, 'missing or unknown mood: ' + ', '.join(bad_mood) if bad_mood else 'all shots name a mood')
+        src = (ep.dir / 'shots.py').read_text()
+        # characters named in a call, or as the first item of a (name, x, ...) loop tuple
+        used = set(re.findall(r"(?:side_char|front_char|front_walk)\('([a-z0-9_]+)'", src))
+        used |= set(re.findall(r"\('([a-z][a-z0-9_]*)',\s*\d", src))
+        cast = ep.cfg['cast']
+        missing = sorted(n for n in used if n not in cast)
+        badmat = sorted(f"{n}.{k}" for n, c in cast.items() if c.get('engine') == 'doll'
+                        for k in ('skin', 'robe', 'hair', 'trim') if c.get(k) not in MATERIALS)
+        res['every_character_has_a_cast_entry'] = (not missing and not badmat,
+            f"{len(used)} characters found; missing: {missing or 'none'}; unknown materials: {badmat or 'none'}")
     ok = all(p for p, _ in res.values())
     for k, (p, msg) in res.items(): print(f"  {'PASS' if p else 'FAIL'}  {k}: {msg}")
     (ep.build / 'check.json').write_text(json.dumps({k: {'pass': p, 'detail': m} for k, (p, m) in res.items()}, indent=1))

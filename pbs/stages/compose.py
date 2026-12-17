@@ -11,6 +11,7 @@ SHOTS = []   # [(start, end, fn, args)], set by setup() before workers fork
 
 def setup(ep):
     global SHOTS
+    ep.apply_cast()
     SHOTS = ep.shot_table()
 
 yy, xx = np.mgrid[0:OH, 0:OW].astype(np.float32)
@@ -33,8 +34,10 @@ def place(layer, cam):
 
 def frame(i):
     t = i / FPS
-    for k, (a, b, fn, args) in enumerate(SHOTS):
+    from pbs.library import scene
+    for k, (a, b, fn, args, mood) in enumerate(SHOTS):
         if a <= t < b or (k == len(SHOTS) - 1 and t >= a):
+            scene.state['mood'] = mood
             sh = fn(t - a, *args); break
     out = Image.new('RGBA', (OW, OH), (0, 0, 0, 255))
     for L in sh['layers']: out.alpha_composite(place(L, sh['cam']))

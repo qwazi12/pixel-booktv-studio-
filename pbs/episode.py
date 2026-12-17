@@ -26,7 +26,7 @@ class Episode:
         raise ValueError(f'unknown time {v!r}')
 
     def shot_table(self):
-        """[(start, end, function, extra_args)] in time order, from the shot list in episode.json."""
+        """[(start, end, function, extra_args, mood)] in time order, from the shot list in episode.json."""
         cues = self.cues(); shots = self.module('shots'); out = []
         for s in self.cfg['shots']:
             a, b = self.resolve_time(s['start'], cues), self.resolve_time(s['end'], cues)
@@ -35,5 +35,10 @@ class Episode:
                 if arg == 'dur': args.append(b - a)
                 elif arg.startswith('rel:'): args.append([c - a for c in cues[arg[4:]]])
                 else: raise ValueError(f'unknown shot arg {arg!r}')
-            out.append((a, b, getattr(shots, s['id']), args))
+            out.append((a, b, getattr(shots, s['id']), args, s.get('mood', 'day')))
         return out
+
+    def apply_cast(self):
+        """Hand the episode's cast (which materials each character wears) to the character library."""
+        from pbs.library import scene
+        scene.state['cast'] = self.cfg.get('cast', {})

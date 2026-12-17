@@ -14,9 +14,10 @@ in code. No paid services.
 
 ## Make a video
 ```
-python -m pbs build episodes/foundation_v2
+python -m pbs build episodes/foundation_v2     # version 2, the original look
+python -m pbs build episodes/foundation_v3     # version 3: paper-doll characters, locked palette, moods
 ```
-Output: `build/foundation_v2/foundation_v2.mp4` (1920x1080, 30 fps). On a 4-core machine version 2 takes about 3 minutes.
+Output: `build/<episode>/<episode>.mp4` (1920x1080, 30 fps). On a 4-core machine each takes about 3 minutes.
 
 Stages run in this order and can be run on their own with `--stages`:
 
@@ -32,8 +33,9 @@ Stages run in this order and can be run on their own with `--stages`:
 Fast preview of single frames: `python -m pbs sheet episodes/foundation_v2 1.0,5.5,12,21.5`
 
 ## An episode folder
-- `episode.json`: voice, lines (with the pause after each), cues (times tied to lines), and the shot list.
-  Every shot names the line it `serves` and its `purpose`; the check stage fails a shot without them.
+- `episode.json`: voice, lines (with the pause after each), cues (times tied to lines), the cast and the shot list.
+  Every shot names the line it `serves`, its `purpose` and its lighting `mood`; the cast names each character's
+  materials (skin, robe, hair, trim). The check stage fails a shot without a purpose or mood, or a character with no cast entry.
 - `shots.py`: one function per shot id, returning layers, camera and UI for time `t` in the shot.
 - `sound.py`: `design(S, cues, sched)` writes the score and effects with `pbs.library.sound`.
 - `assets/`: images the shots use.
@@ -43,6 +45,7 @@ Fast preview of single frames: `python -m pbs sheet episodes/foundation_v2 1.0,5
 - `pbs/engine/palette.py`: the locked master palette (Resurrect 64 by Kerrie Lake + 4 deep shadows from Apollo by AdamCYounis, both from the Lospec palette list), 25 material ramps, mood swaps, palette checks.
 - `pbs/engine/pix2.py`: v3 art engine: hue-shifted colour ramps (Slynyrd method), per-part form shading,
   selective outlines, inner lines, stray-pixel clean-up, RotSprite rotation.
+- `pbs/library/doll.py`: v3 paper-doll characters (locked head, skeleton walk from Slynyrd's key poses, robe hem follows the feet, far limbs darker); `doll_compat.py` lets an episode swap them in for the v2 calls.
 - `pbs/library/rig.py`, `sets.py`: v2 characters, walk and idle cycles, sets and props.
 - `pbs/library/sound.py`: synthesised pads, pulses and effects.
 - `pbs/library/sprite_stack.py`: sprite-stack renderer (MIT, from danielwh2/sprite-stacking, licence in the file).
@@ -53,4 +56,6 @@ Fast preview of single frames: `python -m pbs sheet episodes/foundation_v2 1.0,5
 
 ## Status (Dec 17, 2026)
 - Version 2 is reproduced by `python -m pbs build episodes/foundation_v2` and passes all six checks.
-- Version 3 (paper-doll characters on the v3 engine) is in progress.
+- Version 3 renders with `python -m pbs build episodes/foundation_v3` and passes all eight checks. New in v3: side-view
+  characters are paper dolls on the v3 engine, drawn only in the master palette, with per-shot moods and an episode cast.
+- Still on v2 drawing: the sets, the front-view emperors and the commissioners (old colours, not palette-locked yet).

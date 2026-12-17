@@ -315,7 +315,27 @@ def c7():
         panels.append((big(on_bg(Image.fromarray(im), (32, 34, 48)), 5), [mood, f"off-palette {PAL.off_palette(im)}"]))
     return sheet(panels, 'C7 · Lighting moods as palette swaps (every colour stays in the palette)', f'{OUT}/C7_moods.png', cols=6)
 
-ALL = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']
+def c8():
+    from pbs.library.doll import Doll, walk_pose as dwalk
+    rows, qs, gifs = [], [], []
+    for name, carry in (('seldon', False), ('settler1', True), ('settler2', False)):
+        d = Doll(name); fr = []
+        for f in range(8):
+            p = dwalk(f); p['carry'] = carry; fr.append(d.frame(p)[0])
+        strip = Image.new('RGBA', (d.W * 8, d.H), (54, 58, 74, 255))
+        for i, f in enumerate(fr): strip.alpha_composite(Image.fromarray(f), (i * d.W, 0))
+        qs += [qa(f) for f in fr]; rows.append(strip)
+        if name == 'seldon':
+            g = [big(on_bg(Image.fromarray(f)), 6).convert('P', palette=Image.ADAPTIVE) for f in fr]
+            g[0].save(f'{OUT}/C8_doll_walk.gif', save_all=True, append_images=g[1:], duration=83, loop=0, disposal=2)
+    S = Image.new('RGBA', (rows[0].width, sum(r.height for r in rows)), (54, 58, 74, 255)); y = 0
+    for r in rows: S.alpha_composite(r, (0, y)); y += r.height
+    tot = {k: sum(q[k] for q in qs) for k in ('orphans', 'gaps', 'off_palette')}
+    return sheet([(big(S, 4), ['Paper doll: locked head, robe hem follows the feet, far limbs one step darker',
+                               f"24 frames: stray px {tot['orphans']} (incl. eyes) · holes {tot['gaps']} · off-palette {tot['off_palette']}"])],
+                 'C8 · Walk, rebuilt as a paper doll (4x, 12 fps preview in the GIF)', f'{OUT}/C8_doll_walk.png')
+
+ALL = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']
 
 def run(out, which=None):
     global OUT
