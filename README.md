@@ -1,5 +1,15 @@
 # Pixel Video Studio (`pbs`)
 
+## Mission statement (approved by Boah, Dec 17, 2026)
+
+The pixel studio is a code-run video maker that turns any topic into a polished pixel-art video.
+
+- **Purpose:** to let you make pixel-art videos on any subject without drawing or animating by hand, as one production line in your production company.
+- **Mission:** you give it a topic and a script, and it builds the whole video in code: voice, sets, characters, lighting, music and the final MP4, with one command.
+- **Goal:** game-quality pixel animation, smooth and cinematic, held to the same standard every time, so episodes on any topic can come out on a steady schedule.
+- **How it stays topic-free:** sets, characters, palettes and moods are reusable building blocks, and each new subject adds its own pack. Foundation, Reacher and Dune were only tests.
+- **What it's modeled on:** your manhwa studio, so it can run as a pipeline from script to posting.
+
 A command-line tool that turns an episode folder into a finished pixel-art video on any topic (explainers, stories,
 recaps, history, business; book vs adaptation was only the first test format):
 narration, timing, score and sound effects, picture, loudness and automatic quality checks. Everything is generated

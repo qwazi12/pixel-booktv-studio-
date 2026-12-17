@@ -1,6 +1,16 @@
 # Catch-up prompt (paste into another agent)
 
 ```
+## Mission statement (approved by Boah, Dec 17, 2026)
+
+The pixel studio is a code-run video maker that turns any topic into a polished pixel-art video.
+
+- **Purpose:** to let you make pixel-art videos on any subject without drawing or animating by hand, as one production line in your production company.
+- **Mission:** you give it a topic and a script, and it builds the whole video in code: voice, sets, characters, lighting, music and the final MP4, with one command.
+- **Goal:** game-quality pixel animation, smooth and cinematic, held to the same standard every time, so episodes on any topic can come out on a steady schedule.
+- **How it stays topic-free:** sets, characters, palettes and moods are reusable building blocks, and each new subject adds its own pack. Foundation, Reacher and Dune were only tests.
+- **What it's modeled on:** your manhwa studio, so it can run as a pipeline from script to posting.
+
 You're picking up Boah's pixel-art video studio, a pixel video maker for any topic. Read before doing anything.
 
 Goal: A general pixel-art video maker for any topic (explainers, stories, recaps, history, business, anything), produced end to end in code by one reusable studio tool. Book-vs-adaptation (Room 42 style) was only the first test format and stays one format among many; nothing in the tool should assume a book, a show or an adaptation. Quality bar: Netflix/Fern-level storytelling and pixel-game smoothness (12 fps animation, easing, anticipation, overshoot). It's part of his plan to own a production company.

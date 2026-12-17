@@ -1,5 +1,15 @@
 # Pixel Video Studio: archive
 
+## Mission statement (approved by Boah, Dec 17, 2026)
+
+The pixel studio is a code-run video maker that turns any topic into a polished pixel-art video.
+
+- **Purpose:** to let you make pixel-art videos on any subject without drawing or animating by hand, as one production line in your production company.
+- **Mission:** you give it a topic and a script, and it builds the whole video in code: voice, sets, characters, lighting, music and the final MP4, with one command.
+- **Goal:** game-quality pixel animation, smooth and cinematic, held to the same standard every time, so episodes on any topic can come out on a steady schedule.
+- **How it stays topic-free:** sets, characters, palettes and moods are reusable building blocks, and each new subject adds its own pack. Foundation, Reacher and Dune were only tests.
+- **What it's modeled on:** your manhwa studio, so it can run as a pipeline from script to posting.
+
 This `archive/` folder in the repo mirrors Boah's master project folder `/mnt/project-files/pixel-studio/` (paths below are relative to it). Held out of this public copy: the two Dune videos (over 100 MB, see VIDEO_LOCATIONS.md), the repo snapshot and bundle (this repo already holds them), and the screenshots and reference videos Boah sent (other people's content; listed in inputs-from-boah/LINKS.md).
 
 
