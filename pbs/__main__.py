@@ -2,6 +2,7 @@
 #   python -m pbs build episodes/foundation_v2            run every stage, write build/foundation_v2/foundation_v2.mp4
 #   python -m pbs build EP --stages video,mux,check       run only some stages
 #   python -m pbs sheet EP 1.0,5.5,12.0                   contact sheet of single frames (fast preview)
+#   python -m pbs contrast EP                             value-contrast check only (fast, no encode)
 #   python -m pbs components                              rebuild the art-engine component sheets and their checks
 #   python -m pbs doctor                                  check that everything needed is installed
 import argparse, shutil, sys, time
@@ -34,6 +35,7 @@ def main(argv=None):
     b.add_argument('--workers', type=int); b.add_argument('--build-dir')
     s = sub.add_parser('sheet'); s.add_argument('episode'); s.add_argument('times'); s.add_argument('--out')
     s.add_argument('--build-dir')
+    k = sub.add_parser('contrast'); k.add_argument('episode'); k.add_argument('--build-dir')
     c = sub.add_parser('components'); c.add_argument('--out', default='out/components'); c.add_argument('which', nargs='*')
     sub.add_parser('doctor')
     a = ap.parse_args(argv)
@@ -42,6 +44,8 @@ def main(argv=None):
         from pbs import components; components.run(a.out, a.which or None); return
     from pbs.episode import Episode
     ep = Episode(a.episode, a.build_dir)
+    if a.cmd == 'contrast':
+        from pbs.stages import contrast; sys.exit(0 if contrast.report(ep) else 1)
     if a.cmd == 'sheet':
         from pbs.stages import compose
         compose.sheet(ep, [float(x) for x in a.times.split(',')], a.out or str(ep.build / 'sheet.png')); return

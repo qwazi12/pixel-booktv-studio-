@@ -457,7 +457,7 @@ def throne_set():
     for i in range(14):
         y = int(160 * (i / 13) ** 1.7); fl.line((0, y, 600, y), fill=hexc('#24305a'))
     for i in range(-10, 11): fl.line((300 + i * 14, 0, 300 + i * 70, 160), fill=hexc('#24305a'))
-    fl.polygon([(286, 0), (314, 0), (380, 160), (220, 160)], fill=hexc('#4a1e6a')); fl.line((286, 0, 220, 160), fill=hexc('#d8a640')); fl.line((314, 0, 380, 160), fill=hexc('#d8a640'))
+    fl.polygon([(286, 0), (314, 0), (380, 160), (220, 160)], fill=hexc('#6e2727'))   # v3: crimson carpet so the purple emperor stands out; fl.line((286, 0, 220, 160), fill=hexc('#d8a640')); fl.line((314, 0, 380, 160), fill=hexc('#d8a640'))
     wall.alpha_composite(floor, (0, 200))
     for k in range(4):  # steps up to the throne
         y = 196 - k * 5; d.rectangle((250 + k * 8, y, 350 - k * 8, y + 5), fill=hexc('#2c3654')); d.line((250 + k * 8, y, 350 - k * 8, y), fill=hexc('#6a78a8'))

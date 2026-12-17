@@ -15,7 +15,7 @@ WALK_KEYS = [((22, 4), (-18, 14)),    # contact
              ((2, 6), (6, 56)),       # passing
              ((-10, 4), (22, 26))]    # up
 
-def walk_pose(f, stride=1.0, arm_swing=1.0):
+def walk_pose(f, stride=1.25, arm_swing=1.6):
     """f: frame 0..7 of an 8-frame cycle (frames 4-7 swap the legs)."""
     a, b = WALK_KEYS[f % 4]
     if f % 8 >= 4: a, b = b, a
@@ -32,7 +32,11 @@ SPECS = {
     'settler2': dict(skin='skin_5', robe='robe_red', hair='hair_brown', trim='wood', beard=False, bald=False),
 }
 
-def _darker(r): return [r[0]] + list(r[:-1])
+def _darker(r, n=1):
+    for _ in range(n): r = [r[0]] + list(r[:-1])
+    return r
+
+def _lighter(r): return list(r[1:]) + [r[-1]]
 
 class Doll:
     """s scales the figure (1.0 = about 48 px tall). Geometry is scaled before drawing, so the pixels stay
@@ -41,10 +45,12 @@ class Doll:
         self.sp = spec or SPECS[name]; self.ss = ss; self.s = s
         self.W = int(math.ceil(40 * s / 4) * 4); self.H = int(math.ceil(56 * s / 4) * 4)
         sp = self.sp; M = PAL.MATERIALS
+        # far-side limbs two steps darker and the near sleeve one step lighter, so arms and legs read apart from
+        # the body and from each other (rule 26)
         mats = [M[sp['skin']], M[sp['robe']], M[sp['hair']], M[sp['trim']], M['wood'],
-                _darker(M[sp['skin']]), _darker(M[sp['robe']]), _darker(M['wood'])]
+                _darker(M[sp['skin']], 2), _darker(M[sp['robe']], 2), _darker(M['wood'], 2), _lighter(M[sp['robe']])]
         self.ramps = {i + 1: r for i, r in enumerate(mats)}
-        self.SK, self.RB, self.HR, self.TR, self.FT, self.SKf, self.RBf, self.FTf = range(1, 9)
+        self.SK, self.RB, self.HR, self.TR, self.FT, self.SKf, self.RBf, self.FTf, self.RBn = range(1, 10)
         self.head = self._head()
 
     def _head(self):
@@ -107,7 +113,7 @@ class Doll:
         if carry:   # crate held in front of the chest, under the near arm
             bx, by = hipx + 4 * k, hy - 13 * k - br
             c.rect(bx, by, bx + 11 * k, by + 8 * k, self.FT, shape='flat')
-        arm(pose['arms'][0], self.RB, self.SK, 4.0 * k)
+        arm(pose['arms'][0], self.RBn, self.SK, 4.0 * k)
         m, p = c.maps()
         img = shade(m, p, c.shape, self.ramps, full=c.full_masks(), dither_min_area=10 ** 9, light=(0.3, -0.75, 0.6))
         img = pix2.cleanup(img)

@@ -39,6 +39,14 @@ def run(ep, final=None):
                         for k in ('skin', 'robe', 'hair', 'trim') if c.get(k) not in MATERIALS)
         res['every_character_has_a_cast_entry'] = (not missing and not badmat,
             f"{len(used)} characters found; missing: {missing or 'none'}; unknown materials: {badmat or 'none'}")
+        # value contrast (rules 23-25): parts of each character, and each figure against its background
+        from pbs.stages import contrast as C
+        pg = C.part_gaps(ep); bad = [f'{n} {pair} {g:.0f}' for n, pair, g, good in pg if not good]
+        res['character_parts_contrast'] = (not bad, f'skin, clothes and hair at least {C.MIN_PART_GAP:.0f} L* apart'
+                                           + (': failing ' + ', '.join(bad) if bad else ''))
+        fg = [(sid, g) for sid, g in C.figure_gaps(ep) if g is not None]; bad = [f'{sid} {g:.0f}' for sid, g in fg if g < C.MIN_FIGURE_GAP]
+        res['figures_stand_out'] = (not bad, f'figures at least {C.MIN_FIGURE_GAP:.0f} L* from the background in {len(fg)} shots'
+                                    + (': failing ' + ', '.join(bad) if bad else f' (lowest {min(g for _, g in fg):.0f})'))
     ok = all(p for p, _ in res.values())
     for k, (p, msg) in res.items(): print(f"  {'PASS' if p else 'FAIL'}  {k}: {msg}")
     (ep.build / 'check.json').write_text(json.dumps({k: {'pass': p, 'detail': m} for k, (p, m) in res.items()}, indent=1))

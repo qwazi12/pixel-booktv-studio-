@@ -43,31 +43,34 @@ def R(*hs): return [_hex(h) for h in hs]
 # Material ramps, darkest -> lightest, every colour a Resurrect 64 colour. Ramps start from a shared deep shadow
 # where the material needs depth, so all shadows in a scene belong together.
 MATERIALS = {
-    # skin, deep -> pale (six tones so any cast can be drawn)
-    'skin_1': R('2e222f', '45293f', '6e2727', '7a3045', '9e4539'),
-    'skin_2': R('45293f', '6e2727', '7a3045', '9e4539', 'cd683d'),
+    # skin, deep -> pale. Skins keep their own shadow steps (purple-reds), not the browns used by wood and hair,
+    # so a face never shades into the clothes or the props next to it.
+    'skin_1': R('151d28', '45293f', '6e2727', '7a3045', '9e4539'),
+    'skin_2': R('2e222f', '6e2727', '7a3045', '9e4539', 'cd683d'),
     'skin_3': R('45293f', '7a3045', '9e4539', 'cd683d', 'e6904e'),
-    'skin_4': R('7a3045', '9e4539', 'cd683d', 'e6904e', 'fbb954'),
-    'skin_5': R('753c54', 'a24b6f', 'cd683d', 'f68181', 'fca790', 'fdcbb0'),
+    'skin_4': R('753c54', '9e4539', 'cd683d', 'e6904e', 'fbb954'),
+    'skin_5': R('753c54', 'a24b6f', 'cf657f', 'f68181', 'fca790', 'fdcbb0'),
     'skin_6': R('a24b6f', 'cf657f', 'ed8099', 'fca790', 'fdcbb0', 'ffffff'),
-    # cloth
-    'robe_blue': R('2e222f', '323353', '484a77', '4d65b4', '4d9be6', '8fd3ff'),
+    # cloth (darkest steps differ by family so shadows of different materials do not merge)
+    'robe_blue': R('090a14', '323353', '484a77', '4d65b4', '4d9be6', '8fd3ff'),
     'robe_purple': R('2e222f', '45293f', '6b3e75', '905ea9', 'a884f3', 'eaaded'),
-    'robe_red': R('2e222f', '6e2727', 'ae2334', 'e83b3b', 'f68181', 'fca790'),
-    'robe_green': R('2e222f', '165a4c', '239063', '1ebc73', '91db69', 'cddf6c'),
-    'cloth_olive': R('2e222f', '4c3e24', '676633', 'a2a947', 'd5e04b', 'fbff86'),
+    'robe_red': R('10141f', '6e2727', 'ae2334', 'e83b3b', 'f68181', 'fca790'),
+    'robe_green': R('10141f', '165a4c', '239063', '1ebc73', '91db69', 'cddf6c'),
+    'robe_ivory': R('625565', '7f708a', '9babb2', 'c7dcd0', 'ffffff'),
+    'cloth_olive': R('151d28', '4c3e24', '676633', 'a2a947', 'd5e04b', 'fbff86'),
     # hair
     'hair_grey': R('3e3546', '625565', '7f708a', '9babb2', 'c7dcd0', 'ffffff'),
-    'hair_dark': R('2e222f', '3e3546', '45293f', '625565', '7f708a'),
-    'hair_brown': R('2e222f', '45293f', '7a3045', '9e4539', 'cd683d'),
+    'hair_white': R('7f708a', '9babb2', 'c7dcd0', 'ffffff'),
+    'hair_dark': R('090a14', '151d28', '202e37', '3e3546', '625565'),
+    'hair_brown': R('090a14', '2e222f', '4c3e24', '966c6c', 'ab947a'),
     'hair_blond': R('4c3e24', '9e4539', 'f79617', 'f9c22b', 'fbff86'),
     # materials
     'gold': R('4c3e24', '9e4539', 'f79617', 'f9c22b', 'fbff86', 'ffffff'),
-    'wood': R('2e222f', '45293f', '7a3045', '9e4539', 'cd683d', 'e6904e'),
+    'wood': R('151d28', '4c3e24', '694f62', '966c6c', 'ab947a'),
     'stone': R('151d28', '2e222f', '3e3546', '625565', '966c6c', 'ab947a', 'c7dcd0'),
-    'metal': R('2e222f', '694f62', '7f708a', '9babb2', 'c7dcd0', 'ffffff'),
-    'leaf': R('2e222f', '165a4c', '239063', '1ebc73', '91db69', 'cddf6c'),
-    'moss': R('313638', '374e4a', '547e64', '92a984', 'b2ba90'),
+    'metal': R('202e37', '694f62', '7f708a', '9babb2', 'c7dcd0', 'ffffff'),
+    'leaf': R('10141f', '165a4c', '239063', '1ebc73', '91db69', 'cddf6c'),
+    'moss': R('202e37', '313638', '374e4a', '547e64', '92a984', 'b2ba90'),
     'holo': R('0b5e65', '0b8a8f', '0eaf9b', '30e1b9', '8ff8e2', 'ffffff'),
     'fire': R('6e2727', 'b33831', 'ea4f36', 'fb6b1d', 'f79617', 'f9c22b', 'fbff86'),
     'night_sky': R('090a14', '10141f', '151d28', '202e37', '323353', '484a77'),

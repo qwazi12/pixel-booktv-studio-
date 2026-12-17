@@ -96,7 +96,7 @@
       "end": 2.2,
       "serves": "l1",
       "purpose": "Trantor skyline; one window lights up: one mathematician",
-      "mood": "night"
+      "mood": "day"
     },
     {
       "id": "s2",
@@ -104,7 +104,7 @@
       "end": 4.0,
       "serves": "l1",
       "purpose": "Seldon's arm sweep starts the projection: he did the math",
-      "mood": "night"
+      "mood": "day"
     },
     {
       "id": "s3",
@@ -112,7 +112,7 @@
       "end": 7.2,
       "serves": "l2",
       "purpose": "Hologram of Trantor cracks as the 300 counter types",
-      "mood": "holo"
+      "mood": "day"
     },
     {
       "id": "s4",
@@ -120,7 +120,7 @@
       "end": 10.0,
       "serves": "l3",
       "purpose": "Stars die from the core out as the counter climbs to 30,000",
-      "mood": "night"
+      "mood": "day"
     },
     {
       "id": "s5",
@@ -128,7 +128,7 @@
       "end": 12.3,
       "serves": "l4",
       "purpose": "Ship lifts off and banks away: exile",
-      "mood": "night"
+      "mood": "day"
     },
     {
       "id": "s6",
@@ -136,7 +136,7 @@
       "end": 14.72,
       "serves": "l4",
       "purpose": "Settlers set crates down on Terminus; beacon rolls 30,000 to 1,000",
-      "mood": "night"
+      "mood": "day"
     },
     {
       "id": "s7",
@@ -144,7 +144,7 @@
       "end": 18.32,
       "serves": "l5",
       "purpose": "The book: three commissioners put Seldon on trial",
-      "mood": "dawn"
+      "mood": "day"
     },
     {
       "id": "s8",
@@ -152,7 +152,7 @@
       "end": 20.6,
       "serves": "l6",
       "purpose": "The show: the emperor walks down the carpet",
-      "mood": "night"
+      "mood": "day"
     },
     {
       "id": "s9",
@@ -160,7 +160,7 @@
       "end": "cue:s10",
       "serves": "l6",
       "purpose": "Row of clone tubes: the same face again and again",
-      "mood": "holo"
+      "mood": "day"
     },
     {
       "id": "s10",
@@ -171,7 +171,11 @@
       "args": [
         "rel:names"
       ],
-      "mood": "night"
+      "mood": "day",
+      "contrast_at": [
+        0.95
+      ],
+      "contrast_note": "figures are lit one by one; measured once all three are lit"
     },
     {
       "id": "s11",
@@ -179,7 +183,7 @@
       "end": "cue:s12",
       "serves": "l7d",
       "purpose": "Close-up of Day: the same face",
-      "mood": "night"
+      "mood": "day"
     },
     {
       "id": "s12",
@@ -190,23 +194,23 @@
       "args": [
         "dur"
       ],
-      "mood": "night"
+      "mood": "day"
     }
   ],
   "cast": {
     "seldon": {
       "engine": "doll",
       "skin": "skin_3",
-      "robe": "robe_blue",
-      "hair": "hair_grey",
-      "trim": "gold",
+      "robe": "sand",
+      "hair": "hair_white",
+      "trim": "robe_blue",
       "beard": true,
       "bald": true
     },
     "settler1": {
       "engine": "doll",
-      "skin": "skin_2",
-      "robe": "moss",
+      "skin": "skin_3",
+      "robe": "cloth_olive",
       "hair": "hair_dark",
       "trim": "wood",
       "beard": false,
@@ -215,35 +219,42 @@
     "settler2": {
       "engine": "doll",
       "skin": "skin_5",
-      "robe": "robe_red",
-      "hair": "hair_brown",
+      "robe": "robe_blue",
+      "hair": "hair_dark",
       "trim": "wood",
       "beard": false,
       "bald": false
     },
     "day": {
       "engine": "v2-front",
-      "note": "front-view emperor, still drawn with the v2 rig and colours"
+      "robe": "robe_purple",
+      "cape": "robe_red",
+      "trim": "gold",
+      "note": "front-view emperor, v2 rig recoloured from the palette"
     },
     "dawn": {
       "engine": "v2-front",
-      "note": "front-view emperor (child), v2 rig"
+      "robe": "robe_purple",
+      "cape": "robe_red",
+      "trim": "gold"
     },
     "dusk": {
       "engine": "v2-front",
-      "note": "front-view emperor (old), v2 rig"
+      "robe": "robe_purple",
+      "cape": "robe_red",
+      "trim": "gold"
     },
     "off1": {
       "engine": "v2-front",
-      "note": "commissioner, v2 rig"
+      "robe": "metal"
     },
     "off2": {
       "engine": "v2-front",
-      "note": "commissioner, v2 rig"
+      "robe": "robe_red"
     },
     "off3": {
       "engine": "v2-front",
-      "note": "commissioner, v2 rig"
+      "robe": "robe_green"
     }
   }
 }

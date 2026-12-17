@@ -156,11 +156,25 @@ def side_char(name, pose, s=1.0, blink=False, carry=False, crate_light=0.0):
     return Image.fromarray(rgba), (int(cx), int(ground))
 
 # ---------------------------------------------------------------- front view
+def _from_palette(mat):
+    """A palette material ramp (dark..light) as this rig's (shadow, base, highlight, deep) tuple."""
+    from pbs.engine.palette import MATERIALS
+    r = MATERIALS[mat]; m = len(r) // 2
+    return (tuple(r[m - 1]), tuple(r[m]), tuple(r[min(len(r) - 1, m + 1)]), tuple(r[0]))
+
+def front_spec(name):
+    """Front-view look: the built-in spec, with any palette materials the episode cast names on top."""
+    from pbs.library import scene
+    sp = dict(FRONT_SPECS[name]); over = scene.state.get('cast', {}).get(name, {})
+    for k in ('skin', 'robe', 'trim', 'hair', 'cape', 'gold', 'boot'):
+        if k in over: sp[k] = _from_palette(over[k])
+    return sp
+
 def front_char(name, t=0.0, step=0.0, lift=0.0, arm_l=8, arm_r=8, el_l=10, el_r=10, swing=0.0, blink=False,
                cape_dx=0.0, breath=0.0, eyes_closed=False, seated=False, point=None, crop_to=None, scale=None, mouth_open=0.0):
     """step: -1..1 which leg is lifting (sign) ; lift 0..1 amount. arm angles: degrees outward from vertical.
     point: None or degrees for right arm raised to point (0 = straight up, 90 = sideways). Returns (img, anchor)."""
-    sp = FRONT_SPECS[name]; s = scale if scale is not None else sp['s']
+    sp = front_spec(name); s = scale if scale is not None else sp['s']
     W, H = int(64 * s) + 10, int(96 * s) + 10
     im = IMap(W, H)
     cx, ground = W / 2 + step * lift * 1.2 * s, H - 5

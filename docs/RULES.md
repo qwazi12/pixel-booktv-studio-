@@ -38,3 +38,10 @@ Each rule names where it came from. Full notes from PixelLab's documentation (ab
 ## Story and pacing
 21. **[check]** Every shot names the line it serves and its purpose. Shots last 2 to 5 seconds. [Room 42 and Fern, measured frame by frame]
 22. **[check]** Picture and sound the same length; no frozen or black stretches; -14 LUFS, true peak -1.5 dBTP. [YouTube playback level; our checklist]
+
+## Contrast (added after the v3 review)
+23. **[check]** Each character's skin, clothes and hair sit at least 15 L* apart (middle steps of their ramps), so people never blend into their clothes. [v3 review; value-structure basics]
+24. **[check]** Every figure is at least 18 L* from what is behind it, measured per shot by rendering the frame with and without the characters. A shot may name when to measure (after a reveal). [v3 review]
+25. Pair each character with a set from a different hue family (a purple emperor does not walk on a purple carpet). Skins have their own shadow steps, separate from wood and hair. [v3 review]
+26. Limbs read apart: far-side arm and leg two steps darker, near sleeve one step lighter, inner outline where a limb crosses the body, and a wide arm and leg swing. [v3 review; PixelLab and Slynyrd walk guidance]
+
