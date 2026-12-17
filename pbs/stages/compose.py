@@ -18,8 +18,20 @@ yy, xx = np.mgrid[0:OH, 0:OW].astype(np.float32)
 VIG = (1 - 0.38 * np.clip(((xx - OW / 2) / (OW / 2)) ** 2 + ((yy - OH / 2) / (OH / 2)) ** 2 - 0.25, 0, 1) ** 1.3)[..., None]
 SCAN = np.ones((OH, 1, 1), np.float32); SCAN[::4] = 0.86; SCAN[1::4] = 0.93
 
+_SNAPPED = {}
+def _snap(img):
+    """Under a palette other than the live one, layers drawn with hex colours are snapped to it (static layers once)."""
+    from pbs.engine import palette as PAL
+    if PAL.ACTIVE == 'live': return img
+    k = id(img); hit = _SNAPPED.get(k)
+    if hit is not None and hit[0] is img: return hit[1]
+    out = Image.fromarray(PAL.snap(img))
+    if len(_SNAPPED) < 400: _SNAPPED[k] = (img, out)
+    return out
+
 def place(layer, cam):
     img, p, ox, oy = layer
+    img = _snap(img)
     cx, cy, z = cam
     sx, sy = cx * p + ox, cy * p + oy
     hw, hh = 240 / z, 135 / z

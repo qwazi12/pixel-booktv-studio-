@@ -183,3 +183,20 @@ def use_palette(name, extra_materials=None):
         bad = [h for h, c in zip(hexes, r) if c not in keys]
         if bad: raise SystemExit(f'material {k!r} uses colours outside the {name} palette: {bad}')
         MATERIALS[k] = r
+
+
+_LUT = {}
+def snap(img):
+    """Fast snap of a whole RGBA image to the active master palette (5-bit lookup table, built once per palette).
+    Lets sets drawn with hex colours follow a palette switch without being redrawn."""
+    key = (ACTIVE, len(MASTER))
+    if key not in _LUT:
+        g = (np.arange(32) * 8 + 4).astype(np.int32)
+        cube = np.stack(np.meshgrid(g, g, g, indexing='ij'), -1).reshape(-1, 3)
+        idx = np.empty(len(cube), np.int64)
+        for i in range(0, len(cube), 4096):
+            d = ((cube[i:i + 4096, None, :] - _M[None]) ** 2).sum(-1); idx[i:i + 4096] = d.argmin(1)
+        _LUT[key] = _M[idx].astype(np.uint8).reshape(32, 32, 32, 3)
+    a = np.array(img); m = a[..., 3] > 0; q = (a[..., :3] >> 3).astype(np.int64)
+    out = _LUT[key][q[..., 0], q[..., 1], q[..., 2]]
+    a[m, :3] = out[m]; return a

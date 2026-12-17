@@ -19,7 +19,8 @@ def idle_pose(t, breath=1.0):
     p = _idle(t, breath); p['breath'] = round(p['breath'] * 2) / 2     # breath in half-pixel steps
     p['_key'] = ('idle', p['breath']); return p
 
-def side_char(name, pose, s=1.0, blink=False, carry=False, crate_light=0.0):
+def side_char(name, pose, s=1.0, blink=False, carry=False, crate_light=0.0, light=None):
+    """light: (hex colour, 'left'|'right'|'top', strength) = the scene's key light falling on the figure."""
     k = round(s * V2_HEIGHT / DOLL_HEIGHT, 3)
     cast = scene.state.get('cast', {})
     if cast and name not in cast:
@@ -37,4 +38,23 @@ def side_char(name, pose, s=1.0, blink=False, carry=False, crate_light=0.0):
         pose = dict(pose); pose['carry'] = pose.get('carry', False) or carry
         img, anchor = _dolls[(name, k)].frame(pose, blink=blink)
         _frames[key] = (Image.fromarray(np.ascontiguousarray(PAL.apply_mood(img, mood))), anchor)
-    return _frames[key]
+    img, anchor = _frames[key]
+    return (lit(img, light), anchor) if light else (img, anchor)
+
+def lit(img, light):
+    """Scene light on a figure: the side facing the light is tinted toward it and its edge picks up a rim."""
+    col, side, st = light
+    c = np.array([int(col[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
+    a = np.array(img).astype(np.float32); m = a[..., 3] > 0
+    h, w = m.shape
+    if side == 'top': edge = m & ~np.roll(m, 1, axis=0); ramp = np.clip(1 - np.arange(h) / (h * 0.7), 0, 1)[:, None].repeat(w, 1)
+    else:
+        sh = -1 if side == 'right' else 1
+        edge = m & ~np.roll(m, sh, axis=1)
+        xs = np.arange(w) / max(1, w - 1); ramp = (xs if side == 'right' else 1 - xs)[None, :].repeat(h, 0)
+    tint = (ramp * st)[..., None]
+    a[..., :3] = np.where(m[..., None], a[..., :3] * (1 - tint) + c * tint, a[..., :3])
+    e2 = edge & (ramp > 0.3)
+    a[e2, :3] = a[e2, :3] * 0.3 + c * 0.7
+    out = PAL.enforce(np.clip(a, 0, 255).astype(np.uint8))
+    return Image.fromarray(out)

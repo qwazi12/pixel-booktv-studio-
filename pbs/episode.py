@@ -19,6 +19,14 @@ class Episode:
                 from pbs.engine import palette as PAL
                 PAL.use_palette(self.show.get('palette', 'live'), self.show.get('materials'))
 
+        import os
+        if os.environ.get('PBS_PALETTE'): self.cfg['palette'] = os.environ['PBS_PALETTE']   # preview a palette switch
+        if self.cfg.get('palette') and not self.show:     # an episode without a show pack can pick the palette itself
+            from pbs.engine import palette as PAL
+            PAL.use_palette(self.cfg['palette'], self.cfg.get('materials'))
+            for who, over in self.cfg.get('recast', {}).get(self.cfg['palette'], {}).items():   # costume changes for that palette
+                self.cfg['cast'][who].update(over)
+
     def templated(self): return all('template' in s for s in self.cfg['shots'])
 
     def module(self, name):

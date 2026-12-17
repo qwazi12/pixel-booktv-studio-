@@ -9,6 +9,9 @@ from pbs.library.doll_compat import side_char, walk_pose, idle_pose   # v3: pape
 from pbs.library import sets as S
 from pbs.library.kits import texture   # shared surface texture (rule 31)
 from pbs.library.character import gesture_pose
+import os
+TRY = set(filter(None, os.environ.get('PBS_V3_TRY', '').split(',')))   # preview switches for proposed improvements
+def L(col, side, st): return (col, side, st) if 'light' in TRY else None
 
 ASSETS = Path(__file__).parent / 'assets'
 
@@ -134,7 +137,7 @@ def s2(t):
     pose['uaf'] = 6 + (128 - 6) * g; pose['elf'] = 16 - 10 * clamp(g)
     pose['lean'] = 1 + 4 * clamp(g)
     blink = 1.45 < tt < 1.55
-    put_char(act, side_char('seldon', pose, s=1.25, blink=blink), 262, 238)
+    put_char(act, side_char('seldon', pose, s=1.25, blink=blink, light=L('#5ad8f0', 'right', 0.6)), 262, 238)
     # equations emitted from the projector once the hand is up
     eqs = ['P=S(x)', '9.8x+3', '1/S', '(x^2)', '300', 'S=1-P']
     for i, e in enumerate(eqs):
@@ -440,10 +443,10 @@ def s7(t):
         put_char(act, im, x, 192)
     act.alpha_composite(bench, (110, 168))
     # Seldon answers the verdict: hand to his chest as the centre commissioner points (spring timing, shared rig)
-    sel = side_char('seldon', gesture_pose('hand_on_chest', lin(tt, 2.2, 2.9), tt, base=idle_pose(tt)), s=1.5, blink=abs(tt - 1.2) < 0.06)
+    sel = side_char('seldon', gesture_pose('hand_on_chest', lin(tt, 2.2, 2.9), tt, base=idle_pose(tt)), s=1.5, blink=abs(tt - 1.2) < 0.06, light=L('#ffe6b0', 'right', 0.55))
     fg = canvas(620, 320); put_char(fg, sel, 190, 318)
     kk = ease_io(lin(t, 0, 3.6))
-    cam = (260 + 10 * kk, 176 - 10 * kk, 1.0 + 0.08 * kk)
+    cam = (260 + 10 * kk, 176 - 10 * kk, 1.0 + 0.08 * kk) if 'framing' not in TRY else (232 + 10 * kk, 196 - 6 * kk, 1.4 + 0.08 * kk)
     ui = [(badge('THE BOOK', '#8a5a2a'), 384, 10)]
     wipe = lin(t, 0, 0.25)
     return dict(layers=[lay(wall, 0.75, cam0), lay(beams, 0.85, cam0), lay(act, 1.0, cam0), lay(fg, 1.3, cam0)], cam=cam, ui=ui,
@@ -464,7 +467,16 @@ def throne_set():
     for i in range(-10, 11): fl.line((300 + i * 14, 0, 300 + i * 70, 160), fill=hexc('#24305a'))
     fl.polygon([(286, 0), (314, 0), (380, 160), (220, 160)], fill=hexc('#6e2727'))   # v3: crimson carpet so the purple emperor stands out; fl.line((286, 0, 220, 160), fill=hexc('#d8a640')); fl.line((314, 0, 380, 160), fill=hexc('#d8a640'))
     wall.alpha_composite(floor, (0, 200))
-    wall = texture(wall, (0, 0, 600, 192), 'stone', 0.05, 6); d = ImageDraw.Draw(wall)
+    wall = texture(wall, (0, 0, 600, 192), 'stone', 0.12 if 'throne' in TRY else 0.05, 6); d = ImageDraw.Draw(wall)
+    if 'throne' in TRY:
+        for bx in (150, 410):                    # imperial banners
+            d.rectangle((bx, 30, bx + 40, 150), fill=hexc('#5a2f7a')); d.rectangle((bx + 30, 30, bx + 40, 150), fill=hexc('#341650'))
+            d.polygon([(bx, 150), (bx + 40, 150), (bx + 20, 166)], fill=hexc('#5a2f7a')); d.line((bx - 4, 30, bx + 44, 30), fill=hexc('#d8a640'), width=2)
+            d.ellipse((bx + 10, 70, bx + 30, 90), outline=hexc('#d8a640'), width=2); d.line((bx + 20, 74, bx + 20, 86), fill=hexc('#d8a640'))
+        for fx in (205, 395):                    # braziers either side of the carpet, with their glow
+            wall = glow_disc(wall, fx, 168, 46, hexc('#ff9a3a'), 0.55); d = ImageDraw.Draw(wall)
+            d.rectangle((fx - 4, 172, fx + 4, 196), fill=hexc('#2c3654')); d.polygon([(fx - 12, 164), (fx + 12, 164), (fx + 7, 174), (fx - 7, 174)], fill=hexc('#d8a640'))
+            d.polygon([(fx - 6, 164), (fx, 148), (fx + 6, 164)], fill=hexc('#ffd27a')); d.polygon([(fx - 3, 164), (fx, 154), (fx + 3, 164)], fill=hexc('#fff2b0'))
     for k in range(4):  # steps up to the throne
         y = 196 - k * 5; d.rectangle((250 + k * 8, y, 350 - k * 8, y + 5), fill=hexc('#2c3654')); d.line((250 + k * 8, y, 350 - k * 8, y), fill=hexc('#6a78a8'))
     mid = canvas(700, 360)
@@ -487,12 +499,16 @@ def s8(t):
     ph = (tt * 1.4) % 1.0
     k = lin(t, 0.15, 2.15)
     y = 206 + 74 * (k if k < 0.85 else 0.85 + 0.15 * ease_out((k - 0.85) / 0.15))
-    if k <= 0 or k >= 1: im = front_char('day', breath=math.sin(tt * 2) * 1.0, cape_dx=0)
-    else: im = front_walk('day', ph, cape_dx=2.5 * math.sin(2 * math.pi * ph - 0.9))
+    sc = 1.3 if 'emperors' in TRY else None
+    if k <= 0 or k >= 1: im = front_char('day', breath=math.sin(tt * 2) * 1.0, cape_dx=0, scale=sc)
+    else: im = front_walk('day', ph, cape_dx=2.5 * math.sin(2 * math.pi * ph - 0.9), scale=sc)
+    if 'emperors' in TRY:
+        from pbs.library.doll_compat import lit
+        im = (lit(im[0], ('#d8c8ff', 'top', 0.3)), im[1])
     put_char(act, im, 300, y)
     act.alpha_composite(S.particles_dust(600, 360, t, 5, 50, (200, 40, 400, 340), '#e8d8ff', drift=(1, 4)))
     kk = ease_io(lin(t, 0, 2.15))
-    cam = (300, 170 + 40 * kk, 1.0 + 0.12 * kk)
+    cam = (300, 170 + 40 * kk, 1.0 + 0.12 * kk) if 'framing' not in TRY else (300, 196 + 70 * kk, 1.5 + 0.25 * kk)
     ui = [(badge('THE SHOW', '#2a5ab0'), 390, 10)]
     return dict(layers=[lay(wall, 0.85, cam0), lay(mid, 0.92, cam0), lay(act, 1.0, cam0), lay(near, 1.35, cam0)], cam=cam, ui=ui,
                 gain=(0.95, 0.95, 1.1), lift=(2, 2, 14), bloom=0.65, wipe=('bars', lin(t, 0, 0.3)))
@@ -585,7 +601,7 @@ def s12(t, total):
     im, (ax, ay) = front_char('day', breath=math.sin(tt * 2) * 1.0, blink=abs(tt - 1.6) < 0.06)
     act.alpha_composite(im.crop((0, 0, im.width, int(im.height * 0.78))), (300 - ax, 176 - ay + int(im.height * 0.22)))
     fg = canvas(760, 360)
-    put_char(fg, side_char('seldon', gesture_pose('reach', lin(tt, 0.6, 1.4), tt, base=idle_pose(tt)), s=1.6, blink=abs(tt - 2.4) < 0.06), 205, 322)
+    put_char(fg, side_char('seldon', gesture_pose('reach', lin(tt, 0.6, 1.4), tt, base=idle_pose(tt)), s=1.6, blink=abs(tt - 2.4) < 0.06, light=L('#b8a8ff', 'right', 0.3)), 205, 322)
     kk = ease_io(lin(t, 0, total - 1.4))
     cam = (215 + 85 * kk, 240 - 70 * kk, 1.45 - 0.45 * kk)
     ui = []
