@@ -3,7 +3,14 @@ import math, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-FONT16 = ImageFont.truetype('/usr/share/fonts/opentype/unifont/unifont.otf', 16)
+import os
+def _find_font():
+    # GNU Unifont gives the crisp 16px pixel text. Install it (Debian/Ubuntu: apt install fonts-unifont) or set PBS_FONT.
+    for f in (os.environ.get('PBS_FONT'), '/usr/share/fonts/opentype/unifont/unifont.otf',
+              '/usr/share/fonts/truetype/unifont/unifont.ttf', '/opt/homebrew/share/fonts/unifont.otf'):
+        if f and os.path.exists(f): return f
+    raise SystemExit('Pixel font not found: install GNU Unifont (fonts-unifont) or set PBS_FONT to its .otf/.ttf path')
+FONT16 = ImageFont.truetype(_find_font(), 16)
 
 BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32) / 16.0 + 1 / 32
 

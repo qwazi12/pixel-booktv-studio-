@@ -1,7 +1,8 @@
+build/
+out/
+models/
 *.mp4
 *.wav
 *.onnx
 *.bin
-build/
-out/
 __pycache__/

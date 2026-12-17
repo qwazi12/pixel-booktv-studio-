@@ -2,8 +2,8 @@
 import math, random
 import numpy as np
 from PIL import Image, ImageDraw
-from pix import dither_gradient, dither_alpha, hexc, BAYER4, IMap, render_imap
-from rig import ramp
+from pbs.engine.pix import dither_gradient, dither_alpha, hexc, BAYER4, IMap, render_imap
+from pbs.library.rig import ramp
 
 def rgba(arr):
     if arr.shape[2] == 3:

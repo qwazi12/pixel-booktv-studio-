@@ -1,25 +1,17 @@
-# Compositor: per-layer sub-pixel camera (nearest x8 then box filter), grade, bloom, vignette, grain -> ffmpeg.
-import sys, json, math, subprocess
-from pathlib import Path
+# Stage 4: picture. Composites each shot's layers through a sub-pixel camera (nearest x8 then box filter),
+# then grade, bloom, vignette and grain, and streams frames to ffmpeg. Frames render in parallel.
+import sys, json, math, subprocess, os
+from multiprocessing import Pool
 import numpy as np
-from PIL import Image, ImageFilter
-sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, '/home/user/ext/danielwh2_sprite-stacking/repo/skills/sprite-stacking/scripts')
-from pix import clamp, BAYER4
-import shots as SH
+from PIL import Image, ImageFilter, ImageDraw
+from pbs.engine.pix import clamp, BAYER4
 
 OW, OH, FPS = 1920, 1080, 30
-BUILD = Path(sys.argv[1]); OUT = sys.argv[2]
-sched = json.load(open(BUILD / 'schedule.json'))
-cues = json.load(open(BUILD / 'cues.json'))
-TOTAL = cues['total']
-st = {l['id']: l['start'] for l in sched}
-S10, S11, S12 = cues['s10'], cues['face'], cues['s12']
-SHOTS = [(0.0, 2.2, lambda t: SH.s1(t)), (2.2, 4.0, lambda t: SH.s2(t)), (4.0, 7.2, lambda t: SH.s3(t)),
-         (7.2, 10.0, lambda t: SH.s4(t)), (10.0, 12.3, lambda t: SH.s5(t)), (12.3, 14.72, lambda t: SH.s6(t)),
-         (14.72, 18.32, lambda t: SH.s7(t)), (18.32, 20.6, lambda t: SH.s8(t)), (20.6, S10, lambda t: SH.s9(t)),
-         (S10, S11, lambda t: SH.s10(t, [c - S10 for c in cues['names']])), (S11, S12, lambda t: SH.s11(t)),
-         (S12, TOTAL, lambda t: SH.s12(t, TOTAL - S12))]
+SHOTS = []   # [(start, end, fn, args)], set by setup() before workers fork
+
+def setup(ep):
+    global SHOTS
+    SHOTS = ep.shot_table()
 
 yy, xx = np.mgrid[0:OH, 0:OW].astype(np.float32)
 VIG = (1 - 0.38 * np.clip(((xx - OW / 2) / (OW / 2)) ** 2 + ((yy - OH / 2) / (OH / 2)) ** 2 - 0.25, 0, 1) ** 1.3)[..., None]
@@ -41,9 +33,9 @@ def place(layer, cam):
 
 def frame(i):
     t = i / FPS
-    for k, (a, b, fn) in enumerate(SHOTS):
+    for k, (a, b, fn, args) in enumerate(SHOTS):
         if a <= t < b or (k == len(SHOTS) - 1 and t >= a):
-            sh = fn(t - a); break
+            sh = fn(t - a, *args); break
     out = Image.new('RGBA', (OW, OH), (0, 0, 0, 255))
     for L in sh['layers']: out.alpha_composite(place(L, sh['cam']))
     ui = Image.new('RGBA', (480, 270), (0, 0, 0, 0))
@@ -55,7 +47,6 @@ def frame(i):
     wipe = sh.get('wipe')
     if wipe and wipe[1] < 1:
         k = wipe[1]; wl = Image.new('RGBA', (480, 270), (0, 0, 0, 0))
-        from PIL import ImageDraw
         d = ImageDraw.Draw(wl)
         if wipe[0] == 'page':
             x = int(480 * k); d.rectangle((x, 0, 480, 270), fill=(150, 112, 70, 255)); d.rectangle((x - 3, 0, x, 270), fill=(70, 46, 24, 255))
@@ -87,19 +78,28 @@ def frame(i):
         a[m] = 0
     return np.clip(a, 0, 255).astype(np.uint8)
 
-if __name__ == '__main__':
-    if len(sys.argv) > 3:   # contact sheet mode
-        ts = [float(x) for x in sys.argv[3].split(',')]
-        ims = [Image.fromarray(frame(int(t * FPS))).resize((640, 360), Image.BILINEAR) for t in ts]
-        cols = 4; rows = math.ceil(len(ims) / cols)
-        sheet = Image.new('RGB', (cols * 640, rows * 360))
-        for k, im in enumerate(ims): sheet.paste(im, ((k % cols) * 640, (k // cols) * 360))
-        sheet.save(OUT); print('sheet'); sys.exit()
-    n0, n1 = 0, int(TOTAL * FPS)
+def _frame_bytes(i): return frame(i).tobytes()
+
+def sheet(ep, times, out):
+    setup(ep)
+    ims = [Image.fromarray(frame(int(t * FPS))).resize((640, 360), Image.BILINEAR) for t in times]
+    cols = 4; rows = math.ceil(len(ims) / cols)
+    S = Image.new('RGB', (cols * 640, rows * 360))
+    for k, im in enumerate(ims): S.paste(im, ((k % cols) * 640, (k // cols) * 360))
+    S.save(out); print('  contact sheet', out)
+
+def run(ep, workers=None):
+    setup(ep)
+    total = ep.cues()['total']; n = int(total * FPS)
+    out = str(ep.build / 'video.mp4')
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-',
-           '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT]
+           '-c:v', 'libx264', '-crf', '20', '-tune', 'grain', '-preset', 'medium', '-pix_fmt', 'yuv420p', out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for i in range(n0, n1):
-        p.stdin.write(frame(i).tobytes())
-        if i % 60 == 0: print('frame', i, flush=True)
-    p.stdin.close(); p.wait(); print('done', p.returncode)
+    workers = workers or os.cpu_count() or 2
+    with Pool(workers) as pool:
+        for i, b in enumerate(pool.imap(_frame_bytes, range(n), chunksize=4)):
+            p.stdin.write(b)
+            if i % 120 == 0: print(f'  frame {i}/{n}', flush=True)
+    p.stdin.close(); p.wait()
+    if p.returncode: raise SystemExit('ffmpeg failed while encoding the picture')
+    print(f'  picture {n} frames -> {out}')

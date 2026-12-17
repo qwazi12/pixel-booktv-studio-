@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from PIL import Image
-from pix import IMap, render_imap, hexc
+from pbs.engine.pix import IMap, render_imap, hexc
 
 R = math.radians
 

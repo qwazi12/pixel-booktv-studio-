@@ -3,12 +3,10 @@
 import sys, math, colorsys, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-sys.path.insert(0, os.path.dirname(__file__))
-import pix2
-from pix2 import Canvas, shade, ramp, rotsprite, naive_rot
+from pbs.engine import pix2
+from pbs.engine.pix2 import Canvas, shade, ramp, rotsprite, naive_rot
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/user/v2/build/comp'
-os.makedirs(OUT, exist_ok=True)
+OUT = 'out/components'
 F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 22)
 FS = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 17)
 BG = (28, 26, 36)
@@ -291,7 +289,9 @@ def c6():
         panels.append((big(bg, 6), [name, qa_text(qa(img))]))
     return sheet(panels, 'C6 · Lighting pass: same column, light moved (6x)', f'{OUT}/C6_light.png')
 
-if __name__ == '__main__':
-    which = sys.argv[2:] or ['c1', 'c2']
-    for w in which: globals()[w]()
-    print('ok', which)
+ALL = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6']
+
+def run(out, which=None):
+    global OUT
+    OUT = out; os.makedirs(OUT, exist_ok=True)
+    for w in (which or ALL): globals()[w](); print('component', w, 'written to', OUT)

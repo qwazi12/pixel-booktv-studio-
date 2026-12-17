@@ -1,10 +1,13 @@
 # Twelve shots for "Foundation: book vs show" (30.8 s). Each shot(t_local) returns layers, camera, ui and grade.
 import math, random, sys
+from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
-from pix import *
-from rig import side_char, walk_pose, idle_pose, front_char, front_walk
-import sets as S
+from pbs.engine.pix import *
+from pbs.library.rig import side_char, walk_pose, idle_pose, front_char, front_walk
+from pbs.library import sets as S
+
+ASSETS = Path(__file__).parent / 'assets'
 
 W, H = 480, 270
 
@@ -276,8 +279,8 @@ SHIP = {}
 def ship_img(angle):
     a = int(angle) % 360
     if a not in SHIP:
-        from views_to_slices import render_stack_image
-        strip = np.array(Image.open('/home/user/work/build/ship_slices.png').convert('RGBA'))
+        from pbs.library.sprite_stack import render_stack_image
+        strip = np.array(Image.open(ASSETS / 'ship_slices.png').convert('RGBA'))
         n = 16; sw = strip.shape[1] // n
         vol = np.stack([strip[:, i * sw:(i + 1) * sw] for i in range(n)])
         SHIP[a] = render_stack_image(vol, a, squash=0.7, spacing=1.0, shadow=False, outline=True)

@@ -1,0 +1,65 @@
+# pbs: pixel book-vs-show studio.
+#   python -m pbs build episodes/foundation_v2            run every stage, write build/foundation_v2/foundation_v2.mp4
+#   python -m pbs build EP --stages video,mux,check       run only some stages
+#   python -m pbs sheet EP 1.0,5.5,12.0                   contact sheet of single frames (fast preview)
+#   python -m pbs components                              rebuild the art-engine component sheets and their checks
+#   python -m pbs doctor                                  check that everything needed is installed
+import argparse, shutil, sys, time
+from pathlib import Path
+
+STAGES = ['tts', 'timeline', 'sound', 'video', 'mux', 'check']
+
+def doctor():
+    ok = True
+    for tool in ('ffmpeg', 'ffprobe'):
+        found = shutil.which(tool) is not None; ok &= found
+        print(f"  {'ok  ' if found else 'MISSING'} {tool}")
+    for mod in ('numpy', 'PIL', 'scipy', 'soundfile', 'kokoro_onnx'):
+        try: __import__(mod); print(f'  ok   {mod}')
+        except ImportError: ok = False; print(f'  MISSING python package {mod} (pip install -r requirements.txt)')
+    try:
+        from pbs.engine import pix  # noqa: F401  (finds the pixel font)
+        print('  ok   pixel font')
+    except SystemExit as e: ok = False; print('  MISSING', e)
+    try:
+        from pbs.stages.tts import model_paths; model_paths(); print('  ok   Kokoro voice model')
+    except SystemExit as e: ok = False; print('  MISSING', e)
+    print('Ready.' if ok else 'Fix the items marked MISSING, then run doctor again.')
+    return ok
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='pbs')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    b = sub.add_parser('build'); b.add_argument('episode'); b.add_argument('--stages', default=','.join(STAGES))
+    b.add_argument('--workers', type=int); b.add_argument('--build-dir')
+    s = sub.add_parser('sheet'); s.add_argument('episode'); s.add_argument('times'); s.add_argument('--out')
+    s.add_argument('--build-dir')
+    c = sub.add_parser('components'); c.add_argument('--out', default='out/components'); c.add_argument('which', nargs='*')
+    sub.add_parser('doctor')
+    a = ap.parse_args(argv)
+    if a.cmd == 'doctor': sys.exit(0 if doctor() else 1)
+    if a.cmd == 'components':
+        from pbs import components; components.run(a.out, a.which or None); return
+    from pbs.episode import Episode
+    ep = Episode(a.episode, a.build_dir)
+    if a.cmd == 'sheet':
+        from pbs.stages import compose
+        compose.sheet(ep, [float(x) for x in a.times.split(',')], a.out or str(ep.build / 'sheet.png')); return
+    want = [x.strip() for x in a.stages.split(',')]
+    for st in want:
+        if st not in STAGES: sys.exit(f'unknown stage {st}; stages are {",".join(STAGES)}')
+    for st in STAGES:
+        if st not in want: continue
+        t0 = time.time(); print(f'[{st}]', flush=True)
+        if st == 'tts': from pbs.stages import tts; tts.run(ep)
+        elif st == 'timeline': from pbs.stages import timeline; timeline.run(ep)
+        elif st == 'sound': from pbs.stages import mix; mix.run(ep)
+        elif st == 'video': from pbs.stages import compose; compose.run(ep, a.workers)
+        elif st == 'mux': from pbs.stages import mux; mux.run(ep)
+        elif st == 'check':
+            from pbs.stages import check
+            if not check.run(ep): sys.exit(1)
+        print(f'  ({time.time() - t0:.0f} s)', flush=True)
+
+if __name__ == '__main__':
+    main()
