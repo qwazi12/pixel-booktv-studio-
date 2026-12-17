@@ -23,10 +23,10 @@ Everything about Boah's pixel-art book-vs-TV-show studio, collected Dec 17, 2026
 | `00-start-here/` | This index, the catch-up prompt, the audit of every source searched (`AUDIT.md`). |
 | `videos/foundation-v1/` | `foundation_pixel_test.mp4`: first 30 s test (Dec 16). Rejected: no limbs, weak story. |
 | `videos/foundation-v2/` | `foundation_pixel_v2.mp4`: rebuild with limbs, walk cycles, camera, Kokoro voice (31.7 s). |
-| `videos/foundation-v3/` | `foundation_pixel_v3.mp4` (paper-doll characters, locked palette), `_contrast_fix`, `_fixed` (faces, gestures, legs), `_standard` (tunic over trousers; **approved standard**, Dec 17). |
+| `videos/foundation-v3/` | `foundation_pixel_v3.mp4` (paper-doll characters, locked palette), `_contrast_fix`, `_fixed` (faces, gestures, legs), `_standard` (tunic over trousers; approved Dec 17, then **unlocked for improvement** the same evening). |
 | `videos/reacher-test/` | `reacher_test.mp4`: second-genre test, show pack + templates. |
 | `videos/dune-test/` | `dune_test.mp4` (first Dune cut, 1080p, 115 s; Boah disliked it), `dune_test_cut2_draft.mp4` (draft before v3 fixes; not final). |
-| `contact-sheets-and-frames/` | Frame sheets for v2, v3, v2 vs v3 fixed, v2/v3/v3-fixed side by side, Reacher, Dune, palette review. |
+| `contact-sheets-and-frames/` | Frame sheets for v2, v3, v2 vs v3 fixed, v2/v3/v3-fixed side by side, Reacher, Dune, palette review. `v3-improvement-previews/`: before/after frames for the five proposed v3 improvements (Dec 17, after Boah unlocked v3). |
 | `components/` | Art engine tests C1-C8: palette, materials, head, hand, walk, tile, light, moods, paper-doll walk. |
 | `source-code/` | `foundation-v1/` and `foundation-v2/` scripts as first made; `foundation-v3-components/`; `repo-snapshot/` (repo at commit d28dc3e); `pixel-booktv-studio-_full-history.bundle` (full git history: `git clone <bundle> pbs`). |
 | `storyboards-and-checklists/` | Foundation v2 storyboard and production-ready checklist; Dune storyboard with sources. |
@@ -36,6 +36,7 @@ Everything about Boah's pixel-art book-vs-TV-show studio, collected Dec 17, 2026
 | `decisions-and-open-questions/` | Decisions, status, open questions, known gaps. |
 
 ## Notes
+- A copy is on GitHub in `archive/` of qwazi12/pixel-booktv-studio- (commits 549b8f9, fbb44de), with business and personal lines redacted. Not in git: the two Dune videos (over 100 MB) and the screenshots and reference TikToks Boah sent (other people's content) until the repo is private.
 - The original copies stay at `/mnt/project-files/videos/pixel-studio/` and `/mnt/project-files/videos/room42-pixel-test/` so earlier chat attachments keep opening. This shared folder doesn't support shortcuts (symlinks), so these are copies.
 - Uploads also remain in `/mnt/project-files/uploads/hearth/` under their file ids.
 - Videos over 100 MB can't go into a normal GitHub push; they live only here.
