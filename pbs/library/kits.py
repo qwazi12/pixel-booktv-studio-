@@ -145,7 +145,77 @@ def backdrop(material='night_sky', steps=(0, 3), width=520):
     """Plain dithered backdrop for title cards and comparisons."""
     return Set([(grad(width, 300, [(0, material, steps[0]), (1, material, steps[1])]), 0.0)], ground=250, cam0=(width // 2, 150))
 
-KITS = {'street': street, 'diner': diner, 'office': office, 'country_road': country_road, 'backdrop': backdrop}
+def _dunes(w, h, base_y, amp, seed, mat, steps=(2, 4), wl=(180, 320)):
+    """A ridge of smooth dunes: the face turned to the light one step brighter, a crest line on top."""
+    im = blank(w, h); d = ImageDraw.Draw(im); r = random.Random(seed)
+    xs = np.arange(w, dtype=float); L1, L2 = r.uniform(*wl), r.uniform(*wl) * 0.45; p1, p2 = r.random() * 6, r.random() * 6
+    y = base_y - amp * (0.65 * (0.5 + 0.5 * np.sin(xs / L1 * 2 * np.pi + p1)) + 0.35 * (0.5 + 0.5 * np.sin(xs / L2 * 2 * np.pi + p2)))
+    yi = np.round(y).astype(int); slope = np.gradient(y)
+    n = len(PAL.MATERIALS[mat])
+    for x in range(w):
+        lit = slope[x] > 0.02                        # light from the right: faces sloping down to the right are lit
+        d.line((x, yi[x], x, h), fill=col(mat, steps[1] if lit else steps[0]))
+        d.point((x, yi[x]), fill=col(mat, min(steps[1] + 1, n - 1)))
+    return im
+
+DESERT_SKIES = {'day': [(0, 'sky_day', 1), (0.55, 'sky_day', 2), (1, 'sand_dune', 5)],
+                'dusk': SKIES['dusk'], 'night': SKIES['night'], 'dawn': SKIES['dawn']}
+
+def desert(time='day', seed=17, sand='sand', rock='stone', width=900, rocks=True):
+    """Open desert: sky, far rock shelf, three dune ridges in depth."""
+    H = 300
+    sky = grad(600, H, DESERT_SKIES.get(time, SKIES[time]))
+    far = blank(800, H); d = ImageDraw.Draw(far); r = random.Random(seed)
+    if rocks:
+        x = 0
+        while x < 800:
+            w = r.randrange(60, 160); hh = r.randrange(14, 40)
+            d.polygon([(x, 176), (x + 10, 176 - hh), (x + w - 14, 176 - hh), (x + w, 176)], fill=col(rock, 1))
+            d.polygon([(x + w // 2, 176 - hh), (x + w - 14, 176 - hh), (x + w, 176), (x + w // 2 + 6, 176)], fill=col(rock, 2))
+            d.line((x + 10, 176 - hh, x + w - 14, 176 - hh), fill=col(rock, 3)); x += w + r.randrange(20, 90)
+    back = _dunes(820, H, 196, 20, seed + 1, sand, (1, 2))
+    mid = _dunes(860, H, 220, 24, seed + 2, sand, (2, 3))
+    act = _dunes(width, H, 246, 5, seed + 3, sand, (3, 4), wl=(400, 700))
+    return Set([(sky, 0.04), (far, 0.2), (back, 0.4), (mid, 0.65), (act, 1.0)], ground=250, cam0=(width // 2, 150))
+
+def cave(time='night', seed=19, rock='stone', lamp='fire', width=640):
+    """Sietch / cave interior: rough rock walls, lamp niches, packed floor."""
+    H = 300
+    back = blank(width, H); d = ImageDraw.Draw(back); r = random.Random(seed)
+    back.paste(grad(width, 240, [(0, rock, 0), (0.6, rock, 1), (1, rock, 2)]), (0, 0))
+    y = 8
+    while y < 236:                                   # sandstone strata: wavy bands, two tones
+        hgt = r.randrange(10, 26); ph = r.random() * 6; tone = r.choice((1, 2, 3))
+        for x in range(width):
+            top = y + int(3 * np.sin(x / 40 + ph))
+            d.line((x, top, x, top + hgt), fill=col(rock, tone)); d.point((x, top), fill=col(rock, tone + 1))
+        y += hgt
+    for i in range(14):                              # cracks
+        x = r.randrange(width); y0 = r.randrange(10, 200)
+        d.line((x, y0, x + r.randrange(-6, 7), y0 + r.randrange(14, 40)), fill=col(rock, 0))
+    lights = []
+    for lx in range(70, width, 170):
+        d.rectangle((lx - 8, 120, lx + 8, 140), fill=col(rock, 0)); d.ellipse((lx - 3, 128, lx + 3, 134), fill=col(lamp, -2))
+        lights.append((lx, 131, 46, lamp))
+    act = blank(width, H); act.paste(grad(width, H - 240, [(0, rock, 2), (1, rock, 0)]), (0, 240))
+    return Set([(back, 0.85), (act, 1.0)], ground=262, cam0=(width // 2, 150), lights=lights)
+
+def hall(time='day', seed=23, wall='stone', trim='gold', floor='stone', banners=None, width=700):
+    """Palace or great hall: tall wall, pillars, banners, polished floor."""
+    H = 300
+    back = blank(width, H); d = ImageDraw.Draw(back)
+    back.paste(grad(width, 240, [(0, wall, 1), (1, wall, 3)]), (0, 0))
+    for px in range(40, width, 110):
+        d.rectangle((px, 20, px + 22, 240), fill=col(wall, 4)); d.line((px, 20, px, 240), fill=col(wall, 5))
+        d.rectangle((px - 4, 16, px + 26, 22), fill=col(trim, 3))
+        if banners:
+            d.rectangle((px + 40, 40, px + 70, 130), fill=col(banners, 2)); d.polygon([(px + 40, 130), (px + 70, 130), (px + 55, 142)], fill=col(banners, 2))
+            d.line((px + 40, 40, px + 70, 40), fill=col(trim, 4))
+    act = blank(width, H); act.paste(grad(width, H - 240, [(0, floor, 3), (1, floor, 1)]), (0, 240))
+    ImageDraw.Draw(act).line((0, 240, width, 240), fill=col(trim, 3))
+    return Set([(back, 0.85), (act, 1.0)], ground=262, cam0=(width // 2, 150))
+
+KITS = {'desert': desert, 'cave': cave, 'hall': hall, 'street': street, 'diner': diner, 'office': office, 'country_road': country_road, 'backdrop': backdrop}
 
 def build(spec):
     """spec: {'kit': name, ...options} from a show pack."""

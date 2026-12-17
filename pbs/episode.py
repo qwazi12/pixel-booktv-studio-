@@ -15,6 +15,9 @@ class Episode:
             if not sp.exists(): sp = self.dir / self.cfg['show']
             self.show = json.loads((sp / 'show.json').read_text())
             self.cfg.setdefault('cast', self.show.get('cast', {}))
+            if self.show.get('palette') or self.show.get('materials'):
+                from pbs.engine import palette as PAL
+                PAL.use_palette(self.show.get('palette', 'live'), self.show.get('materials'))
 
     def templated(self): return all('template' in s for s in self.cfg['shots'])
 

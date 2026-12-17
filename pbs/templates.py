@@ -113,9 +113,42 @@ def finish(shot, set_spec, **kw):
     return dict(shot, **{k: v for k, v in g.items() if k not in shot}, **kw)
 
 # ------------------------------------------------------------------ templates
+def worm(t, w, mat_body, mat_mouth, rise=1.0):
+    """A sandworm breaking the surface: segmented arc rising with t (0..1), mouth open at the top."""
+    im = canvas(w, 300); d = ImageDraw.Draw(im); k = ease_out(clamp(rise))
+    body, mouth = PAL.MATERIALS[mat_body], PAL.MATERIALS[mat_mouth]
+    n = 26; top = 250 - 170 * k
+    for i in range(n):
+        u = i / (n - 1); x = w * 0.5 + 60 * math.sin(u * 2.2 - 0.4); y = 250 - (250 - top) * math.sin(u * math.pi / 2)
+        r = 26 - 8 * u
+        d.ellipse((x - r, y - r, x + r, y + r), fill=tuple(body[2]))
+        d.arc((x - r, y - r, x + r, y + r), 190, 300, fill=tuple(body[4]))            # lit rim
+        d.arc((x - r, y - r, x + r, y + r), 20, 140, fill=tuple(body[0]))             # shadow rim
+        if i % 2: d.arc((x - r + 2, y - r + 2, x + r - 2, y + r - 2), 200, 330, fill=tuple(body[3]))   # ring plates
+    hx, hy = w * 0.5 + 60 * math.sin(2.2 - 0.4), top
+    d.ellipse((hx - 18, hy - 16, hx + 18, hy + 16), fill=tuple(mouth[1])); d.ellipse((hx - 11, hy - 9, hx + 11, hy + 9), fill=tuple(mouth[0]))
+    for a in range(0, 360, 30):
+        tx, ty = hx + 13 * math.cos(math.radians(a)), hy + 11 * math.sin(math.radians(a)); d.point((tx, ty), fill=tuple(PAL.MATERIALS['shirt_white'][-1]))
+    if 0 < k < 1:                                    # sand pouring off as it rises
+        rr = __import__('random').Random(int(t * 12))
+        for _ in range(60):
+            px = w * 0.5 + rr.uniform(-60, 90); py = rr.uniform(top, 250)
+            d.point((px, py), fill=tuple(PAL.MATERIALS['sand_dune' if 'sand_dune' in PAL.MATERIALS else 'sand'][4]))
+    return im
+
 def establish(t, dur, p, show):
     st = get_set(show, p['set'])
-    return finish(dict(layers=layers(st), cam=camera(st, p.get('move', 'push'), t, dur, p.get('focus')), ui=ui_tag(p, t)), show['sets'][p['set']])
+    lay_ = layers(st)
+    if p.get('worm'):
+        wp = p['worm']; rise = lin(t, wp.get('at', 0.4), wp.get('at', 0.4) + wp.get('rise', 1.2))
+        img = worm(t, 400, wp.get('body', 'stone'), wp.get('mouth', 'robe_red'), rise)
+        par = wp.get('parallax', 0.6); wl = (img, par, img.width / 2 - st.cam0[0] * par + wp.get('x', 0), img.height / 2 - st.cam0[1] * par)
+        lay_.insert(len(lay_) - 1, wl)
+    cam = camera(st, p.get('move', 'push'), t, dur, p.get('focus'))
+    if p.get('worm') and p['worm'].get('shake', True):
+        k = lin(t, p['worm'].get('at', 0.4), p['worm'].get('at', 0.4) + 0.5)
+        if 0 < k < 1: cam = (cam[0] + 2 * math.sin(t * 60), cam[1] + 1.5 * math.sin(t * 47), cam[2])   # 1-2 px rumble
+    return finish(dict(layers=lay_, cam=cam, ui=ui_tag(p, t)), show['sets'][p['set']])
 
 def walk(t, dur, p, show):
     st = get_set(show, p['set']); act = action_layer(st)
@@ -134,7 +167,7 @@ def walk(t, dur, p, show):
 def stand(t, dur, p, show):
     st = get_set(show, p['set']); act = action_layer(st)
     for f in p['figures']:
-        put(act, figure(show, f['who'], pose_for(f, t), blink=0 < (t - f.get('blink', 1.3)) < 0.08), f['x'], st.ground, f.get('flip', False))
+        put(act, figure(show, f['who'], pose_for(f, t), s=1.6 * f.get('scale', 1.0), blink=0 < (t - f.get('blink', 1.3)) < 0.08), f['x'], st.ground, f.get('flip', False))
     focus = p.get('focus'); focus = (focus, st.cam0[1]) if isinstance(focus, (int, float)) else focus
     return finish(dict(layers=layers(st, act), cam=camera(st, p.get('move', 'push'), t, dur, focus), ui=ui_tag(p, t)), show['sets'][p['set']])
 
@@ -160,12 +193,12 @@ def closeup(t, dur, p, show):
 def _panel(side, t, show, w):
     st = get_set(show, side['set']); act = action_layer(st)
     for f in side['figures']:
-        fig = figure(show, f['who'], pose_for(f, t))
+        fig = figure(show, f['who'], pose_for(f, t), s=1.6 * f.get('scale', 1.0))
         put(act, fig, f['x'], st.ground, f.get('flip', False))
     frame = canvas(st.layers[-1][0].width, 300)
     for img, _ in st.layers: frame.alpha_composite(img, (0, 0)) if img.width == frame.width else frame.alpha_composite(img.crop((0, 0, frame.width, 300)))
     frame.alpha_composite(act)
-    cx = side.get('focus', st.cam0[0]); y0 = st.ground - 200
+    cx = side.get('focus', st.cam0[0]); y0 = min(st.ground - 200, 300 - 270)
     return frame.crop((int(cx - w / 2), y0, int(cx + w / 2), y0 + 270))
 
 def versus(t, dur, p, show):

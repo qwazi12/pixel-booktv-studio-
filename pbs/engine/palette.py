@@ -152,3 +152,32 @@ def stats(pal):
     darks = sum(1 for l in lum if l < 60)
     return dict(colours=len(pal), hue_families=fam, skin_like=skin, darks=darks,
                 darkest=round(min(lum)), lightest=round(max(lum)))
+
+# ------------------------------------------------------------------ switching palettes per show
+ACTIVE = 'live'
+
+def use_palette(name, extra_materials=None):
+    """Make a named palette the master for this process (a show pack picks it). Every material ramp is moved to its
+    nearest colours in the new palette, skins are replaced by that palette's own skin ramps, and a show's own
+    materials (hex lists) are added after checking that every colour is in the palette."""
+    global MASTER, _M, ACTIVE
+    if name in (None, 'live'): pal, skins = MASTER, {}
+    elif name == 'candidate':
+        from pbs.engine import palette_candidate as C
+        pal, skins = list(C.CANDIDATE), C.SKINS
+    else: raise SystemExit(f'unknown palette {name!r}')
+    MASTER = list(pal); _M = np.array(MASTER, np.int32); ACTIVE = name
+    for k, r in list(MATERIALS.items()):
+        if k in skins: MATERIALS[k] = [tuple(c) for c in skins[k]]; continue
+        out = []
+        for c in r:
+            n = nearest(c)
+            if not out or out[-1] != n: out.append(n)
+        while len(out) < 3: out.append(out[-1])
+        MATERIALS[k] = out
+    keys = set(map(tuple, _M.tolist()))
+    for k, hexes in (extra_materials or {}).items():
+        r = [_hex(h) for h in hexes]
+        bad = [h for h, c in zip(hexes, r) if c not in keys]
+        if bad: raise SystemExit(f'material {k!r} uses colours outside the {name} palette: {bad}')
+        MATERIALS[k] = r

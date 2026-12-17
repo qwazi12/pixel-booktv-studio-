@@ -4,6 +4,7 @@
 #   python -m pbs sheet EP 1.0,5.5,12.0                   contact sheet of single frames (fast preview)
 #   python -m pbs contrast EP                             value-contrast check only (fast, no encode)
 #   python -m pbs components                              rebuild the art-engine component sheets and their checks
+#   python -m pbs storyboard EP                          shot-by-shot storyboard (markdown) for review
 #   python -m pbs doctor                                  check that everything needed is installed
 import argparse, shutil, sys, time
 from pathlib import Path
@@ -38,6 +39,7 @@ def main(argv=None):
     k = sub.add_parser('contrast'); k.add_argument('episode'); k.add_argument('--build-dir')
     c = sub.add_parser('components'); c.add_argument('--out', default='out/components'); c.add_argument('which', nargs='*')
     pp = sub.add_parser('palette'); pp.add_argument('--out', default='out/palette_review.png')
+    sb = sub.add_parser('storyboard'); sb.add_argument('episode'); sb.add_argument('--out'); sb.add_argument('--build-dir')
     sub.add_parser('doctor')
     a = ap.parse_args(argv)
     if a.cmd == 'doctor': sys.exit(0 if doctor() else 1)
@@ -49,6 +51,8 @@ def main(argv=None):
     ep = Episode(a.episode, a.build_dir)
     if a.cmd == 'contrast':
         from pbs.stages import contrast; sys.exit(0 if contrast.report(ep) else 1)
+    if a.cmd == 'storyboard':
+        from pbs import storyboard; storyboard.run(ep, a.out or str(ep.build / 'storyboard.md')); return
     if a.cmd == 'sheet':
         from pbs.stages import compose
         compose.sheet(ep, [float(x) for x in a.times.split(',')], a.out or str(ep.build / 'sheet.png')); return

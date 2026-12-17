@@ -1,0 +1,233 @@
+{
+  "name": "Dune (book vs films)",
+  "genre": "science fiction epic, desert planet",
+  "palette": "candidate",
+  "materials": {
+    "sand_dune": [
+      "4d2b32",
+      "7a4841",
+      "ad7757",
+      "c09473",
+      "d7b594",
+      "e7d5b3"
+    ],
+    "spice": [
+      "341c27",
+      "602c2c",
+      "884b2b",
+      "be772b",
+      "de9e41",
+      "e8c170"
+    ],
+    "stillsuit": [
+      "090a14",
+      "151d28",
+      "202e37",
+      "394a50",
+      "577277",
+      "819796"
+    ],
+    "atreides": [
+      "19332d",
+      "25562e",
+      "468232",
+      "75a743"
+    ],
+    "night_blue": [
+      "172038",
+      "253a5e",
+      "3c5e8b"
+    ]
+  },
+  "music": {
+    "root": 50,
+    "mode": "minor",
+    "bar": 2.4,
+    "pulse": 0.6
+  },
+  "cast": {
+    "paul": {
+      "skin": "skin_6",
+      "hair": "hair_black",
+      "hair_style": "short",
+      "top": "stillsuit",
+      "top_kind": "shirt",
+      "bottom": "stillsuit",
+      "belt": "sand_dune",
+      "shoes": "jacket_leather"
+    },
+    "paul_fremen": {
+      "skin": "skin_6",
+      "hair": "hair_black",
+      "hair_style": "wrap",
+      "top": "stillsuit",
+      "top_kind": "robe",
+      "inner": "sand_dune",
+      "bottom": "stillsuit",
+      "belt": "spice",
+      "shoes": "jacket_leather"
+    },
+    "chani": {
+      "skin": "skin_2",
+      "hair": "hair_black",
+      "hair_style": "long",
+      "top": "robe_red",
+      "top_kind": "jacket",
+      "inner": "stillsuit",
+      "bottom": "stillsuit",
+      "shoes": "jacket_leather"
+    },
+    "jessica": {
+      "skin": "skin_5",
+      "hair": "hair_black",
+      "hair_style": "hood",
+      "top": "stillsuit",
+      "top_kind": "robe",
+      "bottom": "stillsuit",
+      "bottom_kind": "robe",
+      "belt": "gold",
+      "shoes": "stillsuit"
+    },
+    "stilgar": {
+      "skin": "skin_4",
+      "hair": "hair_black",
+      "hair_style": "wrap",
+      "beard": true,
+      "top": "stillsuit",
+      "top_kind": "robe",
+      "inner": "sand_dune",
+      "bottom": "stillsuit",
+      "belt": "spice",
+      "shoes": "jacket_leather"
+    },
+    "kynes_book": {
+      "skin": "skin_4",
+      "hair": "hair_grey",
+      "hair_style": "short",
+      "beard": true,
+      "top": "stillsuit",
+      "top_kind": "jacket",
+      "inner": "sand_dune",
+      "bottom": "stillsuit",
+      "shoes": "jacket_leather"
+    },
+    "kynes_film": {
+      "skin": "skin_2",
+      "hair": "hair_black",
+      "hair_style": "short",
+      "top": "sand_dune",
+      "top_kind": "jacket",
+      "inner": "stillsuit",
+      "bottom": "stillsuit",
+      "shoes": "jacket_leather"
+    },
+    "baron": {
+      "skin": "skin_6",
+      "hair": "hair_black",
+      "hair_style": "bald",
+      "top": "stillsuit",
+      "top_kind": "robe",
+      "bottom": "stillsuit",
+      "bottom_kind": "robe",
+      "belt": "metal",
+      "shoes": "stillsuit",
+      "build": 1.7
+    },
+    "thufir": {
+      "skin": "skin_6",
+      "hair": "hair_dark",
+      "hair_style": "short",
+      "top": "atreides",
+      "top_kind": "jacket",
+      "inner": "shirt_white",
+      "bottom": "suit_charcoal",
+      "shoes": "jacket_leather"
+    },
+    "alia": {
+      "skin": "skin_5",
+      "hair": "hair_black",
+      "hair_style": "hood",
+      "top": "stillsuit",
+      "top_kind": "robe",
+      "bottom": "stillsuit",
+      "bottom_kind": "robe",
+      "shoes": "stillsuit"
+    },
+    "fremen": {
+      "skin": "skin_4",
+      "hair": "hair_black",
+      "hair_style": "wrap",
+      "top": "stillsuit",
+      "top_kind": "robe",
+      "inner": "sand_dune",
+      "bottom": "stillsuit",
+      "belt": "spice",
+      "shoes": "jacket_leather"
+    }
+  },
+  "sets": {
+    "desert": {
+      "kit": "desert",
+      "time": "day",
+      "sand": "sand_dune",
+      "rock": "sand_dune"
+    },
+    "desert_dusk": {
+      "kit": "desert",
+      "time": "dusk",
+      "sand": "sand_dune",
+      "rock": "sand_dune",
+      "seed": 29
+    },
+    "desert_night": {
+      "kit": "desert",
+      "time": "night",
+      "sand": "stillsuit",
+      "rock": "stillsuit",
+      "seed": 31
+    },
+    "sietch": {
+      "kit": "cave",
+      "rock": "sand_dune",
+      "lamp": "fire"
+    },
+    "harkonnen_hall": {
+      "kit": "hall",
+      "wall": "metal",
+      "trim": "metal",
+      "floor": "metal",
+      "banners": "robe_red"
+    },
+    "atreides_hall": {
+      "kit": "hall",
+      "wall": "robe_ivory",
+      "trim": "gold",
+      "floor": "stone",
+      "banners": "atreides"
+    },
+    "title": {
+      "kit": "backdrop",
+      "material": "spice",
+      "steps": [
+        0,
+        3
+      ]
+    },
+    "card": {
+      "kit": "backdrop",
+      "material": "night_blue",
+      "steps": [
+        0,
+        2
+      ]
+    },
+    "card_light": {
+      "kit": "backdrop",
+      "material": "sand_dune",
+      "steps": [
+        3,
+        5
+      ]
+    }
+  }
+}
