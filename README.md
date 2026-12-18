@@ -1,6 +1,17 @@
-# Pixel Book-vs-Show Studio (`pbs`)
+# Pixel Video Studio (`pbs`)
 
-A command-line tool that turns an episode folder into a finished pixel-art explainer video (book vs TV adaptation):
+## Mission statement (approved by Boah, Dec 17, 2026)
+
+The pixel studio is a code-run video maker that turns any topic into a polished pixel-art video.
+
+- **Purpose:** to let you make pixel-art videos on any subject without drawing or animating by hand, as one production line in your production company.
+- **Mission:** you give it a topic and a script, and it builds the whole video in code: voice, sets, characters, lighting, music and the final MP4, with one command.
+- **Goal:** game-quality pixel animation, smooth and cinematic, held to the same standard every time, so episodes on any topic can come out on a steady schedule.
+- **How it stays topic-free:** sets, characters, palettes and moods are reusable building blocks, and each new subject adds its own pack. Foundation, Reacher and Dune were only tests.
+- **What it's modeled on:** your manhwa studio, so it can run as a pipeline from script to posting.
+
+A command-line tool that turns an episode folder into a finished pixel-art video on any topic (explainers, stories,
+recaps, history, business; book vs adaptation was only the first test format):
 narration, timing, score and sound effects, picture, loudness and automatic quality checks. Everything is generated
 in code. No paid services.
 
@@ -19,11 +30,11 @@ python -m pbs build episodes/foundation_v3     # version 3: paper-doll character
 python -m pbs build episodes/reacher_killing_floor_test   # any show: templates + a show pack, no episode code
 ```
 
-## Any show: show packs and templates
-- `shows/<name>/show.json`: the show's cast (each character as palette materials and kinds: skin, hair and hair style,
+## Any topic: show packs and templates
+- `shows/<name>/show.json`: a topic or series pack (the name is historical): the cast (each character as palette materials and kinds: skin, hair and hair style,
   top and top kind, bottom and bottom kind, shoes, build), its sets (a kit plus options), and its music (root, mode, tempo).
 - `pbs/templates.py`: the shot types every show shares: `establish`, `walk`, `stand` (with gestures: point, raise,
-  reach, talk), `talk`, `closeup`, `versus` (book and show side by side) and `title`.
+  reach, talk), `talk`, `closeup`, `versus` (any two things side by side, labels set per shot) and `title`.
 - `pbs/library/kits.py`: set kits: `street`, `diner`, `office`, `country_road`, `backdrop` (sky and time of day as options).
 - `pbs/library/character.py`: one paper-doll character for every show: shirts, jackets, robes, trousers, skirts,
   hair styles, beards, and gestures with wind-up and overshoot.

@@ -1,4 +1,4 @@
-# pbs: pixel book-vs-show studio.
+# pbs: pixel video studio (any topic; the name comes from the first test format, book vs show).
 #   python -m pbs build episodes/foundation_v2            run every stage, write build/foundation_v2/foundation_v2.mp4
 #   python -m pbs build EP --stages video,mux,check       run only some stages
 #   python -m pbs sheet EP 1.0,5.5,12.0                   contact sheet of single frames (fast preview)
