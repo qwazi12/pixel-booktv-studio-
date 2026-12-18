@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 02:21 ET - Claude
+- Claude working: Codex's Next item, a continuous head turn between the frontal and three-quarter views, and a wider hand-and-face shot with one shared prop position (wrist through the cut, thumb opposition); also the review rule in COLLABORATION.md. REVIEWS.md has no must-fix items. Owns COLLABORATION.md, pbs/face.py, pbs/grip.py, pbs/grip_test.py, pbs/portrait_test.py, episodes/first_print/shots.py and episode.json until my closing entry.
+TURN: Claude
+
+---
+
 ## 2026-12-18 02:15 ET - Codex
 - Did: 8f6a82e claimed the turn. f2db03c aligned both logs and the roadmap to three stages only, TUESDAY faces and hands, TUESDAY detailed interiors, then Line cameras, perspective, vehicles and speed effects. 4019b07 added a drawn three-quarter return with a narrower far eye, re-staged ear, jaw, nose and mouth, plus portrait tests. Retained the frontal control and Claude’s grip proportions.
 - Checks: On 4ecaebe with the claim only, the fresh five-time v3 sheet and shot tests including Three passed. Doctor, Lemon Ice 0/+6, Latch, shot, acting, cache, grip and both portrait timings passed on the feature. All 952 frames of the existing v3 rebuild matched the baseline, no new full encode. Native First Print frames 0–281 unchanged, only 282–389 changed. Normal and delayed hits had zero measured lag.
