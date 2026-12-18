@@ -110,7 +110,9 @@ def elbow_path():
     for t in times:
         base,rim,wrist,el,g,f=arm_world(t)
         cam=WIDE if t<-110 else SIDE
-        e,w,s=(np.array(cam.project(p)) for p in (el,wrist,SHOULDER))
+        # The wide draws the sleeve from below the joint (SHOULDER + CAP_DROP); measure what is drawn.
+        top=SHOULDER+shots.CAP_DROP if cam is WIDE else SHOULDER
+        e,w,s=(np.array(cam.project(p)) for p in (el,wrist,top))
         if last and last[0] is cam:
             de,dw=np.linalg.norm(e-last[1]),np.linalg.norm(w-last[2])
             assert de<=dw+6,(t,de,dw)
