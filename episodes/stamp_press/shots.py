@@ -89,8 +89,10 @@ LEAD = 4                      # the eyes arrive this many frames before the hand
 
 HEAD = (186, 92)              # reader on the left third (Folded Note: centred at 240)
 HEAD_R = 58                   # closer framing (Folded Note: 44)
-SHOULDERS = {-1: (118,152), 1: (256,150)}
+SHOULDERS = {-1: (118,152), 1: (262,152)}
 UPPER, FORE, DEPTH = 78, 90, 60
+MAX_BEND = 135                # straightest elbow allowed, degrees (180 is a locked arm)
+SHOULDER_GIVE = 18            # how far a shoulder may come forward to make up a long reach, px
 CORNER = (340, 219)           # where the stamp lands, top right of the envelope
 REST = (386, 236)             # the stamp hand's start on the table
 SKIN = [48,56,57,59,60,61]
@@ -137,9 +139,10 @@ def stamp_hand(t):
     sx,sy=stamp_path(t)
     rub=track(t,(RUB,0),(RUB+5,-5),(RUB+11,5),(RUB+16,-3),(RUB_END,0)) if RUB<=t<RUB_END else 0
     away=track(t,(AWAY,0),(AWAY+22,1))
+    # The wrist rocks a little with the thumb; the index pad stays put as the brace.
     thumb=(sx+rub,sy-1)
-    index=(sx+9,sy+5)
-    wrist=(sx+26,sy-16)
+    index=(sx+15,sy+4)
+    wrist=(sx+18+.4*rub,sy-18)
     if t>=AWAY:
         ax,ay=400,190
         wrist=(wrist[0]+(ax-wrist[0])*away,wrist[1]+(ay-wrist[1])*away)
@@ -227,6 +230,32 @@ def stamp(b,t):
             b.oval(87,x-8+h/10,CORNER[1]+8,x+8-h/10,CORNER[1]+11)
 
 
+def reach_limit():
+    """Shoulder-to-wrist length at which the elbow opens to MAX_BEND."""
+    return math.sqrt(UPPER**2+FORE**2-2*UPPER*FORE*math.cos(math.radians(MAX_BEND)))
+
+
+def shoulder(side,wrist):
+    """The shoulder comes forward toward a long reach, up to SHOULDER_GIVE, so the elbow keeps its bend."""
+    s=np.array(SHOULDERS[side],float)
+    d=np.array(wrist,float)-s
+    flat=np.linalg.norm(d)
+    excess=math.hypot(flat,DEPTH)-reach_limit()
+    if excess<=0:
+        return tuple(s)
+    # Moving the shoulder in the picture plane shortens the 3D reach by about flat/length per pixel.
+    shift=min(SHOULDER_GIVE,excess*math.hypot(flat,DEPTH)/flat)
+    return tuple(s+d/flat*shift)
+
+
+def bend(side,wrist):
+    """Elbow angle in degrees for this wrist, after the shoulder has come forward."""
+    s=np.array([*shoulder(side,wrist),0.])
+    length=np.linalg.norm(np.array([*wrist,float(DEPTH)])-s)
+    c=(UPPER**2+FORE**2-length**2)/(2*UPPER*FORE)
+    return math.degrees(math.acos(max(-1,min(1,c))))
+
+
 def elbow_point(shoulder,side,wrist):
     s=np.array([*shoulder,0.])
     w=np.array([*wrist,float(DEPTH)])
@@ -240,10 +269,10 @@ def elbow_point(shoulder,side,wrist):
 
 
 def arm(b,side,wrist,t):
-    shoulder=SHOULDERS[side]
-    elbow=elbow_point(shoulder,side,wrist)[:2]
-    b.line(39,*shoulder,*elbow,*wrist,w=23)
-    b.line(82,*shoulder,*elbow,*wrist,w=19)
+    top=shoulder(side,wrist)
+    elbow=elbow_point(top,side,wrist)[:2]
+    b.line(39,*top,*elbow,*wrist,w=23)
+    b.line(82,*top,*elbow,*wrist,w=19)
     b.dot(82,*elbow,9)
     w=np.array(wrist,float); e=np.array(elbow,float)
     d=(w-e)/np.linalg.norm(w-e); n=np.array([-d[1],d[0]])
@@ -253,8 +282,10 @@ def arm(b,side,wrist,t):
 def girl(b,t):
     f=face_params(t)
     hx,hy=HEAD[0],HEAD[1]+round(f['lift'])+round(f['down']/2)
-    b.poly(39,70,200,92,152,140,134,236,134,282,152,300,200)
-    b.poly(82,74,200,95,155,142,138,234,138,279,155,296,200)
+    w=stamp_hand(t)[0]
+    sx,sy=np.subtract(shoulder(1,(w[0]+4,w[1]-6)),SHOULDERS[1])
+    b.poly(39,70,200,92,152,140,134,236,134,282+sx,152+sy,300,200)
+    b.poly(82,74,200,95,155,142,138,234,138,279+sx,155+sy,296,200)
     b.box(48,hx-16,hy+40,hx+16,140)
     b.box(57,hx-13,hy+40,hx+13,140)
     b.oval(36,hx-HEAD_R-8,hy-HEAD_R-10,hx+HEAD_R+8,hy+HEAD_R-14)
@@ -298,18 +329,47 @@ def steady_hand(b,t):
         b.line(60 if p>.6 else 56,x-2,y-6,x+2,y-6)
 
 
+def grip_pressure(t):
+    """How hard the stamp hand bears down: the press and the rub, then it lets go."""
+    return track(t,(DOWN,0),(0,1),(RUB_END,1),(AWAY,0))
+
+
+def grip_fingers(t):
+    """Index, then middle, ring and little finger: (root, joint, tip, planted). The index pad holds the stamp's
+    far edge as the brace. The curled fingers sit lower in a fist as the hand presses and rock against the thumb
+    during the rub: when the thumb pushes left their tips go right, then back."""
+    wrist,thumb,index=stamp_hand(t)
+    p=grip_pressure(t)
+    rub=thumb[0]-stamp_path(t)[0] if t<AWAY else 0
+    fingers=[]
+    root=(wrist[0]-8,wrist[1]+10)
+    mid=((root[0]+index[0])/2,(root[1]+index[1])/2)
+    dx,dy=index[0]-root[0],index[1]-root[1]
+    n=math.hypot(dx,dy) or 1
+    # The index knuckle rises off the paper as the pad bears down.
+    joint=(mid[0]+dy/n*(2+3*p),mid[1]-dx/n*(2+3*p))
+    fingers.append((root,joint,index,p>.2))
+    for i in range(3):
+        r=(wrist[0]-2+6*i,wrist[1]+12)
+        j=(r[0]-3-.25*rub,r[1]+6+2*p)
+        tip=(j[0]+3-.45*rub*(1+i/2),j[1]+4+p)
+        fingers.append((r,j,tip,False))
+    return fingers
+
+
 def stamp_hand_draw(b,t,part):
     wrist,thumb,index=stamp_hand(t)
     if part=='under':
         arm(b,1,(wrist[0]+4,wrist[1]-6),t)
         b.oval(48,wrist[0]-16,wrist[1]-8,wrist[0]+18,wrist[1]+16)
         b.oval(57,wrist[0]-14,wrist[1]-6,wrist[0]+16,wrist[1]+14)
-        # Three curled fingers behind the index.
-        for i in range(3):
-            b.line(48,wrist[0]-2+6*i,wrist[1]+12,wrist[0]-4+6*i,wrist[1]+22,w=8)
-            b.line(57,wrist[0]-2+6*i,wrist[1]+12,wrist[0]-4+6*i,wrist[1]+22,w=5)
-        b.line(48,wrist[0]-8,wrist[1]+10,*index,w=8)
-        b.line(57,wrist[0]-8,wrist[1]+10,*index,w=5)
+        # Curled fingers first, the index over them so its pad shows on the paper.
+        for root,joint,tip,planted in grip_fingers(t)[::-1]:
+            for colour,width in ((48,8),(57,5)):
+                b.line(colour,*root,*joint,*tip,w=width)
+                b.dot(colour,*joint,width//2)
+            if planted:
+                b.oval(60,tip[0]-3,tip[1]-1,tip[0]+3,tip[1]+3)
     else:
         b.line(48,wrist[0]-12,wrist[1]+2,*thumb,w=10)
         b.line(57,wrist[0]-12,wrist[1]+2,*thumb,w=7)

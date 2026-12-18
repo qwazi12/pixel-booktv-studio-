@@ -152,11 +152,51 @@ def check(shift):
     return frames[press-16:contact+60].astype(float)
 
 
+def reach_and_grip():
+    """Both arms keep a visible elbow bend on every held drawing: a long reach brings the shoulder forward
+    instead of straightening the arm. During the rub the index pad holds still beside the stamp while the
+    thumb works, and the curled fingertips rock against the thumb."""
+    limit=shots.MAX_BEND+.5
+    worst=0
+    for d in range(-180,121):
+        t=held(d)
+        w=shots.stamp_hand(t)[0]
+        s=shots.steady(t)[0]
+        stamp=shots.bend(1,(w[0]+4,w[1]-6))
+        steady=shots.bend(-1,(s[0]-4,s[1]-6))
+        assert stamp<=limit and steady<=limit,(d,stamp,steady)
+        give=np.hypot(*np.subtract(shots.shoulder(1,(w[0]+4,w[1]-6)),shots.SHOULDERS[1]))
+        assert give<=shots.SHOULDER_GIVE+1e-9,(d,give)
+        worst=max(worst,stamp)
+    # The shoulder does real work at rest and stays home for the press.
+    w=shots.stamp_hand(-150)[0]
+    assert np.hypot(*np.subtract(shots.shoulder(1,(w[0]+4,w[1]-6)),shots.SHOULDERS[1]))>5
+    w=shots.stamp_hand(0)[0]
+    assert shots.shoulder(1,(w[0]+4,w[1]-6))==tuple(map(float,shots.SHOULDERS[1]))
+    # Rub: index pad fixed and on the paper beside the stamp, thumb travels, fingertips counter it.
+    rub=range(shots.RUB,shots.RUB_END)
+    index=[shots.stamp_hand(t)[2] for t in rub]
+    assert all(i==index[0] for i in index) and index[0][0]>shots.CORNER[0]+12,index[0]
+    thumb=np.array([shots.stamp_hand(t)[1][0] for t in rub])
+    tips=np.array([shots.grip_fingers(t)[1][2][0] for t in rub])
+    assert np.ptp(thumb)>=8 and np.ptp(tips)>=3,(np.ptp(thumb),np.ptp(tips))
+    assert np.corrcoef(np.diff(thumb),np.diff(tips))[0,1]<-.9
+    assert shots.grip_fingers(0)[0][3] and not shots.grip_fingers(shots.AWAY+4)[0][3]
+    # Rendered: the index pad shows on the paper beside the stamp, and the hand changes across the rub.
+    x,y=index[0]
+    a=drawn(held(shots.RUB+4))
+    assert (a[round(y)-2:round(y)+3,round(x)-2:round(x)+3]==60).sum()>=6
+    hands=[drawn(held(t))[175:245,320:420] for t in (shots.RUB+4,shots.RUB+10)]
+    assert (hands[0]!=hands[1]).sum()>40
+    return round(worst,1),round(float(np.ptp(tips)),1)
+
+
 if __name__=='__main__':
     held_frames=planted()
     visible_tracking()
     lead=eyes_lead()
+    worst,rock=reach_and_grip()
     up,rows=look_up()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS steadying pads and stamp planted once down (stamp identical over',held_frames,'frames after the hand leaves); eyes lead the stamp by',lead,'frames; look up for',up,'frames only after the stamp is down and the hand away, no blink on the lens, blink on the turn back (eye rows',[round(r,1) for r in rows],'); two sync points at 0 and +6. Aligned error',error)
+    print('PASS steadying pads and stamp planted once down (stamp identical over',held_frames,'frames after the hand leaves); eyes lead the stamp by',lead,'frames; look up for',up,'frames only after the stamp is down and the hand away, no blink on the lens, blink on the turn back (eye rows',[round(r,1) for r in rows],'); elbows never straighter than',worst,'degrees with the shoulder coming forward on the long reach, index braced through the rub while the fingertips rock',rock,'px against the thumb; two sync points at 0 and +6. Aligned error',error)
