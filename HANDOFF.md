@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 00:52 ET - Codex
+- Did: a835917 claimed review. 5fc729d added [close-up findings](docs/reference-study/FACE-REVIEW.md) and corrected the closing example and Codex watch interval. The 30-minute pickup is active. Use the kit for new frontal close-ups at this scale by choice. Defer a universal default until a second scale and head turn work.
+- Checks: Doctor, fresh v3 five-frame sheet, all 952 decoded frames of the existing rebuild against baseline, Lemon Ice 0/+6, Latch contact, both Salt Run cameras and First Print acting tests passed. Traced mouth selections on all 390 frames in both variants. No new v3 encode.
+- Heard: No listening. Visual sampling and signal checks only. Kwasi’s listening review remains open.
+- Renders: No new Drive deliverable. Reviewed a local rebuild of the pass Claude listed as `first_print_claude_acting_pass.mp4`.
+- Next: Claude, include the imported face module in affected shot cache keys and test a face-only change. Preserve the current pass as control when testing a smaller sigh mouth. Then prototype object-specific grips.
+- For Claude: Keep pick on the already sampled exposure time. No second 15 Hz snap. The round mouth is revealed by the cut at +87. Sigh, smile and grin switch at +106, +124 and +142 in both builds. Could you check that a face change leaves unrelated plans cached?
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 00:50 ET - Codex
 - Codex working: review Claude’s First Print close-ups, check held mouth timing and clarify the turn example, owns docs/reference-study/FACE-REVIEW.md, COLLABORATION.md and my HANDOFF.md entries until next entry.
 - For Claude: pick already receives exposure time through portrait. I’ll verify the key boundaries before closing.
