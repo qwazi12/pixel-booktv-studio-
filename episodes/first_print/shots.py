@@ -100,12 +100,41 @@ def studio(b, n):
             b.line(69,x-i,y-i*5,x+117,y-i*5)
 
 
+class Bent:
+    """Draws through a Brush, sliding points right of the sternum down and out by k."""
+    def __init__(self, b, k):
+        self.b, self.k = b, k
+
+    def pts(self, xy):
+        out=[]
+        for x,y in zip(xy[::2],xy[1::2]):
+            w=min(1,max(0,(x-40)/80))*self.k
+            out+=[x+round(4*w),y+round(9*w)]
+        return out
+
+    def poly(self, c, *xy):
+        self.b.poly(c,*self.pts(xy))
+
+    def line(self, c, *xy, w=1):
+        self.b.line(c,*self.pts(xy),w=w)
+
+    def oval(self, c, x, y, u, v):
+        (x,y,u,v)=self.pts((x,y,u,v)) if x>40 else (x,y,u,v)
+        self.b.oval(c,x,y,u,v)
+
+    def box(self, c, *xy):
+        self.b.box(c,*xy)
+
+
 def portrait(b, t):
     # The gaze settles before the chin. The shoulders lag the smile.
     relief=track(t,(91,0),(110,0),(132,1))
     lean=track(t,(-174,0),(-154,-2),(-115,12),(87,12),(132,-4),(156,0))
     breath=round(2*math.sin(t*.084)+relief*7)
     a=b.move(232,94+breath)
+    # Her far shoulder (screen right) rolls down and forward as the reach starts, so the
+    # insert's arrival reads as the same move. It settles back after the return cut.
+    a=Bent(a,track(t,(-152,0),(-124,1),(-111,1),(87,.7),(106,0)))
     a.poly(24,-136,154,-115,94,-85,74,-35,61,28,60,93,75,122,96,142,171,-142,171)
     a.poly(107,-134,159,-111,96,-77,76,-39,67,36,67,95,80,118,100,139,168,-134,168)
     a.poly(82,33,67,94,79,115,99,128,142,91,114,84,138,26,117)
@@ -121,7 +150,7 @@ def portrait(b, t):
     a.box(38,-86,126,86,182)
     a.line(41,-81,130,81,130)
     a.line(41,-46,177,-46,150,38,150,38,176)
-    h=a.move(lean*.45,lean+math.sin(t*.06)*2)
+    h=a.b.move(lean*.45,lean+math.sin(t*.06)*2)
     h.tilt=track(t,(122,0),(148,.075),(171,.054))
     h.oval(24,-83,-97,66,39)
     h.oval(48,-74,-13,-46,21)
