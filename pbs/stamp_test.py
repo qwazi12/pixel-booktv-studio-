@@ -69,6 +69,38 @@ def eyes_lead():
     return lead
 
 
+def visible_tracking():
+    """Measure each pupil on exposed drawings, excluding hair and eyebrows."""
+    from pbs.face import aim
+    framing=dict(origin=(120,80),pixels_per_step=(4,8),x_limits=(-3,3),y_limits=(-2,4))
+    assert aim((126,72),**framing)==(1.5,-1)
+    assert aim((-50,300),**framing)==(-3,4)
+    for bad in (dict(pixels_per_step=(0,1)),dict(y_limits=(3,1))):
+        try:
+            aim((120,80),**(framing|bad))
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+
+    def pupils(t):
+        a=drawn(held(t))
+        centers=[]
+        for x in (shots.HEAD[0]-26,shots.HEAD[0]+26):
+            yy,xx=np.where(a[80:103,x-12:x+12]==36)
+            assert len(yy)>=20,(t,x,len(yy))
+            centers.append((xx.mean(),yy.mean()))
+        return np.array(centers)
+
+    acquisition=np.array([pupils(t)[:,0] for t in range(shots.PRESS+6,shots.PRESS+13,2)])
+    steps=np.diff(acquisition,axis=0)
+    assert np.all((steps>0)&(steps<6)),steps
+    rows=np.array([pupils(t)[:,1] for t in range(shots.LIFT,shots.CARRY_END+1,2)])
+    assert np.all(rows[0]-rows.min(axis=0)>3),rows
+    assert np.all(rows[-1]-rows.min(axis=0)>1),rows
+    assert np.all(abs(pupils(shots.GLANCE-2)-pupils(shots.GLANCE))<.1)
+    assert np.all(abs(pupils(shots.GLANCE_END+12)-pupils(shots.GLANCE))<.5)
+
+
 def look_up():
     """She looks up only after the stamp is down and the hand has let go, holds, and goes back to the stamp. No
     blink starts while her eyes are on the lens; a blink covers the turn back down."""
@@ -89,8 +121,8 @@ def look_up():
         rows=[np.argwhere(a[hy-16:hy+8,x-17:x+17]==36)[:,0] for x in (hx-26,hx+26)]
         return float(np.concatenate(rows).mean())
     rows=[eye_row(t) for t in (shots.GLANCE-8,shots.GLANCE+10,shots.GLANCE_END+12)]
-    # After the glance the smile lifts the lower lids over the bottom of the eyes, so the return reads smaller.
-    assert rows[1]<rows[0]-3 and rows[1]<rows[2]-2,rows
+    # Lower lids relax on return even though the mouth keeps its smile.
+    assert rows[1]<rows[0]-3 and rows[1]<rows[2]-3,rows
     return len(up),rows
 
 
@@ -122,6 +154,7 @@ def check(shift):
 
 if __name__=='__main__':
     held_frames=planted()
+    visible_tracking()
     lead=eyes_lead()
     up,rows=look_up()
     error=np.abs(check(0)-check(6)).mean()

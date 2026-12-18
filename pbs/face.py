@@ -8,6 +8,25 @@ an episode owns where the face sits and which palette indices it uses.
 from pbs.acting import track
 
 
+def aim(target, *, origin, pixels_per_step, x_limits, y_limits):
+    """Map a screen target to iris offsets in native pixels.
+
+    Set origin to the point that reads as neutral in this framing. Each
+    positive scale gives the screen distance per pixel of iris travel.
+    Limits belong to the drawing, so small eyes need no global assumptions.
+    Keep fractional positions until the brush draws the eye.
+    """
+    def axis(value, center, scale, limits):
+        low, high = limits
+        if scale <= 0 or low > high:
+            raise ValueError("Expected positive gaze scale and ordered limits")
+        return max(low, min(high, (value - center) / scale))
+
+    x, y = target
+    return (axis(x, origin[0], pixels_per_step[0], x_limits),
+            axis(y, origin[1], pixels_per_step[1], y_limits))
+
+
 def pick(frame, *keys):
     """Discrete choice: the value of the last key whose time has been reached (a held drawing)."""
     if not keys or any(a[0] >= b[0] for a, b in zip(keys, keys[1:])):

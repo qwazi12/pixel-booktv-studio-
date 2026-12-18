@@ -8,7 +8,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 from pbs.acting import blink, drawing_time, track
-from pbs.face import eye, mouth
+from pbs.face import aim as screen_aim, eye, mouth
 
 
 class Pen:
@@ -161,24 +161,27 @@ def gaze_target(t):
 def aim(target):
     """Iris offset for a point on the table. Her eyes sit well above the table, so the useful range is the
     table's right half; anything further left pins the eyes left."""
-    x,y=target
-    return max(-5,min(5,(x-330)/10)),max(0,min(5,(y-150)/12))
+    return screen_aim(target, origin=(330,188), pixels_per_step=(10,6),
+                      x_limits=(-5,5), y_limits=(0,5))
 
 
 def face_params(t):
-    target=gaze_target(t)
-    if target is None or GLANCE<=t<GLANCE_END:
-        look=track(t,(GLANCE,2),(GLANCE+5,0),(GLANCE_END-6,0),(GLANCE_END,4))
-        down=track(t,(GLANCE,5),(GLANCE+5,-1),(GLANCE_END-6,-1),(GLANCE_END,5))
+    # Acquire the stamp across three exposures before the wrist lifts.
+    if PRESS+6<=t<PRESS+12:
+        start=aim(steady(PRESS+6)[1][1])
+        end=aim(REST)
+        look,down=(track(t,(PRESS+6,a),(PRESS+12,b)) for a,b in zip(start,end))
+    elif t<GLANCE:
+        look,down=aim(gaze_target(t))
     else:
-        look,down=aim(target)
-    if t>=GLANCE_END:
-        look,down=aim(CORNER)
+        x,y=aim(CORNER)
+        look=track(t,(GLANCE,x),(GLANCE+5,0),(GLANCE_END-6,0),(GLANCE_END,x))
+        down=track(t,(GLANCE,y),(GLANCE+5,-1),(GLANCE_END-6,-1),(GLANCE_END,y))
     focus=track(t,(CARRY_END,0),(-20,1),(0,1),(RUB_END,0))
     lift=track(t,(GLANCE,0),(GLANCE+5,-3),(GLANCE_END-6,-3),(GLANCE_END,0))
     smile=track(t,(GLANCE+2,0),(GLANCE+14,1))
     # Blink on the turn back down, never while she is looking up.
-    shut=blink(t,-150,-60,GLANCE_END-2)
+    shut=blink(t,-136,GLANCE_END-2)
     return dict(look=look,down=down,focus=focus,lift=lift,smile=smile,shut=shut)
 
 
@@ -267,7 +270,7 @@ def girl(b,t):
     b.line(30,hx-10,hy-46,hx+20,hy-52,w=2)
     for x,inner in [(-26,1),(26,-1)]:
         e=Brush(b,hx+x,hy-4)
-        p=dict(open=1.05*(1-f['shut']),squint=.1+.4*f['smile'],look=f['look'],look_y=f['down'],
+        p=dict(open=1.05*(1-f['shut']),squint=.1+.4*f['smile']*track(t,(GLANCE_END-4,1),(GLANCE_END+6,.15)),look=f['look'],look_y=f['down'],
                worry=-2*f['focus'],**{'raise':0})
         eye(e,16,p,inner,dict(line=24,white=69,iris=6,pupil=36,shine=45,brow=18,skin=57,crease=59))
     b.line(48,hx+2,hy+8,hx-3,hy+24,hx+4,hy+25,w=2)
