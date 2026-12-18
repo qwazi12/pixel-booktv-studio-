@@ -13,3 +13,7 @@ The PBS build command now accepts opt-in pbs.shot/1 episodes. See pbs/blocking/R
 With PBS_FONT set to a local Unifont file, run `sh episodes/salt_control/build.sh` to process the flat shot through PBS's existing compose and mux stages. The normal native pass instead keeps the 480×270 indexed image through nearest-neighbor enlargement. The control retains the production grade and grain.
 
 Optional `python3 -m pbs.blocking.probe` needs Clang and the Three.js dependency. On the same vehicle geometry, both projection calculations agreed within 2e-10 pixels over two original runs and one +6 revision. In this local test, compiling took 0.713 s. Three.js took 1.084/1.149/1.261 s and the C++ program took 4.262/4.291/4.172 s. Different serialization costs are included. These are projection checks only and cannot predict overall render speed.
+
+## Independent action
+
+Run `python3 -m pbs build episodes/lemon_ice` and repeat with `--contact-shift 6`. The new episode contains its own geometry, original art and sound behavior. The same adapter that built Salt Run handles the kitchen without a renderer change. The contact moves from 4.000 to 4.200 seconds. First native previews measured 1.331 s, cached 0.095 s and revised 1.677 s. Raw results are local single-machine observations. Two-pass mastering left the first AAC mix 0.3 LU above target, so verify encoded levels before delivery.
