@@ -78,7 +78,14 @@
       "wall": "shirt_white",
       "wall_step": 2,
       "floor": "concrete",
-      "desk": "wood"
+      "desk": "wood",
+      "light_source": {
+        "x": 320,
+        "y": 40,
+        "mat": "gold",
+        "strength": 0.8,
+        "dim": 0.45
+      }
     },
     "street": {
       "kit": "street",

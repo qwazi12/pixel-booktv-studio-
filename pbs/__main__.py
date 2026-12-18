@@ -1,6 +1,7 @@
 # pbs: pixel video studio (any topic; the name comes from the first test format, book vs show).
 #   python -m pbs build episodes/foundation_v2            run every stage, write build/foundation_v2/foundation_v2.mp4
 #   python -m pbs build EP --stages video,mux,check       run only some stages
+#   python -m pbs build EP --stages captions              add EP.srt and a copy with a selectable subtitle track
 #   python -m pbs sheet EP 1.0,5.5,12.0                   contact sheet of single frames (fast preview)
 #   python -m pbs contrast EP                             value-contrast check only (fast, no encode)
 #   python -m pbs components                              rebuild the art-engine component sheets and their checks
@@ -10,7 +11,7 @@
 import argparse, shutil, sys, time
 from pathlib import Path
 
-STAGES = ['tts', 'timeline', 'sound', 'video', 'mux', 'check']
+STAGES = ['tts', 'timeline', 'sound', 'video', 'mux', 'check', 'captions']   # captions runs only when asked (--stages ...,captions)
 
 def doctor():
     ok = True
@@ -33,7 +34,7 @@ def doctor():
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='pbs')
     sub = ap.add_subparsers(dest='cmd', required=True)
-    b = sub.add_parser('build'); b.add_argument('episode'); b.add_argument('--stages', default=','.join(STAGES))
+    b = sub.add_parser('build'); b.add_argument('episode'); b.add_argument('--stages', default=','.join(STAGES[:-1]))
     b.add_argument('--workers', type=int); b.add_argument('--build-dir')
     s = sub.add_parser('sheet'); s.add_argument('episode'); s.add_argument('times'); s.add_argument('--out')
     s.add_argument('--build-dir')
@@ -79,6 +80,7 @@ def main(argv=None):
         elif st == 'check':
             from pbs.stages import check
             if not check.run(ep): sys.exit(1)
+        elif st == 'captions': from pbs.stages import captions; captions.run(ep)
         print(f'  ({time.time() - t0:.0f} s)', flush=True)
 
 if __name__ == '__main__':

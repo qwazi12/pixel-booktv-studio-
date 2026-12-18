@@ -696,7 +696,7 @@
    "serves": "l8",
    "mood": "day",
    "template": "stand",
-   "purpose": "The book names a son: Paul reaches toward Chani",
+   "purpose": "The book names a son: Paul reaches toward him, Chani beside them (fix: the son is on screen)",
    "params": {
     "set": "sietch",
     "move": "push",
@@ -706,13 +706,19 @@
     "figures": [
      {
       "who": "paul_fremen",
-      "x": 295,
+      "x": 290,
       "pose": "reach",
       "at": 0.6
      },
      {
+      "who": "son",
+      "x": 318,
+      "pose": "idle",
+      "scale": 0.5
+     },
+     {
       "who": "chani",
-      "x": 345,
+      "x": 348,
       "pose": "idle",
       "flip": true
      }
@@ -740,19 +746,25 @@
    "serves": "l9",
    "mood": "day",
    "template": "versus",
-   "purpose": "An empty film panel: the films leave him out",
+   "purpose": "Same couple on both sides; only the son is missing from the films panel (fix: the parents stay)",
    "params": {
     "left": {
      "set": "sietch",
      "figures": [
       {
        "who": "paul_fremen",
-       "x": 295,
+       "x": 290,
        "pose": "idle"
       },
       {
+       "who": "son",
+       "x": 318,
+       "pose": "idle",
+       "scale": 0.5
+      },
+      {
        "who": "chani",
-       "x": 345,
+       "x": 348,
        "pose": "idle",
        "flip": true
       }
@@ -762,13 +774,26 @@
     },
     "right": {
      "set": "sietch",
-     "figures": [],
+     "figures": [
+      {
+       "who": "paul_fremen",
+       "x": 300,
+       "pose": "idle"
+      },
+      {
+       "who": "chani",
+       "x": 340,
+       "pose": "idle",
+       "flip": true
+      }
+     ],
      "label": "FILMS",
      "badge": "night_blue"
     },
     "highlight": {
      "at": 1.0,
-     "label": "NOT IN THE FILMS"
+     "label": "NO SON",
+     "sub": "IN THE FILMS"
     }
    }
   },

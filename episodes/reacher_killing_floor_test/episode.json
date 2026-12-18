@@ -135,7 +135,7 @@
       "serves": "l2",
       "mood": "day",
       "template": "stand",
-      "purpose": "Diner: the cop points at him on 'arrest'",
+      "purpose": "Diner: the cop points at him on 'arrest' and Reacher stops, hands up (fix: the arrest reads without words)",
       "params": {
         "set": "diner",
         "move": "push",
@@ -144,7 +144,8 @@
           {
             "who": "reacher",
             "x": 300,
-            "pose": "idle"
+            "pose": "raise",
+            "at": 1.6
           },
           {
             "who": "roscoe",
@@ -213,7 +214,7 @@
       "serves": "l5",
       "mood": "day",
       "template": "versus",
-      "purpose": "Book vs show side by side: Neagley appears only on the show side",
+      "purpose": "Same three investigators on both sides; Neagley joins only on the show side (fix: nobody is swapped out)",
       "params": {
         "left": {
           "label": "BOOK",
@@ -222,11 +223,16 @@
           "figures": [
             {
               "who": "reacher",
-              "x": 300
+              "x": 262
             },
             {
               "who": "finlay",
-              "x": 345,
+              "x": 302,
+              "flip": true
+            },
+            {
+              "who": "roscoe",
+              "x": 342,
               "flip": true
             }
           ]
@@ -238,11 +244,21 @@
           "figures": [
             {
               "who": "reacher",
-              "x": 290
+              "x": 244
+            },
+            {
+              "who": "finlay",
+              "x": 284,
+              "flip": true
+            },
+            {
+              "who": "roscoe",
+              "x": 324,
+              "flip": true
             },
             {
               "who": "neagley",
-              "x": 345,
+              "x": 372,
               "flip": true,
               "pose": "raise",
               "at": 0.6
@@ -253,7 +269,7 @@
           "at": 1.6,
           "label": "NEAGLEY",
           "sub": "NOT IN THE BOOK",
-          "dx": 40
+          "dx": 60
         }
       }
     },

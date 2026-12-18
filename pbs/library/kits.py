@@ -372,9 +372,52 @@ def texture(img, box, kind='plaster', density=0.06, seed=1):
 KITS = {'bokeh': bokeh, 'desert': desert, 'cave': cave, 'hall': hall, 'street': street, 'diner': diner, 'office': office, 'country_road': country_road, 'backdrop': backdrop}
 
 def build(spec):
-    """spec: {'kit': name, ...options} from a show pack."""
-    spec = dict(spec); kit = spec.pop('kit')
-    return KITS[kit](**spec)
+    """spec: {'kit': name, ...options} from a show pack. Optional 'light_source': {x, y, mat, ...} adds a motivated
+    overhead lamp to any kit (see lamp()); it is separate from a kit's own 'lamp' option (the cave's fire bowl)."""
+    spec = dict(spec); kit = spec.pop('kit'); lp = spec.pop('light_source', None)
+    st = KITS[kit](**spec)
+    if lp: lamp(st, **lp)
+    return st
+
+
+def lamp(st, x, y=34, mat='gold', spread=0.45, strength=0.85, levels=3, pool=True, fixture=True, mix=0.42, dim=0.0):
+    """A motivated overhead lamp, after the lid-reveal proof (Codex, Dec 17): a visible fixture, a cone of light that
+    steps up through `levels` ordered-dither (Bayer 4x4) bands toward the lamp colour, and a pool on the floor.
+    Lit pixels are blended toward the lamp and snapped back into the palette, so the set stays pixel art.
+    x, y: lamp position in the set's ground-layer coordinates. dim (0..1) darkens what the lamp doesn't reach, in
+    ordered-dither steps toward the deepest shadow, so a bright room reads as lit by this one source. Records st.lamp so templates can cast figure
+    shadows away from it and light the figure's near side (templates.put)."""
+    from pbs.engine.pix import BAYER4
+    gi = max(i for i, (_, p) in enumerate(st.layers) if p <= 1.0)
+    targets = [i for i in (gi - 1, gi) if i >= 0 and st.layers[i][1] >= 0.7]
+    c = np.array(col(mat, -1), np.float32); g = st.ground
+    for i in targets:
+        img, par = st.layers[i]; a = np.array(img).astype(np.float32); h, w = a.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        cone = np.clip((18 + (yy - y) * spread - np.abs(xx - x)) / 34, 0, 1) * np.clip((g + 8 - yy) / max(1, g - y), 0, 0.8) * (yy > y)
+        if pool: cone = cone + np.exp(-((xx - x) / (0.6 * max(20, g - y))) ** 2 - ((yy - g - 2) / 10) ** 2) * 0.9
+        cone = cone * strength
+        th = np.tile(BAYER4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+        op = a[..., 3] > 0
+        if dim > 0:
+            far = np.clip(1 - cone * 1.6, 0, 1) * dim
+            sh = np.array(col('deep_shadow', 0), np.float32)
+            for k in range(2):
+                m = op & (far * 2 > th + k)
+                a[m, :3] = a[m, :3] * 0.62 + sh * 0.38
+        for k in range(levels):
+            m = op & (cone * levels > th + k)
+            a[m, :3] = a[m, :3] * (1 - mix) + c * mix
+        out = Image.fromarray(PAL.enforce(np.clip(a, 0, 255).astype(np.uint8)))
+        st.layers[i] = (out, par)
+    if fixture:
+        img, par = st.layers[gi]; d = ImageDraw.Draw(img)
+        dark, mid = col('metal', 0), col('metal', 2)
+        d.line((x, 0, x, y - 6), fill=dark, width=1)
+        d.polygon([(x - 9, y - 1), (x + 9, y - 1), (x + 5, y - 7), (x - 5, y - 7)], fill=mid)
+        d.line((x - 8, y, x + 8, y), fill=tuple(int(v) for v in c), width=2)
+    st.lamp = dict(x=x, y=y, mat=mat)
+    return st
 
 
 def ceremonial_props(wall, banner_x, brazier_x):

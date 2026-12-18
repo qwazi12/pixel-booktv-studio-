@@ -2,7 +2,7 @@
   "title": "The Last Delivery \u2022 an original Foundation story",
   "show": "shows/freight",
   "lead_in": 0.4,
-  "tail": 3.630510416666667,
+  "tail": 1.6,
   "voice": {
     "voice": "af_heart",
     "speed": 1.01,
@@ -12,7 +12,7 @@
     {
       "id": "0",
       "text": "The first time the Empire missed a delivery, I was twenty six. It was raining inside the freight terminal. Again.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -20,7 +20,7 @@
     {
       "id": "1",
       "text": "I worked nights on Trantor. My job was to weigh the grain ships coming in, and stamp the empty ones going out.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -28,7 +28,7 @@
     {
       "id": "2",
       "text": "My father taught me the sound of a full ship. Two low notes, then a little shiver in the glass.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -36,7 +36,7 @@
     {
       "id": "3",
       "text": "That night, I waited for the shiver. At six in the morning, I put a dash in the ledger and went home.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -44,7 +44,7 @@
     {
       "id": "4",
       "text": "By winter, I had a whole page of dashes. The minister on the radio said we were having a record harvest.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -52,7 +52,7 @@
     {
       "id": "5",
       "text": "A mathematician had predicted the fall of the Empire. They called what he did psychohistory. I called it keeping the books.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -60,7 +60,7 @@
     {
       "id": "6",
       "text": "One night, a woman came to my window. She'd booked passage to Terminus. One wooden crate. No return ticket.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -68,7 +68,7 @@
     {
       "id": "7",
       "text": "Inside, there was a little brass pump. The kind that keeps water moving through the lower levels of the city.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -76,7 +76,7 @@
     {
       "id": "8",
       "text": "I asked her what she'd do when it broke. She smiled, and turned the lid over. Every part was drawn inside.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -84,7 +84,7 @@
     {
       "id": "9",
       "text": "She said, on Terminus, we're building a Foundation. Then she asked me something nobody at the ministry had ever asked.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -92,7 +92,7 @@
     {
       "id": "10",
       "text": "How do you know when a ship is full? I took out my pencil. I drew the glass. I drew the shiver.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -100,7 +100,7 @@
     {
       "id": "11",
       "text": "Somewhere, at the edge of the galaxy, there might be a book with my name in it. And two low notes.",
-      "gap_after": 3.630510416666667,
+      "gap_after": 0.6,
       "facts": [
         "original"
       ]
@@ -109,147 +109,147 @@
   "cues": {
     "s01": {
       "at": "0.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s02": {
       "at": "0.start",
-      "offset": 3.1286
+      "offset": 2.22
     },
     "s03": {
       "at": "0.start",
-      "offset": 6.6572
+      "offset": 3.67
     },
     "s04": {
       "at": "1.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s05": {
       "at": "1.start",
-      "offset": 3.0893
+      "offset": 1.48
     },
     "s06": {
       "at": "1.start",
-      "offset": 6.5786
+      "offset": 4.52
     },
     "s07": {
       "at": "2.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s08": {
       "at": "2.start",
-      "offset": 2.5484
+      "offset": 2.43
     },
     "s09": {
       "at": "2.start",
-      "offset": 5.4968
+      "offset": 3.43
     },
     "s10": {
       "at": "3.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s11": {
       "at": "3.start",
-      "offset": 2.7091
+      "offset": 1.78
     },
     "s12": {
       "at": "3.start",
-      "offset": 5.8181
+      "offset": 3.39
     },
     "s13": {
       "at": "4.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s14": {
       "at": "4.start",
-      "offset": 2.9039
+      "offset": 2.61
     },
     "s15": {
       "at": "4.start",
-      "offset": 6.2079
+      "offset": 4.37
     },
     "s16": {
       "at": "5.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s17": {
       "at": "5.start",
-      "offset": 3.2131
+      "offset": 3.01
     },
     "s18": {
       "at": "5.start",
-      "offset": 6.8261
+      "offset": 5.16
     },
     "s19": {
       "at": "6.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s20": {
       "at": "6.start",
-      "offset": 3.0955
+      "offset": 2.55
     },
     "s21": {
       "at": "6.start",
-      "offset": 6.591
+      "offset": 4.19
     },
     "s22": {
       "at": "7.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s23": {
       "at": "7.start",
-      "offset": 2.8228
+      "offset": 2.13
     },
     "s24": {
       "at": "7.start",
-      "offset": 6.0457
+      "offset": 4.18
     },
     "s25": {
       "at": "8.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s26": {
       "at": "8.start",
-      "offset": 2.9499
+      "offset": 2.94
     },
     "s27": {
       "at": "8.start",
-      "offset": 6.2999
+      "offset": 4.38
     },
     "s28": {
       "at": "9.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s29": {
       "at": "9.start",
-      "offset": 3.2599
+      "offset": 3.17
     },
     "s30": {
       "at": "9.start",
-      "offset": 6.9199
+      "offset": 4.71
     },
     "s31": {
       "at": "10.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s32": {
       "at": "10.start",
-      "offset": 2.6699
+      "offset": 1.73
     },
     "s33": {
       "at": "10.start",
-      "offset": 5.7399
+      "offset": 3.17
     },
     "s34": {
       "at": "11.start",
-      "offset": -0.4
+      "offset": -0.25
     },
     "s35": {
       "at": "11.start",
-      "offset": 2.6762
+      "offset": 2.15
     },
     "s36": {
       "at": "11.start",
-      "offset": 5.7523
+      "offset": 4.16
     }
   },
   "shots": [
@@ -607,14 +607,14 @@
       "id": "s26",
       "start": "cue:s26",
       "end": "cue:s27",
-      "purpose": "Hold for the response",
+      "purpose": "She turns the lid over and the drawing is inside (hand on the lid throughout)",
       "serves": "8",
-      "mood": "day",
+      "mood": "night",
       "args": [
         "dur"
       ],
       "params": {
-        "set": "guest"
+        "set": "reveal"
       }
     },
     {
@@ -635,14 +635,14 @@
       "id": "s28",
       "start": "cue:s28",
       "end": "cue:s29",
-      "purpose": "Explain the mission",
+      "purpose": "Explain the mission over the open crate (the plan stays in view)",
       "serves": "9",
-      "mood": "day",
+      "mood": "night",
       "args": [
         "dur"
       ],
       "params": {
-        "set": "pair"
+        "set": "dockpair"
       }
     },
     {
