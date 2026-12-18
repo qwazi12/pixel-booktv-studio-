@@ -130,14 +130,17 @@ def portrait(b, t):
         if x>20:
             h.line(23,x+7,y-r+1,x+r-4,y-r//2,x+r,y-4,w=2)
     # Acting keys in contact-relative frames. Shot 1 (t<0): nerves, then a held, focused stare into the cut.
-    # Shot 2 (t>0): surprise held for 0.6 s, a sigh with the blink, then a smile that reaches the eyes.
+    # Shot 2 (t>0): the focused face holds two drawings after the cut, the eyes widen before the lips change,
+    # a small parted-lip exhale closes into the blink, then a smile that reaches the eyes.
     close=blink(t,-161,108,170)
     look=track(t,(-175,-5),(-171,5),(-141,5),(-137,1),(94,1),(99,-4),(143,-4),(150,3))
     p=tracks(t,{
-        'open':  ((-195,1),(-150,1),(-138,.85),(80,.85),(87,1.15),(106,1.15),(112,.55),(124,.6),(134,.85)),
+        'open':  ((-195,1),(-150,1),(-138,.85),(91,.85),(95,1.15),(106,1.15),(112,.55),(124,.6),(134,.85)),
         'squint':((-195,0),(118,0),(132,.55)),
-        'raise': ((-195,0),(-170,2),(-150,1),(-138,-1),(80,-1),(87,4),(106,4),(114,1),(132,2)),
-        'worry': ((-195,1),(-172,4),(-146,4),(-136,-2),(80,-2),(87,1),(112,1),(132,0)),
+        'raise': ((-195,0),(-170,2),(-150,1),(-138,-1),(91,-1),(95,4),(106,4),(114,1),(132,2)),
+        'worry': ((-195,1),(-172,4),(-146,4),(-136,-2),(91,-2),(95,1),(112,1),(132,0)),
+        # Eyes drop to the block before the cut so the insert answers the look; they lift on the return.
+        'look_y':((-150,0),(-128,3),(91,3),(95,0)),
     })
     p['look']=look
     p['open']*=1-close
@@ -152,7 +155,7 @@ def portrait(b, t):
     h.poly(56,13,3,23,23,10,26)
     h.line(48,11,25,18,26,23,23,w=2)
     h.line(60,18,14,21,20,w=2)
-    shape=pick(t,(-400,'flat'),(-168,'press'),(80,'o'),(106,'sigh'),(124,'smile'),(142,'grin'))
+    shape=pick(t,(-400,'flat'),(-168,'press'),(97,'o'),(106,'part'),(110,'flat'),(124,'smile'),(142,'grin'))
     mouth(h,shape,dict(line=24,lip=60,inside=46,teeth=69,tongue=59,crease=59))
     if t < -85:
         b.box(24,0,252,479,269)
@@ -232,6 +235,12 @@ def insert(b,t):
     for i in range(3,-1,-1):
         j=h.move(-46+24*i,-101+i*3)
         curl=track(t,(-106+i*2,0),(-93+i*2,1))
+        if i==2:
+            # Nerves: the ring finger taps the block twice while she hesitates.
+            curl-=track(t,(-28,0),(-25,.4),(-22,0),(-19,.4),(-16,0))
+        if i<=1:
+            # Index then middle flatten to push; ring and little finger stay curled around the block.
+            curl-=track(t,(1+2*i,0),(5+2*i,.4),(30,.4),(38,0))
         u=round(-17*(1-curl))
         v=round(31+13*curl-i*3)
         for c,width in [(48,28),(57,24),(59,16)]:
