@@ -8,6 +8,7 @@
 #   closeup    set, who, flip (head and shoulders, big), blink at
 #   versus     left {label, set, figures}, right {label, set, figures}, highlight (who on the right is new)
 #   title      text, sub, badges [[label, material]], set
+#   handle     set, who, x, prop {x, w, h, mat, inside}, at, lift: a hand opens a prop and it stays open
 import math, functools
 import numpy as np
 from PIL import Image, ImageDraw
@@ -298,7 +299,75 @@ def title(t, dur, p, show):
     fo = clamp((t - (dur - 0.6)) / 0.6) if p.get('fade_out') else 0
     return finish(dict(layers=layers(st), cam=camera(st, p.get('move', 'pull'), t, dur), ui=ui, fade_out=fo), show['sets'][p.get('set', 'title')])
 
-TEMPLATES = {'establish': establish, 'walk': walk, 'stand': stand, 'talk': talk, 'closeup': closeup, 'versus': versus, 'title': title}
+# ------------------------------------------------------------------ hands on props
+HIP_UP = 17.7   # idle hip height above the ground line, in figure units (character.py: legs + foot)
+
+def reach_to(pose, fig_x, ground_y, point, s=FIG, flip=False, which='near'):
+    """Put a figure's hand on a world point (a lid edge, a handle) with the rig's two-bone IK (from Codex's lid reveal).
+    The point is in set coordinates; the rig takes it in its own units from the hip, facing right."""
+    wx, wy = point; d = -1 if flip else 1
+    pose = dict(pose); pose[f'{which}_reach'] = (d * (wx - fig_x) / s, (wy - (ground_y - HIP_UP * s)) / s)
+    return pose
+
+def _crate(w, h, mat, band):
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    c = lambda m, k: tuple(kits.col(m, k))
+    d.rectangle((0, 0, w - 1, h - 1), fill=c(mat, 1))
+    for y in range(2, h - 2, 8): d.rectangle((2, y, w - 3, y + 6), fill=c(mat, 2)); d.line((2, y, w - 3, y), fill=c(mat, 3))
+    for x in (5, w - 10): d.rectangle((x, 0, x + 4, h - 1), fill=c(band, 1)); d.rectangle((x + 1, 2, x + 3, 3), fill=c(band, 3))
+    d.rectangle((0, h - 2, w - 1, h - 1), fill=c(mat, 0))
+    return im
+
+def _lid(w, open_k, mat, band, inside, glow_mat):
+    """The lid seen edge-on when shut, turning to show its inside face as it opens (open_k 0..1)."""
+    face = int(round(open_k * (w * 0.42))); h = 4 + face
+    im = Image.new('RGBA', (w + 4, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    c = lambda m, k: tuple(kits.col(m, k))
+    d.rectangle((0, h - 4, w + 3, h - 1), fill=c(mat, 1)); d.line((0, h - 4, w + 3, h - 4), fill=c(mat, 3))
+    if face > 3:
+        d.rectangle((2, 0, w + 1, h - 4), fill=c(mat, 0)); d.rectangle((4, 2, w - 1, h - 6), fill=c(glow_mat, 0))
+        if inside == 'plan':
+            cx, cy, r = (w + 4) // 2, (h - 4) // 2, max(2, (h - 10) // 2)
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=c(glow_mat, -1))
+            d.ellipse((cx - r // 2, cy - r // 2, cx + r // 2, cy + r // 2), outline=c(glow_mat, -2))
+            d.line((8, cy, cx - r - 3, cy), fill=c(glow_mat, -2)); d.line((cx + r + 3, cy, w - 4, cy), fill=c(glow_mat, -2))
+        elif inside:
+            t = text_img(inside, tuple(kits.col(glow_mat, -1)), shadow=None)
+            if t.height < h - 6: im.alpha_composite(t, (max(2, (w + 4 - t.width) // 2), max(2, (h - 4 - t.height) // 2)))
+    return im
+
+def handle(t, dur, p, show):
+    """A figure opens a prop and the open state lasts: reaches for the lid, lifts and turns it so its inside shows,
+    lets go. The hand stays on the lid edge the whole lift (reach_to). params: set, who, x, flip, prop {x, w, h, mat,
+    band, inside ('plan' | text), glow}, at (when the hand arrives), lift (seconds), others [stand figures], move, tag."""
+    st = get_set(show, p['set']); act = action_layer(st); g = st.ground
+    pr = dict(dict(w=60, h=44, mat='wood', band='metal', inside='plan', glow='screen'), **p.get('prop', {}))
+    px = pr.get('x', p['x'] + (-40 if p.get('flip') else 40)); w, h = pr['w'], pr['h']
+    at, lift = p.get('at', 0.9), p.get('lift', 1.1); tt = step12(t)
+    k_up = ease_io(lin(tt, at, at + lift * 0.55)); k_open = ease_io(lin(tt, at + lift * 0.35, at + lift))
+    near = px - w // 2 + 6 if px > p['x'] else px + w // 2 - 6       # lid edge on the figure's side
+    for f in p.get('others', []):
+        put(act, figure(show, f['who'], pose_for(f, t), s=FIG * f.get('scale', 1.0)), f['x'], g, f.get('flip', False))
+    lid = _lid(w, k_open, pr['mat'], pr['band'], pr['inside'], pr['glow'])
+    lid_y = g - h - int(round(k_up * h * 0.55)) - lid.height + 4
+    act.alpha_composite(_crate(w, h, pr['mat'], pr['band']), (int(px - w // 2), g - h))
+    if lid_y + lid.height < g - h:                       # the lid rides up on two stays from the crate's rim
+        d = ImageDraw.Draw(act); sc = tuple(kits.col(pr['band'], 2))
+        for sx in (px - w // 2 + 3, px + w // 2 - 4): d.line((sx, g - h, sx, lid_y + lid.height - 2), fill=sc, width=2)
+    act.alpha_composite(lid, (int(px - w // 2 - 2), int(lid_y)))
+    hold_from, hold_to = at - 0.45, at + lift + 0.35
+    pose = idle_pose(tt)
+    if hold_from <= tt <= hold_to + 0.4:
+        target = (near, lid_y + lid.height - 2)
+        if tt < at: target = (p['x'] + (near - p['x']) * ease_io(lin(tt, hold_from, at)), g - h * 0.6 + (target[1] - g + h * 0.6) * ease_io(lin(tt, hold_from, at)))
+        if tt > hold_to: target = (near + (p['x'] - near) * ease_io(lin(tt, hold_to, hold_to + 0.4)), target[1] + 30 * ease_io(lin(tt, hold_to, hold_to + 0.4)))
+        pose = reach_to(pose, p['x'], g, target, FIG, p.get('flip', False))
+        pose['lean'] = 6 * k_up * (1 - lin(tt, hold_to, hold_to + 0.4))
+    put(act, figure(show, p['who'], pose, blink=0 < (t - p.get('blink', 2.6)) < 0.08), p['x'], g, p.get('flip', False))
+    focus = p.get('focus', (p['x'] + px) / 2); focus = (focus, st.cam0[1]) if isinstance(focus, (int, float)) else focus
+    return finish(dict(layers=layers(st, act), cam=camera(st, p.get('move', 'push'), t, dur, focus, p.get('zoom', 1.0)), ui=ui_tag(p, t)), show['sets'][p['set']])
+
+TEMPLATES = {'establish': establish, 'walk': walk, 'stand': stand, 'talk': talk, 'closeup': closeup, 'versus': versus, 'title': title, 'handle': handle}
 
 def make(shot, show):
     fn = TEMPLATES[shot['template']]; params = shot.get('params', {})

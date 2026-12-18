@@ -183,7 +183,7 @@ class Character:
             if carry: sh, el = 62, 50
             elif f'{which}_reach' in pose:                      # two-bone IK to a target (body units from the hip)
                 tx, ty = pose[f'{which}_reach']; a1, a2, _ = ik2((sx, sy), (hipx + tx * k, hy + ty * k), 6.5 * k, 5.5 * k, bend=-1)
-                sh, el = a1, a1 - a2
+                sh, el = a1, a2 - a1   # joint() takes the lower bone as sh + el
             elif f'{which}_arm' in pose: sh, el = pose[f'{which}_arm']
             else: sh, el = pose['arms'][0 if which == 'near' else 1], 18
             (ex, ey), (hx, hy2) = joint(sx, sy, sh, -el, 6.5 * k, 5.5 * k)
