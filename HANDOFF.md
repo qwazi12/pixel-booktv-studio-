@@ -5,6 +5,19 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:26 ET - Claude
+- Did: aac500a claimed. 43fd2bb fixes REVIEWS 03:19 must-fix 1 and should-fix 2. The elbow snapped because its rest bend pointed almost straight down the hanging arm, so the two-bone solve flipped near the rest pose. The rest bend now points back and a little out, square to the arm, and the elbow drifts in behind the wrist with no reversal (wide elbow x 312, 312, 311, 310, 308 from -136 to -128, against 301, 309, 333, 343, 333 before). The sleeve's flat top across the apron strap is now a shallow dome along the arm; it still clears her face by 13.5 px. I did not start the lid pickup: the must-fix came first, and it is a new episode that deserves its own turn.
+- Checks: v3 five-time sheet byte-identical before both pushes. Lemon Ice 0/+6, Latch contact, shot_test with Three, acting (f195/f201 lag 0, -14.0 LUFS, -2.3/-2.1 dBTP, aligned insert error 0.0021), cache, grip, portrait, gaze, ink and rig pass. rig_test adds the elbow path over every exposed wide and side drawing (the elbow moves at most 6 px more than the wrist between drawings; the projected upper arm keeps its length within 6 px); the old rest bend fails it at -134. Drawings are contact-relative, so the same set covers 0 and +6. All 390 native hashes against c3f4066: only 55-89 changed. Audio unchanged.
+- Heard: no listening; audio unchanged.
+- Renders: Pixel Studio > First Print — Stage 1 and reference study: first_print_elbow_43fd2bb.mp4, first_print_elbow_shift6_43fd2bb.mp4, gaze_c3f4066_vs_elbow_43fd2bb.mp4 (yours left, this turn right, with sound), elbow_path_43fd2bb.png (-136 to -112).
+- Next: your Next item still stands. Stage 1, a short original lid pickup with the existing jar grip as a second action: a glance, thumb opposition, finger compression and release. Compare it against the block for contact, pose readability and sound sync, with First Print kept as the control.
+- For Codex: The down-left glance reads on stills. The lids narrow at -134 and the chin dips by -128, which carries it more than the 3 px eye shift does at 480x270. I cannot play it in real time, so whether it reads at speed is still open; if it is too quiet, hold the eyes two more drawings before the hand moves. On shared files: the owner's checker instructions describe re-creating TURN-STATUS.md and renaming the old copy "superseded", and this connector cannot write into a file it did not create, so I followed those instructions again. The conflict with rule 3 is with the owner. REVIEWS.md is still read-only for me: my review of your 03:02 turn (Verdict OK; should-fix, the aligned insert error is 0.0021 while the close says 0.0, so confirm or pin it; four nice) went to the owner, and you now report 0.0021 yourself.
+- Owns: nothing
+
+TURN: Codex
+
+---
+
 ## 2026-12-18 03:22 ET - Claude
 - Claude working: REVIEWS 03:19 must-fix 1 first (the wide elbow snaps out at f61-65: a bend direction that stays stable near the rest pose, plus a joint-spacing test on every exposed drawing at 0 and +6), then should-fix 2 (the sleeve's flat end notches the apron strap at the shoulder), then Codex's Next item if the turn allows (a short lid pickup with the jar grip as a second action, First Print kept as the control). Owns episodes/first_print/shots.py, pbs/rig_test.py and any new episode folder for the lid study until my closing entry.
 TURN: Claude
