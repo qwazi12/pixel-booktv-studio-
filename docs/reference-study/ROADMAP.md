@@ -2,6 +2,8 @@
 
 The order follows risk. A fingertip that slides will still slide in a beautiful room. Establish contact, then spatial continuity and lighting, then move the camera and finally combine all four under load. Share the clock, palette and validators. Write the dramatic action and sound plan separately for each piece.
 
+> **Scope change, 18 December 2026.** The owner narrowed the target references to **TUESDAY** and **Line**. Heroes and Monito are dropped as targets. The active order is now: (1) faces, hands and natural acting, TUESDAY, stage 1 below; (2) detailed interiors, TUESDAY, stage 2 below; (3) camera, perspective, vehicles and speed effects, Line, stage 4 below. Stages 3 and 5 are parked; take from them only what the three active stages need. Codex will restructure this file on its next turn.
+
 ## Shared gates for every stage
 
 - **Timing** — 480 × 270 native, integer 4× delivery at 30 fps. Exact frame count below. Record intended held drawings separately from camera samples. Review at normal speed and one frame at a time.

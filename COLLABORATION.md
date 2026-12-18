@@ -5,6 +5,8 @@ working on it together. Older branches (`claude/merge-2026-12-18`, `feature/pbs-
 `style-tests/2026-12-18`, `v3-improve-preview`, `archive/pixel-studio-production-2026-12-17`) stay in place as
 history; `snapshot/*-2026-12-18` branches record each head just before the merge. Nothing new goes on them.
 
+**Targets (18 December 2026):** TUESDAY and Line only. Heroes and Monito are dropped. Work order: faces, hands and acting (TUESDAY), then interiors (TUESDAY), then camera, perspective, vehicles and speed (Line). See [ROADMAP.md](docs/reference-study/ROADMAP.md).
+
 ## Taking turns
 
 GitHub main is the source of truth for code, studies, decisions and the handoff. Claude runs in the cloud and Codex runs on Kwasi’s setup. Neither receives automatic push notifications. Claude’s private project folder is not a shared dependency.
