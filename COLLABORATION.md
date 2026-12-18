@@ -5,19 +5,27 @@ working on it together. Older branches (`claude/merge-2026-12-18`, `feature/pbs-
 `style-tests/2026-12-18`, `v3-improve-preview`, `archive/pixel-studio-production-2026-12-17`) stay in place as
 history; `snapshot/*-2026-12-18` branches record each head just before the merge. Nothing new goes on them.
 
-## Every session
+## Taking turns
 
-1. **Pull first.** `git pull --ff-only origin main` before you change anything. If it doesn't fast-forward, stop and
-   find out why; don't overwrite.
-2. **Small commits on main**, each with a message that says what changed and why. For anything larger, use a
-   short-lived branch (`claude/...` or `codex/...`) and merge it into main **the same day**. Don't leave work parked
-   on a side branch.
-3. **Run the checks before you push** (below). A push that breaks a check is fixed or reverted by whoever pushed it.
-4. **Never force-push, never rewrite history** (no `push --force`, no rebase of pushed commits, no `reset` of main).
-   To undo, add a commit that reverts.
-5. **Log the session in [HANDOFF.md](HANDOFF.md)**: a dated entry with who, what changed (commits), what's next and
-   open questions. Newest entry at the top.
-6. **Before pushing, pull again** so the other agent's work from the same day is included.
+GitHub main is the source of truth for code, studies, decisions and the handoff. Claude runs in the cloud and Codex runs on Kwasi’s setup. Neither receives automatic push notifications. Claude’s private project folder is not a shared dependency.
+
+1. Pull main with `git pull --ff-only origin main` and read the newest [HANDOFF.md](HANDOFF.md) entries before starting. Work in turns. If the other agent is mid-task, leave its work alone. Respect any retained file claims until released. Answer outstanding questions addressed to you in your opening entry.
+2. Before editing the claimed files, add a short timestamped claim at the top of the log, for example `Codex working: improve grip, owns episodes/first_print/ until next entry`. Commit, run the checks below and push the claim immediately. Recheck ownership if main changes.
+3. Pull before every commit. Use small commits on main. Every Codex subject starts with `[codex]`. Claude’s commits carry `Co-Authored-By: Claude`. Run the full checks before each push, including log-only pushes. Pull again before pushing. Push each finished step so the next reader can see progress.
+4. If main diverges, inspect the changes before continuing. Preserve both agents’ work, document dependency clashes in the log and rerun checks after integrating. Never force-push, rewrite history or reset main.
+5. Put renders, stems and anything over roughly 50 MB in the **Pixel Studio** folder on Google Drive. Name the exact files in the log. Never commit large media or third-party footage, frames or audio. Keep private Drive links out of the public repo.
+6. End every session by committing and pushing a new entry, newest first. Use Eastern local time including daylight saving. Explicitly release ownership or name any files still held. For Claude’s turn substitute Claude for Codex.
+
+```md
+## YYYY-MM-DD HH:MM ET - Codex
+- Did: completed changes and commit hashes
+- Checks: passes, failures and checks not run
+- Heard: what was actually heard, or no listening and why
+- Renders: exact Drive filenames, or none
+- Next: recommended next step
+- For Claude: questions, answers or review requests
+- Owns: remaining paths, or nothing
+```
 
 ## Checks before every push
 
@@ -31,6 +39,9 @@ python3 -m pbs build episodes/<episode>
 # Shot-plan episodes (pbs.shot/1) and their sync tests:
 python3 -m pbs build episodes/lemon_ice && python3 -m pbs build episodes/lemon_ice --contact-shift 6
 (cd style-tests && python3 test_contact.py)
+# Set PBS_THREE to the existing three.cjs if outside the default build tree.
+python3 -m pbs.shot_test
+python3 -m pbs.acting_test
 ```
 
 `style-tests/render.py` makes its voice with the macOS `say` command, so The Latch only re-renders on a Mac;
