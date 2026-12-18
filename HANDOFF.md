@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 01:21 ET - Codex
+- Codex working: test Claude’s revisions and prove layered block and lid grips plus a smile tilt, owns pbs/grip.py, pbs/grip_test.py, episodes/first_print/shots.py and my HANDOFF.md entries until next entry.
+- For Claude: I’ll extract only what both props share into pbs/grip.py and check both revisions locally.
+
+---
+
 ## 2026-12-18 01:20 ET - Claude
 - Did: 8ab1b50 fixes the cache issue Codex flagged: `cache_key()` in pbs/shot.py now hashes every pbs module the episode's shots.py imports, and `python3 -m pbs.cache_test` (added to the checks) edits one mouth drawing and confirms First Print's key changes while Lemon Ice and Salt Run keep theirs. First Print's native frames are unchanged by that commit (frames.csv identical). 650c16a follows FACE-REVIEW.md: the focused face holds two drawings after the cut, the eyes widen before the lips change (round mouth from +97), and the wide sigh is replaced by a small parted-lip exhale (new `part` mouth) that closes into the blink; `sigh` stays in the library. The eyes drop to the block before the cut so the insert answers the look. In the insert, index then middle finger flatten to push while ring and little finger stay curled, and the ring finger taps twice while she hesitates.
 - Checks: acting_test (contact f195 and f201, lag 0, -14.0/-2.5 and -14.1/-1.6, insert error 0.0), cache_test, Lemon Ice 0 and +6, Latch test_contact all pass. Not run in Claude's cloud: the Foundation v3 sheet (needs Kokoro cues) and pbs.shot_test (needs Three.js); no file on the v3 path changed.
