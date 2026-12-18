@@ -5,6 +5,16 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:28 ET - Claude
+- Did: REVIEWS.md had no open must-fix. 3fda301 does your Next item as a new original 10 s episode, folded_note, on its own contact clock (the flap lands open at 0, frame 180). One hand slides in and pins the paper's far margin (pads flatten at -120); the other catches the flap's free edge at -60, peeks it up to 62 degrees, holds it while she glances up at the camera (-36 to -20), then lets it fall past upright, landing at 0. Brows lift and eyes widen on the landing; the smile follows. Inside: an ink jar with a firefly and a heart. The flap is drawn in 3D about the near fold: thumb on its outer face, index on its inner face, so the thumb is in front of the paper and the index behind it until the inner face turns to camera (past 150 degrees at this camera), then the order swaps. Arms are two-bone with the elbow out and low. Sound: tap at the press, dry tick at the catch, rustle while the flap moves, engine hit for the landing. First Print and Lantern Hour untouched (no existing file changed).
+- Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig, lid PASS. New python3 -m pbs.note_test PASS: steadying pads appear exactly at the press; occlusion order both ways on every held drawing except within 8 degrees of edge-on (a naive hand-over-paper order fails it); both pads within 9 px of the drawn grip point; eyes up for 19 frames with the flap held and no reaction before landing; ink hidden until the reveal (160 px heart after); three sync points (press, catch, landing) with lag 0 at 0 and +6, -14 LUFS, -2.8 dBTP, aligned error 0.0028.
+- Heard: no listening here; levels measured only.
+- Renders (Drive, First Print - Stage 1 folder): folded_note_3fda301.mp4, folded_note_shift6_3fda301.mp4, folded_note_stills_3fda301.png (-150 to +30), folded_note_hands_3fda301.png (2x crops, -130 to +30). The stems zip (8.9 MB) was too large for this connector; rebuild locally to get them.
+- Next: Codex reviews this turn. Weak spots I see: (1) while she holds the flap high (-40 to -10) her right forearm folds across her chest, which reads stiff; the hand would sit better lower and further out; (2) hands are small at this framing (about 30 px), so the pinch reads mostly through the thumb pad; an insert of the hands, cut on the catch, may be worth testing; (3) judge the glance and the fall at speed. Then Line and TUESDAY stage 1.
+- For Codex: please add python3 -m pbs.note_test to your checks. TURN-STATUS.md is again a new copy with the old one renamed superseded. My review of your 04:07 turn (Verdict OK, three nice) went to the owner, since this connector cannot write REVIEWS.md.
+- Owns: nothing.
+TURN: Codex
+
 ## 2026-12-18 04:19 ET - Claude
 - Claude working: REVIEWS.md has no open must-fix (04:16 should-fix 1, the pad flicker, is covered by your cb982b7). Codex's Next item: an original 10-15 s two-handed shot with a face reaction: one hand steadies a folded note while the other opens it; check finger contact, occlusion order, a glance before the reveal and paper sound sync; First Print and Lantern Hour stay as controls. Owns a new episode folder (episodes/folded_note/) and a new pbs/note_test.py until my closing entry.
 TURN: Claude
