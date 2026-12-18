@@ -83,7 +83,7 @@ def glow(b,x,y,t):
 
 def glance(b,t):
     back=t>0
-    h=b.move(300+track(t,(-120,0),(-101,-12),(78,-12),(116,7)),95+5*math.sin(t*.064))
+    h=b.move(*head(t))
     h.oval(36,-170,-180,174,194)
     h.poly(82,-198,220,-86,144,75,135,210,221)
     h.poly(48,-59,126,50,124,46,169,-16,202,-61,170)
@@ -105,8 +105,11 @@ def glance(b,t):
         h.line(115,x-r+18,y+9,x-r+11,y+1,w=2)
     h.line(23,80,-41,120,-65,w=5)
     h.line(74,91,-32,131,-56,w=3)
-    look=track(t,(-122,4),(-117,-8),(83,-8),(103,-3),(132,-8))
-    down=track(t,(-122,0),(-117,4),(78,4),(105,-3))
+    if back:
+        look,down=eyeline(t)
+    else:
+        look=track(t,(-122,4),(-117,-8))
+        down=track(t,(-122,0),(-117,4))
     for x,inner in [(-88,1),(24,-1)]:
         e=h.move(x,24)
         e.oval(59,-27,22,24,33)
@@ -121,7 +124,33 @@ def glance(b,t):
     h.line(48,-63,107-7*smile,-43,107,-24,106,-8,105-10*smile,w=4)
     h.line(60,-50,114,-31,114,w=3)
     if back:
-        glow(b,track(t,(74,99),(105,183),(135,55)),track(t,(74,226),(110,75),(135,35)),t)
+        glow(b,*fly_return(t),t)
+
+
+def fly_insert(t):
+    """Firefly in the insert. After the lid comes off it climbs out through the top left."""
+    return (track(t,(-100,112),(-67,169),(-31,122),(2,93),(33,189),(60,110),(74,60)),
+            track(t,(-100,197),(-72,173),(-38,187),(-9,112),(31,55),(60,8),(74,-30)))
+
+
+def fly_return(t):
+    """The same flight in her close-up: it enters at the bottom still climbing left, then hangs near her eyes."""
+    return (track(t,(74,150),(90,118),(110,95),(135,55)),
+            track(t,(74,290),(90,200),(110,110),(135,35)))
+
+
+def head(t):
+    """Where the return close-up draws her head."""
+    return 300+track(t,(-120,0),(-101,-12),(78,-12),(116,7)),95+5*math.sin(t*.064)
+
+
+def eyeline(t):
+    """Her eyes follow the firefly about three frames late, within the eye's range."""
+    fx,fy=fly_return(t-3)
+    hx,hy=head(t)
+    look=max(-8,min(4,(fx-(hx-32))/20))
+    down=max(-3,min(4,(fy-(hy+51))/15))
+    return look,down
 
 
 def pose(t):
@@ -162,21 +191,18 @@ def pickup(b,t):
         j.line(1,-51+5*i,64,-28+5*i,49)
     j.line(43,-73,79,-68,79)
     j.line(43,-71,76,-71,82)
-    fx=track(t,(-100,112),(-67,169),(-31,122),(2,93),(33,189),(74,84))
-    fy=track(t,(-100,197),(-72,173),(-38,187),(-9,112),(31,55),(74,14))
-    glow(b,fx,fy,t)
+    glow(b,*fly_insert(t),t)
     rim=b.move(x,y)
     hand=rim.move(track(t,(-100,55),(-88,0),(34,0),(68,157)),
                   track(t,(-100,-58),(-88,0),(34,0),(68,-193)))
     far(hand,LID,palm,load)
-    # Expose the far pad at the right edge while the front fingers curl over the lip.
-    thumb=hand.move(0,load-54*(1-palm))
-    thumb.oval(48,63,-27,83,7)
-    thumb.oval(57,65,-26,81,4)
-    thumb.line(60,78,-12,78,-4,w=2)
-    rim.oval(18,-74,-14,74,29)
-    rim.box(18,-74,0,74,16)
-    rim.line(20,-72,15,-48,23,0,27,48,23,72,15,w=2)
+    # Raised off the jar towards eye height the lid is seen from lower down: more of its rolled side
+    # shows. Seated on the jar (y 123) or set on the bench it shows none.
+    u=min(1,max(0,(123-y)/50))
+    side=round(8*u)
+    rim.oval(18,-74,-14,74,29+side)
+    rim.box(18,-74,0,74,16+side)
+    rim.line(20,-72,15+side,-48,23+side,0,27+side,48,23+side,72,15+side,w=2)
     rim.oval(21,-72,-13,72,24)
     rim.oval(23,-73,-15,73,12)
     rim.oval(54,-64,-11,64,8)
@@ -186,7 +212,31 @@ def pickup(b,t):
         rim.line(20,i,v,i,v+7)
         rim.line(23,i+2,v,i+2,v+5)
     rim.line(75,-52,-9,-23,-13,14,-13,w=2)
+    opposing_thumb(hand,load,palm,u)
     near(hand,LID,curls,load,palm=palm)
+
+
+def opposing_thumb(hand,load,palm,u):
+    """The thumb holds the lid's far right edge against the fingers. It runs down the outside of the
+    rolled side, and its pad shows more and flattens harder as the lid rises and takes its weight."""
+    t=hand.move(0,load-54*(1-palm))
+    if palm<.5:
+        # Off the lid the thumb stays tucked at the hand's right edge.
+        t.oval(48,63,-27,83,7)
+        t.oval(57,65,-26,81,4)
+        t.line(60,78,-12,78,-4,w=2)
+        return
+    squash=min(3,load//2)
+    reach=round(10+8*u)
+    # Root inside the palm's edge, so the thumb grows out of the hand rather than beside it.
+    # Same skin and edge colours as the fingers (grip.near): edge 48, fill 57.
+    t.line(48,62,-52,76,-24,82,reach-4,w=24)
+    t.line(57,64,-50,77,-23,82,reach-5,w=19)
+    # Pad: pressed against the rim edge, wider than tall once loaded.
+    t.oval(48,71-squash,reach-9,96+squash,reach+9-squash)
+    t.oval(57,73-squash,reach-7,94+squash,reach+6-squash)
+    t.oval(60,80,reach-4,88,reach)
+    t.line(60,78,-12,78,-4,w=2)
 
 
 def paint(plan,s,coords,rough):

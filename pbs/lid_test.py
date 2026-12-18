@@ -1,10 +1,13 @@
 """Run python3 -m pbs.lid_test. Check grip, glass separation and landing after AAC mux."""
+import json
 import subprocess as sp
+from pathlib import Path
 import numpy as np
 import soundfile as sf
 from PIL import Image
 from scipy.signal import correlate
-from episodes.jar_lift.shots import Pen, pickup, pose
+from episodes.jar_lift.shots import Pen, pickup, pose, fly_insert, fly_return, eyeline, head
+from pbs.acting import drawing_time
 from pbs.grip import joints, LID
 from pbs.shot_test import build
 from pbs.shot_audio import levels
@@ -27,6 +30,41 @@ def pads():
     pickup(released,36)
     assert not np.isin(np.asarray(released.image)[203:243,272:419],[57,60,61]).any()
     assert pose(36)[:3]==(345,213,0) and max(pose(36)[4])==0
+
+
+def thumb():
+    """The opposing pad shows on the lid's right edge, wider once loaded and larger as the lid rises."""
+    sizes={}
+    for t in (-66,-40):
+        x,y,palm,load,curls=pose(t)
+        b=Pen(Image.new('L',(480,270)))
+        pickup(b,t)
+        a=np.asarray(b.image)
+        # Skin to the right of the lid's rim, at and below the rim's height.
+        region=a[y-4:y+40,x+72:x+102]
+        sizes[t]=int(np.isin(region,[57,60]).sum())
+        assert sizes[t]>=120,(t,sizes[t])
+    assert sizes[-40]>sizes[-66],sizes
+    return sizes
+
+
+def firefly():
+    """One flight across the return cut: it leaves the insert through the top, still climbing left,
+    and enters her close-up from the bottom on the same heading. Her eyes follow it a few frames late."""
+    plan=json.loads(Path(__file__).parent.parent.joinpath('episodes/jar_lift/episode.json').read_text())
+    times=sorted({drawing_time(t,plan) for t in range(-100,74)})
+    out=[t for t in times if fly_insert(t)[1]<-8]
+    assert out and out[0]<=times[-1],'firefly must leave the insert before the cut'
+    (x0,y0),(x1,y1)=fly_insert(56),fly_insert(66)
+    (u0,v0),(u1,v1)=fly_return(74),fly_return(84)
+    assert v0>270 and 250>v1, 'it enters from below'
+    assert (x1-x0)<0 and (y1-y0)<0 and (u1-u0)<0 and (v1-v0)<0, 'same heading on both sides of the cut'
+    for t in range(80,136,4):
+        look,down=eyeline(t)
+        fx,fy=fly_return(t-3)
+        hx,hy=head(t)
+        assert (fx<hx-32)==(look<0),(t,look)
+        assert abs(down-max(-3,min(4,(fy-(hy+51))/15)))<1e-9
 
 
 def check(shift):
@@ -57,6 +95,8 @@ def check(shift):
 
 if __name__=='__main__':
     pads()
+    sizes=thumb()
+    firefly()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS four pads, thumb, compression, release, two sync points. Aligned error',error)
+    print('PASS four pads, thumb, compression, release, two sync points; opposing pad',sizes,'px; firefly one flight across the return cut with her eyes on it. Aligned error',error)
