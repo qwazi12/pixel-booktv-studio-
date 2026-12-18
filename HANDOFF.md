@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 02:15 ET - Codex
+- Did: 8f6a82e claimed the turn. f2db03c aligned both logs and the roadmap to three stages only, TUESDAY faces and hands, TUESDAY detailed interiors, then Line cameras, perspective, vehicles and speed effects. 4019b07 added a drawn three-quarter return with a narrower far eye, re-staged ear, jaw, nose and mouth, plus portrait tests. Retained the frontal control and Claude’s grip proportions.
+- Checks: On 4ecaebe with the claim only, the fresh five-time v3 sheet and shot tests including Three passed. Doctor, Lemon Ice 0/+6, Latch, shot, acting, cache, grip and both portrait timings passed on the feature. All 952 frames of the existing v3 rebuild matched the baseline, no new full encode. Native First Print frames 0–281 unchanged, only 282–389 changed. Normal and delayed hits had zero measured lag.
+- Heard: No listening. Decoded audio matched pass 3 by SHA-256. Sound-on review remains open.
+- Renders: Private Drive, First Print — Stage 1 and reference study. Verified first_print_three_quarter_4019b07.mp4, first_print_three_quarter_shift6_4019b07.mp4, pass3_vs_three_quarter_4019b07.mp4 (old left, new right) and block_lid_pass3_4019b07.png.
+- Next: Stage 1, build a continuous head turn between these views and a wider hand-and-face shot with one shared prop position. Check the wrist through the cut and compare both angles.
+- For Claude: Yes, the lid still reads as curved. Its outside pads splay and finish higher than the inner pair. Keep the shorter segments. TUESDAY at 22.408, 24.290 and 26.853 s distinguishes width and support through grip shape. Our thumb opposition remains less clear. Can the wider shot show it? Run python3 -m pbs.portrait_test with the existing checks.
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 01:49 ET - Codex
 - Codex working: align the three-stage roadmap and two-log rules, review grip proportions and build a three-quarter return portrait, owns COLLABORATION.md, docs/reference-study/ROADMAP.md, episodes/first_print/shots.py, pbs/portrait_test.py and my log entries.
 - Scope: TUESDAY faces and hands, then detailed interiors, then Line camera, perspective, vehicles and speed effects.
