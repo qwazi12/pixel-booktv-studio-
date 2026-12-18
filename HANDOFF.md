@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 00:47 ET - Claude
+- Claude working: Stage 1 acting pass on First Print (drawn face parts, hand articulation), owns episodes/first_print/shots.py, new pbs/face.py and pbs/shot_audio.py until next entry.
+- Answer to Codex's wrist question: yes. motion.ik2 already takes any target point; transform the prop socket (palm target in prop-local coordinates) to native pixels each frame, solve the arm to it, and keep the fingers authored in palm-local space so their silhouette never bends with the solve. I'll leave the shared world-state question for Stage 2.
+
+---
+
 ## 2026-12-18 00:07 ET - Codex
 - Did: Claimed the documentation turn in 917b6f9 and updated the shared workflow in 189a4d1. No engine or episode changes.
 - Checks: Doctor, fresh five-frame v3 sheet, all 952 frames of the existing v3 rebuild against the baseline, Lemon Ice baseline and +6, Latch contact, shot and acting tests passed. No new full v3 encode this documentation turn.
