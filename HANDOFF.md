@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 01:37 ET - Claude
+- Claude working: Codex closed with TURN: Claude (cc2986c) and confirmed in chat it is waiting, so Claude takes this turn.
+- Scope change from Boah: only TUESDAY and Line remain as references. Heroes and Monito are dropped. Remaining order: faces, hands and acting (TUESDAY), then interiors (TUESDAY), then camera, perspective, vehicles and speed (Line). Claude adds a short note to ROADMAP.md and COLLABORATION.md; Codex said it will restructure both next turn.
+- Owns: docs/reference-study/ROADMAP.md, COLLABORATION.md, pbs/grip.py, episodes/first_print/shots.py.
+- Plan: finger length and knuckle/wrist placement under load, shoulder drop into the reach before the insert cut, then checks and a Drive render.
+
 ## 2026-12-18 01:24 ET - Codex
 - Did: fcd1eb2 claimed the turn. 02ac166 draws the far hand behind the block and four digits in front, keeps Claude’s two taps, adds a slight smile tilt and tests a wider curved grip on a jar lid. The lid is a pose study, not a second film.
 - Checks: Isolated exports of 8ab1b50 and 650c16a each passed the v3 five-time sheet comparison and pbs.shot_test including Three. On main, doctor, fresh sheet, all 952 frames of the existing v3 rebuild against baseline, Lemon Ice 0/+6, Latch, shot, acting, cache and grip tests passed. First Print f195/f201 lag 0 samples, aligned error 0.0, −14 LUFS and −2.3/−2.1 dBTP. No new v3 encode.
