@@ -274,6 +274,21 @@ def arm(b,side,wrist,t):
     b.line(39,*top,*elbow,*wrist,w=23)
     b.line(82,*top,*elbow,*wrist,w=19)
     b.dot(82,*elbow,9)
+    if side==1:
+        # A rounded deltoid rolls over the fixed shirt. Cover the square
+        # line start and carry the sleeve seam with the moving shoulder.
+        x,y=top
+        # Bridge from the collar to the tangent of the upper sleeve.
+        direction=elbow-np.array(top)
+        u=direction/np.linalg.norm(direction)
+        n=np.array([u[1],-u[0]])
+        end=np.array(top)+u*17
+        b.poly(39,234,134,x-3,y-13,*(end+11*n),*(end-11*n),x-8,y+9,234,154)
+        b.poly(82,234,138,x-3,y-11,*(end+9*n),*(end-9*n),x-8,y+7,234,152)
+        b.line(82,x-12,y-1,*end,w=14)
+        b.line(82,*top,*(end+5*u),w=16)
+        b.line(84,x-7,y-7,x-2,y-8,x+5,y-5,w=2)
+        b.line(39,x-6,y+5,x,y+9,x+3,y+10,w=2)
     w=np.array(wrist,float); e=np.array(elbow,float)
     d=(w-e)/np.linalg.norm(w-e); n=np.array([-d[1],d[0]])
     b.line(107,*(w-d*3+n*10),*(w-d*3-n*10),w=3)
@@ -282,10 +297,8 @@ def arm(b,side,wrist,t):
 def girl(b,t):
     f=face_params(t)
     hx,hy=HEAD[0],HEAD[1]+round(f['lift'])+round(f['down']/2)
-    w=stamp_hand(t)[0]
-    sx,sy=np.subtract(shoulder(1,(w[0]+4,w[1]-6)),SHOULDERS[1])
-    b.poly(39,70,200,92,152,140,134,236,134,282+sx,152+sy,300,200)
-    b.poly(82,74,200,95,155,142,138,234,138,279+sx,155+sy,296,200)
+    b.poly(39,70,200,92,152,140,134,236,134,260,145,282,200)
+    b.poly(82,74,200,95,155,142,138,234,138,257,148,278,200)
     b.box(48,hx-16,hy+40,hx+16,140)
     b.box(57,hx-13,hy+40,hx+13,140)
     b.oval(36,hx-HEAD_R-8,hy-HEAD_R-10,hx+HEAD_R+8,hy+HEAD_R-14)
@@ -350,9 +363,11 @@ def grip_fingers(t):
     joint=(mid[0]+dy/n*(2+3*p),mid[1]-dx/n*(2+3*p))
     fingers.append((root,joint,index,p>.2))
     for i in range(3):
-        r=(wrist[0]-2+6*i,wrist[1]+12)
-        j=(r[0]-3-.25*rub,r[1]+6+2*p)
-        tip=(j[0]+3-.45*rub*(1+i/2),j[1]+4+p)
+        # The short outer digit folds higher. Bring the knuckles together
+        # under pressure and rotate the distal segments back into the palm.
+        r=(wrist[0]+1+5*i,wrist[1]+10-i)
+        j=(r[0]+1-.25*rub-i*p*.5,r[1]+7-i+2*p)
+        tip=(j[0]-2-.45*rub,j[1]+4-4*p-i*.5)
         fingers.append((r,j,tip,False))
     return fingers
 
@@ -363,13 +378,25 @@ def stamp_hand_draw(b,t,part):
         arm(b,1,(wrist[0]+4,wrist[1]-6),t)
         b.oval(48,wrist[0]-16,wrist[1]-8,wrist[0]+18,wrist[1]+16)
         b.oval(57,wrist[0]-14,wrist[1]-6,wrist[0]+16,wrist[1]+14)
-        # Curled fingers first, the index over them so its pad shows on the paper.
-        for root,joint,tip,planted in grip_fingers(t)[::-1]:
-            for colour,width in ((48,8),(57,5)):
-                b.line(colour,*root,*joint,*tip,w=width)
-                b.dot(colour,*joint,width//2)
-            if planted:
-                b.oval(60,tip[0]-3,tip[1]-1,tip[0]+3,tip[1]+3)
+        index_finger,*curled=grip_fingers(t)
+        # Outline the fist as a group. Only short creases separate the
+        # overlapping knuckles, leaving the index free to brace the stamp.
+        for colour,radius in ((48,5),(57,4)):
+            for root,joint,tip,_ in reversed(curled):
+                b.line(colour,*root,*joint,*tip,w=2*radius)
+                b.dot(colour,*joint,radius)
+                b.dot(colour,*tip,radius-1)
+        for _,(x,y),_,_ in curled[1:]:
+            b.line(48,x-2,y+3,x-3,y,x-2,y-2)
+        for _,(x,y),_,_ in curled:
+            b.line(59,x-1,y-3,x+1,y-3)
+        root,joint,tip,planted=index_finger
+        for colour,width in ((48,8),(57,5)):
+            b.line(colour,*root,*joint,*tip,w=width)
+            b.dot(colour,*joint,width//2)
+            b.dot(colour,*tip,width//2)
+        if planted:
+            b.oval(60,tip[0]-3,tip[1]-1,tip[0]+3,tip[1]+3)
     else:
         b.line(48,wrist[0]-12,wrist[1]+2,*thumb,w=10)
         b.line(57,wrist[0]-12,wrist[1]+2,*thumb,w=7)

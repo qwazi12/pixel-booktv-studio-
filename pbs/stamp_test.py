@@ -152,6 +152,35 @@ def check(shift):
     return frames[press-16:contact+60].astype(float)
 
 
+def sleeve_and_fist():
+    """The shirt stays put while the seam travels. The fingers close as a group."""
+    shirt=None
+    for t in sorted({held(d) for d in range(-186,120)}):
+        b=shots.Pen(Image.new('L',(480,270)))
+        shots.girl(b,t)
+        patch=np.asarray(b.image)[134:168,234:305]
+        if shirt is None:
+            shirt=patch
+        assert np.array_equal(patch,shirt),t
+        w=shots.stamp_hand(t)[0]
+        x,y=shots.shoulder(1,(w[0]+4,w[1]-6))
+        a=drawn(t)
+        cap=a[round(y)-10:round(y),round(x)-9:round(x)+7]
+        assert (cap==84).sum()>=8,t
+        fingers=shots.grip_fingers(t)[1:]
+        heights=[tip[1] for _,_,tip,_ in fingers]
+        assert heights[0]-heights[-1]>=4,t
+        for _,joint,tip,_ in fingers:
+            if shots.RUB<=t<=shots.RUB_END:
+                assert tip[1]<=joint[1],t
+        # The outer knuckles share one unbroken skin silhouette.
+        x0,y0=map(round,fingers[0][1])
+        x1,y1=map(round,fingers[-1][1])
+        for x in range(x0,x1+1):
+            y=round(y0+(y1-y0)*(x-x0)/(x1-x0))
+            assert a[y,x] in shots.SKIN,(t,x,y)
+
+
 def reach_and_grip():
     """Both arms keep a visible elbow bend on every held drawing: a long reach brings the shoulder forward
     instead of straightening the arm. During the rub the index pad holds still beside the stamp while the
@@ -192,6 +221,7 @@ def reach_and_grip():
 
 
 if __name__=='__main__':
+    sleeve_and_fist()
     held_frames=planted()
     visible_tracking()
     lead=eyes_lead()
