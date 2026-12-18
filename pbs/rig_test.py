@@ -11,7 +11,7 @@ from episodes.first_print.shots import INSERT, WIDE, SIDE, SHOULDER, HEAD, arm_w
 
 
 def main():
-    for t in range(-130,-77):
+    for t in range(-140,-77):
         base,rim,wrist,elbow,g,f=arm_world(t)
         # The prop: the insert pose round-trips through the table to under a pixel.
         x,y,*_=pose(t)
@@ -50,9 +50,10 @@ def main():
     assert at(-78).getpixel((x-60,y-5))==26
     cuff=cuffs()
     held=lifts()
-    # The pre-cut stare has two long exposures. Both impacts run on ones.
+    ink_test()
+    # The pre-cut stare yields ten frames to the reach. Both impacts run on ones.
     time=lambda t: shots.drawing_time(t,plan)
-    assert {time(t) for t in range(-150,-130)}=={-150,-140}
+    assert {time(t) for t in range(-150,-130)}=={-150,-140,-138,-136,-134,-132}
     for start,end in [(-110,-78),(-14,12),(34,56)]:
         assert all(time(t)==t for t in range(start,end))
     assert time(-111)==-112 and time(-78)==-78
@@ -75,7 +76,7 @@ def cuffs():
     """The drawn sleeve end sits on the rig's wrist through the whole reach, in all three cameras."""
     plan=json.loads(Path(shots.__file__).with_name('episode.json').read_text())
     worst=0
-    for t in range(-130,-77):
+    for t in range(-140,-77):
         base,rim,wrist,elbow,g,f=arm_world(t)
         # Insert: where far() draws the sleeve end, lift and load included.
         x,y,*_=pose(t)
@@ -128,6 +129,29 @@ def lifts():
     second=[t for t in held if 34<t and shots.block_world(t)[1]>.02]
     assert len(first)>=15 and len(second)>=12,(first,second)
     return len(held)
+
+
+def ink_test():
+    """Check contact gating and stationary registration, independent of block occlusion."""
+    from PIL import Image
+    for camera in (INSERT,WIDE,SIDE):
+        def layer(t):
+            b=shots.Brush(Image.new('L',(520,360),69))
+            shots.impressions(b,camera,t)
+            return np.asarray(b.image)
+        assert not np.isin(layer(-80),[26,27,28,29]).any()
+        assert (layer(-79)==26).any()
+        assert not (layer(-1)==27).any()
+        printed=layer(0)==27
+        assert printed.sum()>10
+        for t in (34,46,65,85):
+            assert np.array_equal(printed,layer(t)==27),(camera,t)
+        for x,y in [(211,182),(315,164),(347,179)]:
+            u,v=map(round,camera.project(INSERT.table(x,y,.002)))
+            assert printed[v,u],(camera,u,v)
+        # The darkest contact band disappears as the block rises.
+        assert (layer(0)==15).any() and not (layer(65)==15).any()
+    print('PASS wet rim, print at contact and fixed wing tips in all three cameras')
 
 
 if __name__=='__main__':

@@ -2,7 +2,7 @@
 import math
 import random
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from pbs.acting import blink, drawing_time, exposure, track
 from pbs.grip import BLOCK, far, near, finger_curls, joints
 from pbs.face import eye, mouth, pick, tracks
@@ -422,19 +422,7 @@ def insert(b,t):
     b.oval(26,-7,144,188,195)
     b.oval(27,4,147,178,189)
     x,y,g,f=pose(t)
-    shade=round((211-y)*.53)
-    # Cast onto paper only. Keep ink on top of the penumbra.
-    if x>205:
-        b.oval(16 if shade else 15,max(139,x-77-shade),185,min(437,x+69),212)
-    if t>=0:
-        b.poly(27,211,182,266,189,315,164,297,188,347,179,304,201,277,205,227,208,254,200)
-        b.poly(28,217,184,268,190,302,174,276,196)
-        b.line(69,264,199,297,189)
-        b.box(69,301,191,304,192)
-        for _ in range(42):
-            px,py=r.randrange(234,325),r.randrange(179,210)
-            if b.image.getpixel((px,py)) in [27,28]:
-                b.box(16,px,py,px+1,py)
+    impressions(b,INSERT,t)
     a=b.move(x,y)
     r.seed(42)
     rim=a.move(0,-50)
@@ -550,6 +538,69 @@ PAD_REST=(128,190)        # insert pixels of the block resting on the ink pad
 PRINT_REST=(282,211)      # and on the paper
 
 
+def relief():
+    """Register the master drawing on the paper once, including dry skips in the ink."""
+    def paper(*xy):
+        return [INSERT.table(x,y,.002) for x,y in zip(xy[::2],xy[1::2])]
+    marks=[
+        (27,paper(211,182,266,189,315,164,297,188,347,179,304,201,277,205,227,208,254,200)),
+        (28,paper(217,184,268,190,302,174,276,196)),
+        (69,paper(264,199,297,189,296,190)),
+        (69,paper(301,191,304,191,304,192,301,192))]
+    mask=Image.new('L',(480,270))
+    for col,points in marks:
+        ImageDraw.Draw(mask).polygon(projected(INSERT,points),col)
+    rng=random.Random(32)
+    for _ in range(42):
+        x,y=rng.randrange(234,325),rng.randrange(179,210)
+        if mask.getpixel((x,y)) in (27,28):
+            marks.append((16,paper(x,y,x+1,y,x,y+.4)))
+    return marks
+
+
+def projected(cam,points):
+    return [tuple(map(round,cam.project(p))) for p in points]
+
+
+PRINT=relief()
+PAD=INSERT.table(90,176)
+# Reflected window on the freshly exposed ink. Leave breaks in the rim.
+WET=[(col,[PAD+[.064*math.cos(a),.006,.029*math.sin(a)]
+           for a in np.linspace(start,end,20)])
+     for col,start,end in [(26,.1,2.9),(28,3.4,4.7),(29,4.85,5.3),(28,5.5,6.1)]]
+
+
+def impressions(b,cam,t):
+    """Project permanent marks and a moving, palette-indexed contact shadow before the block."""
+    base=block_world(t)
+    if t>=-79:
+        for col,arc in WET:
+            b.draw.line(projected(cam,arc),col,width=2 if cam is INSERT else 1)
+    if t>=0:
+        for col,points in PRINT:
+            b.draw.polygon(projected(cam,points),col)
+    # A lifted block casts a broader, paler footprint away from the window.
+    # Remap only the receiving surfaces so the printed bird stays legible.
+    w,d,_=BLOCK_SIZE
+    height=base[1]
+    centre=base+[-.36*height,-height,.10*height-d/2]
+    points=[centre+[x*w/2,.002,z*d/2] for x,z in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+    mask=Image.new('L',b.image.size)
+    ImageDraw.Draw(mask).polygon(projected(cam,points),255)
+    size=math.dist(cam.project(points[0]),cam.project(points[1]))
+    blur=size*(.008+.22*height/w)
+    # Quantize the falloff on a fixed screen grid to avoid crawling random noise.
+    opacity=np.asarray(mask.filter(ImageFilter.GaussianBlur(blur)),float)/(255*(1+18*height))
+    threshold=np.array([[.125,.625],[.875,.375]])
+    levels=(opacity*2.8+np.tile(threshold,((mask.height+1)//2,(mask.width+1)//2))
+            [:mask.height,:mask.width]).astype(int)
+    pixels=np.array(b.image)
+    paper=(pixels==69)&(levels>0)
+    pixels[paper]=18-levels[paper]
+    pixels[(pixels==20)&(levels>=2)]=13
+    b.image.paste(Image.fromarray(pixels))
+
+
 def block_world(t):
     """Front-bottom centre of the block in world metres.
 
@@ -650,14 +701,15 @@ def wide(b, t, n):
     def flat(points,c):
         b.draw.polygon([tuple(round(v) for v in WIDE.project(p)) for p in points],c)
     # Ink pad and paper are the insert's, carried through the table.
+    flat([INSERT.table(*q) for q in [(139,155),(410,155),(469,251),(104,251)]],48)
+    flat([INSERT.table(*q,0.002) for q in [(143,151),(411,151),(470,240),(109,240)]],69)
     pad=INSERT.table(90,176)
     ring=lambda rad,h=0:[pad+[rad*math.cos(a),h,rad*.55*math.sin(a)] for a in np.linspace(0,2*math.pi,28)]
     flat(ring(0.105),24)
     flat(ring(0.1,0.004),13)
     flat(ring(0.088,0.006),26)
     flat(ring(0.078,0.006),27)
-    flat([INSERT.table(*q) for q in [(139,155),(410,155),(469,251),(104,251)]],48)
-    flat([INSERT.table(*q,0.002) for q in [(143,151),(411,151),(470,240),(109,240)]],69)
+    impressions(b,WIDE,t)
     # Upper arm and forearm from her shoulder, in the wide camera; the hand is the insert's drawing.
     gs=(WIDE.project(rim+[BLOCK_SIZE[0]/2,0,0])[0]-WIDE.project(rim-[BLOCK_SIZE[0]/2,0,0])[0])/152
     rx,ry=WIDE.project(rim)
@@ -709,18 +761,16 @@ def side(b,t):
     for y in range(126,270,3):
         x=rng.randrange(-70,450)
         b.line(rng.choice((13,14,21)),x,y,x+95,y+2)
-    pad=INSERT.table(90,176)
-    for rad,h,col in [(.105,0,24),(.102,.004,13),(.091,.006,26),(.081,.006,27)]:
-        plane(col,[pad+[rad*math.cos(a),h,rad*.55*math.sin(a)]
-                   for a in np.linspace(0,2*math.pi,48)])
     plane(69,[INSERT.table(*q,.002) for q in [(143,151),(411,151),(470,240),(109,240)]])
     w,d,h=BLOCK_SIZE
     def corners(y):
         return [base+[x,y,z] for x,z in ((-w/2,0),(w/2,0),(w/2,-d),(-w/2,-d))]
     bottom,strip,top=map(corners,(0,.009,h))
-    if base[1]>.001:
-        # Lifted: a soft shadow stays on the table under it.
-        plane(13,[p-[0,base[1],0] for p in bottom])
+    pad=INSERT.table(90,176)
+    for rad,pad_height,col in [(.105,0,24),(.102,.004,13),(.091,.006,26),(.081,.006,27)]:
+        plane(col,[pad+[rad*math.cos(a),pad_height,rad*.55*math.sin(a)]
+                   for a in np.linspace(0,2*math.pi,48)])
+    impressions(b,SIDE,t)
     for i,col in enumerate((21,14)):
         def band(lo,hi):
             return [lo[i],lo[i+1],hi[i+1],hi[i]]
@@ -788,7 +838,7 @@ def side(b,t):
 def paint(plan,s,coords,rough):
     b=Brush(Image.new('L',(480,270)))
     t=drawing_time(s.dt,plan)
-    if -130<=s.dt<-110:
+    if -140<=s.dt<-110:
         wide(b,t,s.n)
     elif -110<=s.dt<-78:
         side(b,t)
