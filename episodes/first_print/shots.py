@@ -4,6 +4,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 from pbs.acting import blink, exposure, track
+from pbs.face import eye, mouth, pick, tracks
 
 
 def block(plan, s):
@@ -128,27 +129,31 @@ def portrait(b, t):
         h.line(32 if i in (4,5) else 129,x-r+7,y-7,x-7,y-r+6,x+4,y-r+5,w=2)
         if x>20:
             h.line(23,x+7,y-r+1,x+r-4,y-r//2,x+r,y-4,w=2)
-    close=blink(t,-161,-121,116,170)
+    # Acting keys in contact-relative frames. Shot 1 (t<0): nerves, then a held, focused stare into the cut.
+    # Shot 2 (t>0): surprise held for 0.6 s, a sigh with the blink, then a smile that reaches the eyes.
+    close=blink(t,-161,108,170)
     look=track(t,(-175,-5),(-171,5),(-141,5),(-137,1),(94,1),(99,-4),(143,-4),(150,3))
-    for x,w in [(-19,16),(36,12)]:
+    p=tracks(t,{
+        'open':  ((-195,1),(-150,1),(-138,.85),(80,.85),(87,1.15),(106,1.15),(112,.55),(124,.6),(134,.85)),
+        'squint':((-195,0),(118,0),(132,.55)),
+        'raise': ((-195,0),(-170,2),(-150,1),(-138,-1),(80,-1),(87,4),(106,4),(114,1),(132,2)),
+        'worry': ((-195,1),(-172,4),(-146,4),(-136,-2),(80,-2),(87,1),(112,1),(132,0)),
+    })
+    p['look']=look
+    p['open']*=1-close
+    asym=track(t,(132,0),(146,2))
+    ink=dict(line=24,white=69,iris=24,pupil=49,shine=45,brow=48,skin=57,crease=59)
+    for x,w,inner,extra in [(-19,16,1,0),(36,12,-1,asym)]:
         e=h.move(x,2)
-        height=round((1-close)*(10-relief*4))
         e.oval(58,-w,14,w,19)
-        e.line(48,-w,-14+relief*3,-4,-19+relief*4,w,-14+relief*2,w=4)
-        if height>=3:
-            e.oval(69,-w,-height,w,height)
-            ix=round(look)
-            e.oval(24,ix-7,1-height,ix+6,height)
-            e.oval(49,ix-5,1,ix+4,height)
-            e.oval(45,ix+1,-3,ix+4,0)
-        e.line(24,-w-3,0,-w+3,-height,w-5,-height,w,0,w=3)
+        eye(e,w,dict(p,**{'raise':p['raise']+extra}),inner,ink)
         for dx in (-7,-1,5):
             e.box(49,dx,20+dx%3,dx+1,20+dx%3)
     h.poly(56,13,3,23,23,10,26)
     h.line(48,11,25,18,26,23,23,w=2)
     h.line(60,18,14,21,20,w=2)
-    h.line(46,-4,41-relief*8,7,39+relief*4,18,39+relief*4,29,42-relief*10,w=3)
-    h.line(60,8,46+relief*2,17,46+relief*2)
+    shape=pick(t,(-400,'flat'),(-168,'press'),(80,'o'),(106,'sigh'),(124,'smile'),(142,'grin'))
+    mouth(h,shape,dict(line=24,lip=60,inside=46,teeth=69,tongue=59,crease=59))
     if t < -85:
         b.box(24,0,252,479,269)
         b.box(20,0,252,479,257)
@@ -234,12 +239,28 @@ def insert(b,t):
             j.oval(c,-width//2,-width//2,width//2,width//2)
         j.line(56,u-9,12,u+5,15,w=2)
         j.line(60,-5,-9,3,-11,7,-9,w=2)
-    h.poly(48,75,-76,52,-43,12,-36,-22,-46,-31,-60,-17,-77,33,-86)
-    h.poly(57,72,-81,47,-48,12,-41,-22,-49,-27,-60,-16,-73,39,-85)
-    h.poly(59,62,-82,26,-63,-21,-56,-20,-67,7,-76)
-    h.oval(60,-21,-68,3,-53)
-    h.line(61,-17,-64,-3,-66,w=2)
-    h.line(56,13,-69,18,-55,17,-50,w=2)
+        tip=(u+7+round(7*curl),v)
+        if curl<.5:
+            j.oval(61,tip[0]-4,tip[1]-6,tip[0]+3,tip[1]-1)
+            j.line(60,tip[0]-3,tip[1]-6,tip[0]+2,tip[1]-6)
+        elif f>=4:
+            # Pressure pushes blood out of the pads: pale tips while the block is loaded.
+            j.oval(60,tip[0]-4,tip[1]-3,tip[0]+3,tip[1]+3)
+        j.line(60,4,-22,9,-23,15,-22)
+    if f:
+        # Tendons rise along the back of the hand toward the wrist as the press loads.
+        for i in range(1,4):
+            n=round(2+2*f)
+            k=h.move(-46+24*i+28,-101+i*3-28)
+            k.line(59,0,0,n,-round(n*1.3))
+    # The thumb opposes the fingers: open while reaching, closing on the grip, pushing down and in under load.
+    th=h.move(round(5*(1-g))-round(f*.4),round(-4*(1-g))+round(f*.6))
+    th.poly(48,75,-76,52,-43,12,-36,-22,-46,-31,-60,-17,-77,33,-86)
+    th.poly(57,72,-81,47,-48,12,-41,-22,-49,-27,-60,-16,-73,39,-85)
+    th.poly(59,62,-82,26,-63,-21,-56,-20,-67,7,-76)
+    th.oval(60,-21,-68,3,-53)
+    th.line(61,-17,-64,-3,-66,w=2)
+    th.line(56,13,-69,18,-55,17,-50,w=2)
 
 
 def paint(plan,s,coords,rough):
