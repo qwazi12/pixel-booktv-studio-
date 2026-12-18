@@ -1,5 +1,5 @@
 """Opt-in local shot adapter. The existing PBS build path remains the default."""
-import hashlib, json, os, subprocess as sp, time
+import hashlib, json, os, re, subprocess as sp, time
 from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
@@ -62,21 +62,57 @@ def sound(plan,action,folder,asset):
         sf.write(folder/(name+'.wav'),a,SR,subtype='FLOAT')
     sf.write(folder/'mix_raw.wav',sum(stems.values()),SR,subtype='FLOAT')
 
-def build(ep,mode='flat',preview=False,shift=0):
-    started=time.perf_counter()
-    plan=ep.cfg
-    plan['action']['contact']+=shift
-    action=validate(plan)
+def imported_modules(source):
+    """pbs modules a shots.py imports directly (from pbs.x import ..., from pbs import x), as files, first-seen order."""
+    found=[]
+    def add(parts):
+        stem=ROOT.joinpath('pbs',*parts)
+        for path in (stem.with_suffix('.py'),stem/'__init__.py'):
+            if path.is_file():
+                if path not in found:
+                    found.append(path)
+                return True
+        return False
+    for line in Path(source).read_text().splitlines():
+        m=re.match(r'\s*from\s+pbs((?:\.\w+)*)\s+import\s+([\w\s,*]+)',line)
+        if m:
+            base=[p for p in m.group(1).split('.') if p]
+            names=[n.split(' as ')[0].strip() for n in m.group(2).split(',')]
+            for name in names:
+                if not (name and name!='*' and add([*base,name])) and base:
+                    add(base)
+            continue
+        m=re.match(r'\s*import\s+pbs\.([\w.]+)',line)
+        if m:
+            add(m.group(1).split('.'))
+    return found
+
+
+def cache_key(ep,plan,mode='flat',preview=False):
+    """Build folder name: the plan plus every file that can change its picture or sound."""
     dependencies=[ROOT/'pbs/shot_audio.py',ep.dir/'shots.py',Path(__file__),ROOT/'pbs/events.py',ROOT/'pbs/engine/palette_candidate.py',
                   ROOT/'pbs/engine/palette.py',ROOT/'pbs/stages/mux.py',ROOT/'pbs/engine/motion.py']
     if plan.get('acting'):
         dependencies.append(ROOT/'pbs/acting.py')
+    # Any other pbs module the episode imports (for example pbs/face.py) is part of its picture, so it belongs in
+    # this plan's key. Plans that don't import a module keep their cache when it changes.
+    for path in imported_modules(ep.dir/'shots.py'):
+        if path not in dependencies:
+            dependencies.append(path)
     if mode=='three':
         dependencies+=[ROOT/'pbs/blocking/camera.cjs',Path(os.environ.get('PBS_THREE',ROOT/'build/three/package/build/three.cjs'))]
     h=hashlib.sha256(json.dumps([plan,mode,preview],sort_keys=True).encode())
     for path in dependencies:
         h.update(path.read_bytes())
-    folder=ep.build/h.hexdigest()[:16]
+    return h.hexdigest()[:16]
+
+
+def build(ep,mode='flat',preview=False,shift=0):
+    started=time.perf_counter()
+    plan=ep.cfg
+    plan['action']['contact']+=shift
+    action=validate(plan)
+    folder=ep.build/cache_key(ep,plan,mode,preview)
     output=folder/(plan['id']+'.mp4')
     if (folder/'done.json').exists() and output.exists():
         print('cache hit',output)

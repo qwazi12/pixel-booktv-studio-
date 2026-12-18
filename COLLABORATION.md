@@ -45,6 +45,7 @@ python3 -m pbs build episodes/lemon_ice && python3 -m pbs build episodes/lemon_i
 # Set PBS_THREE to the existing three.cjs if outside the default build tree.
 python3 -m pbs.shot_test
 python3 -m pbs.acting_test
+python3 -m pbs.cache_test
 ```
 
 `style-tests/render.py` makes its voice with the macOS `say` command, so The Latch only re-renders on a Mac;
