@@ -90,6 +90,7 @@ REVERSALS = (RUB+5,RUB+11,RUB+16)
 INSERT_IN, INSERT_OUT = 0, RUB_END+1   # cut on placement, hold six frames before the rub
 AWAY = 28                     # the hand leaves
 GLANCE, GLANCE_END = 32, 56   # she looks up at us, then back to the stamp
+LINEUP_BLINK = -30             # a blink in the line-up hold, between CARRY_END and DOWN
 LEAD = 4                      # the eyes arrive this many frames before the hand
 
 HEAD = (186, 92)              # reader on the left third (Folded Note: centred at 240)
@@ -190,12 +191,37 @@ def face_params(t):
         x,y=aim(CORNER)
         look=track(t,(GLANCE,x),(GLANCE+5,0),(GLANCE_END-6,0),(GLANCE_END,x))
         down=track(t,(GLANCE,y),(GLANCE+5,-1),(GLANCE_END-6,-1),(GLANCE_END,y))
-    focus=track(t,(CARRY_END,0),(-20,1),(0,1),(RUB_END,0))
+    # Concentration lets go in two stages: half as the rub ends, the rest as she looks up. Her left side (screen
+    # right) lets go and smiles first; the other side follows three to five frames later, so the face changes
+    # across about a dozen frames instead of switching drawings on one.
+    focus=track(t,(CARRY_END,0),(-20,1),(0,1),(RUB_END,.5),(GLANCE+2,0))
+    focus_lag=track(t,(CARRY_END,0),(-20,1),(0,1),(RUB_END,.5),(GLANCE+5,0))
     lift=track(t,(GLANCE,0),(GLANCE+5,-3),(GLANCE_END-6,-3),(GLANCE_END,0))
-    smile=track(t,(GLANCE+2,0),(GLANCE+14,1))
-    # Blink on the turn back down, never while she is looking up.
-    shut=blink(t,-136,GLANCE_END-2)
-    return dict(look=look,down=down,focus=focus,lift=lift,smile=smile,shut=shut)
+    smile_lead=track(t,(GLANCE+1,0),(GLANCE+9,1))
+    smile=track(t,(GLANCE+4,0),(GLANCE+14,1))
+    # Blinks: one in the line-up hold, after the stamp has arrived over the corner and before it starts down;
+    # one on the turn back down; never while she is looking up.
+    shut=blink(t,-136,LINEUP_BLINK,GLANCE_END-2)
+    return dict(look=look,down=down,focus=focus,focus_lag=focus_lag,lift=lift,smile=smile,smile_lead=smile_lead,
+                shut=shut)
+
+
+MOUTH_FLAT = (-4,41,7,39,18,39,29,42)
+MOUTH_PRESS = (0,43,6,41,19,41,25,43)
+MOUTH_SMILE = (-4,36,7,43,18,43,29,35)
+
+
+def mouth_line(f):
+    """Mouth line in face-local pixels, blended per corner: each half moves from flat toward pressed with that
+    side's focus and toward the smile with that side's smile, so the screen-right corner turns up first."""
+    out=[]
+    for i,(a,b,c) in enumerate(zip(MOUTH_FLAT,MOUTH_PRESS,MOUTH_SMILE)):
+        right=i>=4
+        focus=f['focus'] if right else f['focus_lag']
+        smile=f['smile_lead'] if right else f['smile']
+        v=a+(b-a)*focus
+        out.append(round(v+(c-v)*smile))
+    return out
 
 
 def room(b):
@@ -324,14 +350,21 @@ def girl(b,t):
     b.line(30,hx-10,hy-46,hx+20,hy-52,w=2)
     for x,inner in [(-26,1),(26,-1)]:
         e=Brush(b,hx+x,hy-4)
-        p=dict(open=1.05*(1-f['shut']),squint=.1+.4*f['smile']*track(t,(GLANCE_END-4,1),(GLANCE_END+6,.15)),look=f['look'],look_y=f['down'],
-               worry=-2*f['focus'],**{'raise':0})
+        # inner=-1 is the screen-right eye, the side that leads; its brow also lifts higher.
+        lead=inner<0
+        smile=f['smile_lead'] if lead else f['smile']
+        p=dict(open=1.05*(1-f['shut']),squint=.1+.4*smile*track(t,(GLANCE_END-4,1),(GLANCE_END+6,.15)),look=f['look'],look_y=f['down'],
+               worry=-2*(f['focus'] if lead else f['focus_lag']),**{'raise':(3 if lead else 1.5)*smile})
         eye(e,16,p,inner,dict(line=24,white=69,iris=6,pupil=36,shine=45,brow=18,skin=57,crease=59))
     b.line(48,hx+2,hy+8,hx-3,hy+24,hx+4,hy+25,w=2)
     for x in (-33,33):
         b.oval(59,hx+x-8,hy+22,hx+x+8,hy+30)
-    shape='press' if f['focus']>.5 else ('smile' if f['smile']>.5 else 'flat')
-    mouth(Brush(b,hx-12,hy-4),shape,dict(line=48,lip=59,inside=36,teeth=69,tongue=99,crease=59))
+    m=Brush(b,hx-12,hy-4)
+    m.line(48,*mouth_line(f),w=3)
+    lip=round(46+(f['smile']+f['smile_lead'])/2)
+    m.line(59,8,lip,17,lip)
+    if min(f['focus'],f['focus_lag'])>.5:
+        m.line(59,11,50,14,50)
 
 
 def steady_hand(b,t):

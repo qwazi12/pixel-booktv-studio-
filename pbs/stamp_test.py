@@ -286,6 +286,39 @@ def rub_sound():
     return round(float(np.corrcoef(level,speed)[0,1]),3)
 
 
+def face_release():
+    """Focus to smile changes over many frames, one side first, and the line-up blink sits in the hold. The mouth
+    corners never jump more than 2 px a frame; the screen-right corner and brow lead; the blink opens and closes
+    during the slow line-up over the corner, after the carry and before the final settle and the move down."""
+    span=range(shots.RUB_END,shots.GLANCE+18)
+    lines=[shots.mouth_line(shots.face_params(t)) for t in span]
+    steps=[max(abs(a-b) for a,b in zip(p,q)) for p,q in zip(lines,lines[1:])]
+    assert max(steps)<=2,max(steps)
+    assert len({tuple(l) for l in lines})>=8,len({tuple(l) for l in lines})
+    f=shots.face_params(shots.GLANCE+6)
+    left,right=shots.mouth_line(f)[1],shots.mouth_line(f)[7]
+    assert f['smile_lead']-f['smile']>=.3 and right<=shots.MOUTH_SMILE[7]+3 and left>shots.MOUTH_SMILE[1]-4,(left,right)
+    # Rendered: the two halves of the mouth differ at the crooked frame and match at rest either side.
+    def mouth_rows(t):
+        f=shots.face_params(t)
+        hx,hy=shots.HEAD[0],shots.HEAD[1]+round(f['lift'])+round(f['down']/2)
+        a=drawn(t)[hy+28:hy+46,hx-18:hx+20]==48
+        return [np.flatnonzero(a[:,c]).mean() for c in (2,35) if a[:,c].any()]
+    crooked=mouth_rows(shots.GLANCE+6)
+    assert len(crooked)==2 and crooked[0]-crooked[1]>=2,crooked
+    blink=[t for t in range(shots.CARRY_END,shots.DOWN) if shots.face_params(t)['shut']>0]
+    assert blink and shots.face_params(blink[0]+3)['shut']==1
+    assert blink[0]>shots.CARRY_END
+    # The blink covers only the slow line-up drift (under 1 px a frame, no eye move), and ends before the final
+    # settle onto the corner and the move down.
+    path=[np.array(shots.stamp_path(t)) for t in range(blink[0],blink[-1]+2)]
+    assert max(np.linalg.norm(q-p) for p,q in zip(path,path[1:]))<1
+    assert max(shots.face_params(t)['look'] for t in blink)-min(shots.face_params(t)['look'] for t in blink)<.5
+    settle=next(t for t in range(-20,shots.DOWN) if shots.stamp_path(t+1)!=shots.stamp_path(t))
+    assert blink[-1]<settle,(blink,settle)
+    return len({tuple(l) for l in lines}),blink[0]
+
+
 if __name__=='__main__':
     sleeve_and_fist()
     held_frames=planted()
@@ -293,8 +326,9 @@ if __name__=='__main__':
     lead=eyes_lead()
     worst,rock=reach_and_grip()
     cut,travel=rub_insert()
+    drawings,lineup=face_release()
     follow=rub_sound()
     up,rows=look_up()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS steadying pads and stamp planted once down (stamp identical over',held_frames,'frames after the hand leaves); eyes lead the stamp by',lead,'frames; look up for',up,'frames only after the stamp is down and the hand away, no blink on the lens, blink on the turn back (eye rows',[round(r,1) for r in rows],'); elbows never straighter than',worst,'degrees with the shoulder coming forward on the long reach, index braced through the rub while the fingertips rock',rock,'px against the thumb; rub in a',cut,'frame insert with',travel,'px of thumb travel, friction follows thumb speed (r',follow,') and a catch on each reversal; sync at press, contact and the three reversals at 0 and +6. Aligned error',error)
+    print('PASS steadying pads and stamp planted once down (stamp identical over',held_frames,'frames after the hand leaves); eyes lead the stamp by',lead,'frames; look up for',up,'frames only after the stamp is down and the hand away, no blink on the lens, blink on the turn back (eye rows',[round(r,1) for r in rows],'); elbows never straighter than',worst,'degrees with the shoulder coming forward on the long reach, index braced through the rub while the fingertips rock',rock,'px against the thumb; rub in a',cut,'frame insert with',travel,'px of thumb travel, friction follows thumb speed (r',follow,') and a catch on each reversal; focus lets go to a crooked then full smile over',drawings,'mouth drawings, screen-right side first, line-up blink at',lineup,'; sync at press, contact and the three reversals at 0 and +6. Aligned error',error)
