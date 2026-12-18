@@ -59,6 +59,10 @@ def pressure_test():
         pad=np.asarray(b.image)[y-5:y+39,x+73:x+110]
         widths[t]=int(np.where(np.isin(pad,[48,57,60,61]))[1].max()+1)
         assert ((pad==61).sum()>=40)==(t in (-54,-51,3)),t
+        if t in (-54,-51,3):
+            height,width=np.ptp(np.argwhere(pad==61),axis=0)+1
+            assert width<=1.5*height,(t,width,height)
+            assert (np.asarray(b.image)[y:y+22,x+66:x+73]==48).any(),t
     assert widths[-54]==widths[-51]>widths[-66]
     assert widths[-40]<widths[-54] and widths[3]>widths[10]
 
@@ -132,18 +136,27 @@ def side_view():
     plan=json.loads(Path(shots.__file__).with_name('episode.json').read_text())
     times=sorted({drawing_time(t,plan) for t in range(shots.SIDE_START,shots.SIDE_END)})
     assert drawing_time(shots.SIDE_END,plan)>=times[-1] and pose(shots.SIDE_END)[2]>.9
+    assert times==list(range(shots.SIDE_START,shots.SIDE_END))
     last=None; worst=0
+    max_step=0
     for t in times:
         sh,el,wr=shots.side_rig(t)
         assert abs(np.linalg.norm(el-sh)-shots.UPPER)<.5 and abs(np.linalg.norm(wr-el)-shots.FORE)<.5,t
         if last is not None:
             de,dw=np.linalg.norm(el-last[0]),np.linalg.norm(wr-last[1])
             assert de<=dw+1,(t,de,dw)
+            max_step=max(max_step,dw)
+            assert dw<=14,(t,dw)
             worst=max(worst,de-dw)
         last=(el,wr)
         b=Pen(Image.new('L',(480,270)))
         shots.side(b,t)
         a=np.asarray(b.image)
+        if t<-78:
+            # Fingertips must clear the glass before descending onto the brass lip.
+            x,w=shots.LID_X,shots.JAR_W
+            glass=a[shots.JAR_TOP+2:shots.JAR_FOOT,x-w:x+w+1]
+            assert not np.isin(glass,SKIN).any(),t
         fd=(wr-el)/np.linalg.norm(wr-el)
         def px(p):
             x,y=np.round(p).astype(int)
@@ -166,6 +179,7 @@ def side_view():
     assert np.isin(far,SKIN).sum()>=8 and np.isin(near,SKIN).sum()>=8,'opposing grip'
     rest=a[shots.LID_Y-6:shots.LID_Y-2,shots.LID_X-shots.LID_W:shots.LID_X+shots.LID_W]
     assert np.isin(rest,SKIN).sum()>=20,'palm on the lid at the cut'
+    print('Peak wrist step',round(max_step,2),'px, glass clear on approach')
     return len(times),worst
 
 

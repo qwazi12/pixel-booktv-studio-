@@ -234,7 +234,7 @@ def opposing_thumb(hand,load,palm,u,frame):
     # Break the seal, rebound under the smaller carrying load, compress again on landing.
     pressure=track(frame,(-70,0),(-62,2),(-58,2),(-54,5),(-51,5),
                    (-43,2),(-5,2),(3,5),(10,0))
-    squash=round(pressure)
+    squash=min(4,round(pressure))
     reach=round(-3+opened*(13+8*u))
     tip=round(73+9*opened)
     # Root inside the palm's edge, so the thumb grows out of the hand rather than beside it.
@@ -246,15 +246,20 @@ def opposing_thumb(hand,load,palm,u,frame):
     right=round(83+13*opened)+squash//2
     t.oval(48,left,reach-9,right,reach+9-squash)
     t.oval(57,left+2,reach-7,right-2,reach+6-squash)
-    # The pale contact patch spreads along the rim rather than following the nail.
-    t.oval(61 if squash>=4 else 60,tip-3-squash,reach-5,tip+6+squash,reach-squash//2)
+    # Merge the pad into the shaft, preserving a dark crease at the brass lip.
+    t.line(57,tip-2,reach-12,tip,reach-3,w=14)
+    t.line(48,left+2,reach-4,left,reach,left+3,reach+4,w=2)
+    t.oval(60,tip-4,reach-8,tip+5,reach+1)
+    if squash>=4:
+        t.poly(61,tip-4,reach-5,tip+1,reach-7,tip+4,reach-4,
+               tip+3,reach-1,tip-3,reach,tip-5,reach-2)
     t.line(60,78,-12,78,-4,w=2)
 
 
 # Side view of the reach (Stage 1 study). She stands right of the jar facing left, the same side the
 # insert's sleeve enters from. One clock with the insert: palm and finger curl come from pose(t), and the
 # cut to the insert falls as the hand settles on the lid.
-SIDE_START, SIDE_END = -100, -72
+SIDE_START, SIDE_END = -110, -72
 UPPER, FORE = 100, 92             # upper arm and forearm, native px
 LID_X, LID_Y, LID_W = 136, 142, 21  # side-view lid centre top and half-width
 JAR_W, JAR_TOP, JAR_FOOT = 24, 150, 208  # lid to jar width as in the insert (74:83)
@@ -263,12 +268,12 @@ JAR_W, JAR_TOP, JAR_FOOT = 24, 150, 208  # lid to jar width as in the insert (74
 def side_rig(t):
     """Shoulder, elbow and wrist for the side view. Two-bone solve with the elbow always on the same side
     of the shoulder-wrist line (behind her at rest, below the arm in the reach), so the bend cannot flip."""
-    sh=np.array([track(t,(-104,372),(-80,324)),track(t,(-104,170),(-80,160))])
+    sh=np.array([track(t,(-110,372),(-80,324)),track(t,(-110,170),(-80,160))])
     # The wrist swings on an arc about the shoulder at nearly constant reach, from hanging at her side to
     # just above the lid, then settles onto it. Keeping the reach steady keeps the elbow turning with the
     # arm instead of swinging through the bend.
-    ang=math.radians(track(t,(-100,86),(-84,194),(-80,196),(-72,190.6)))
-    reach=track(t,(-100,172),(-90,152),(-82,158),(-72,163))
+    ang=math.radians(track(t,(-110,108),(-84,194),(-80,196),(-72,190.6)))
+    reach=track(t,(-110,142),(-95,119),(-82,158),(-72,163))
     wr=sh+reach*np.array([math.cos(ang),math.sin(ang)])
     d=wr-sh
     dist=min(np.linalg.norm(d),UPPER+FORE-1)
