@@ -526,12 +526,56 @@ def elbow(shoulder, wrist, pole=(0.2,-0.3,0.0)):
     return shoulder+n*a+p/np.linalg.norm(p)*h
 
 
+def wrist_rise(t):
+    """Height the drawn hand lift adds to the wrist, in metres.
+
+    The insert draws the sleeve end lifted by 54*(1-grip) pixels and lowered by 0.3*load. Raise the
+    rig's wrist until the insert camera sees it exactly there, so every camera solves the elbow from the
+    wrist that is actually drawn.
+    """
+    x,y,g,f=pose(t)
+    w0=INSERT.table(x+WRIST_PX[0],y-50+WRIST_PX[1],BLOCK_SIZE[2]+0.03)
+    want=INSERT.project(w0)[1]+round(f*.3)-54*(1-g)
+    lo,hi=-0.1,0.3
+    for _ in range(40):
+        mid=(lo+hi)/2
+        if INSERT.project(w0+[0,mid,0])[1]>want:
+            lo=mid
+        else:
+            hi=mid
+    return (lo+hi)/2
+
+
+PAD_REST=(128,190)        # insert pixels of the block resting on the ink pad
+PRINT_REST=(282,211)      # and on the paper
+
+
+def block_world(t):
+    """Front-bottom centre of the block in world metres.
+
+    At rest it sits on the table under its insert pixel. While it travels, the insert shows it rising, so
+    hold its depth on a line between the two rests and solve height and sideways position from the pixel.
+    """
+    x,y,*_=pose(t)
+    if t<=-79 or 0<=t<=34:
+        return INSERT.table(x,y)
+    a,z=INSERT.table(*PAD_REST),INSERT.table(*PRINT_REST)
+    k=min(max((x-PAD_REST[0])/(PRINT_REST[0]-PAD_REST[0]),0),1) if t<0 else 1
+    depth=a[2]+(z[2]-a[2])*k
+    d=INSERT.fwd+(x-INSERT.cx)/INSERT.f*INSERT.right-(y-INSERT.cy)/INSERT.f*INSERT.up
+    point=INSERT.pos+(depth-INSERT.pos[2])/d[2]*d
+    point[1]=max(point[1],0.)
+    return point
+
+
 def arm_world(t):
     """Block front-bottom centre, rim, wrist and elbow in world metres for one drawing."""
     x,y,g,f=pose(t)
-    base=INSERT.table(x,y)
+    flat=INSERT.table(x,y)
+    base=block_world(t)
     rim=base+[0,BLOCK_SIZE[2],0]
-    wrist=INSERT.table(x+WRIST_PX[0],y-50+WRIST_PX[1],BLOCK_SIZE[2]+0.03)
+    # The hand rides with the block: keep the wrist's offset from it as seen at table height.
+    wrist=base+INSERT.table(x+WRIST_PX[0],y-50+WRIST_PX[1],BLOCK_SIZE[2]+0.03)-flat+[0,wrist_rise(t),0]
     # Before the grip she brings the hand in from beside the ink pad, close to her body.
     reach=track(t,(-136,0),(-112,1))
     rest=np.array([0.16,0.02,-0.30])
@@ -539,11 +583,34 @@ def arm_world(t):
     return base,rim+shift,wrist+shift,elbow(SHOULDER,wrist+shift),g,f
 
 
+def limb(b, joints, camera=None):
+    """Sleeve through world joints (point, width in metres), tapered, with rounded joints and a lit edge."""
+    camera=camera or WIDE
+    pts=[np.array(camera.project(p)) for p,_ in joints]
+    rad=[camera.f*w/2/np.linalg.norm(p-camera.pos) for p,w in joints]
+    for grow,c in ((1.5,39),(0,82)):
+        for (a,ra),(z,rz) in zip(zip(pts,rad),zip(pts[1:],rad[1:])):
+            d=(z-a)/np.linalg.norm(z-a)
+            n=np.array([-d[1],d[0]])
+            quad=[a+n*(ra+grow),z+n*(rz+grow),z-n*(rz+grow),a-n*(ra+grow)]
+            b.draw.polygon([tuple(map(round,q)) for q in quad],c)
+        for (x,y),r in zip(pts[:-1],rad[:-1]):      # shoulder cap and elbow
+            r+=grow
+            b.draw.ellipse([round(x-r),round(y-r),round(x+r),round(y+r)],c)
+    # Light from the window side, along the upper edge of each segment.
+    for (a,ra),(z,rz) in zip(zip(pts,rad),zip(pts[1:],rad[1:])):
+        d=(z-a)/np.linalg.norm(z-a)
+        n=np.array([-d[1],d[0]])
+        if n[1]>0:
+            n=-n
+        p,q=a+n*(ra-2.5),z+n*(rz-2.5)
+        b.line(84,round(p[0]),round(p[1]),round(q[0]),round(q[1]),w=2)
+
+
 def wide(b, t, n):
     """Medium-wide of hand and face together, from the WIDE camera."""
     base,rim,wrist,el,g,f=arm_world(t)
     hx,hy=WIDE.project(HEAD)
-    sx,sy=WIDE.project(SHOULDER)
     s=(WIDE.project(HEAD+[0.08,0,0])[0]-WIDE.project(HEAD-[0.08,0,0])[0])/150
     b.box(13,0,0,479,269)
     # Studio at the portrait's scale, tiled so drawers stay left of her and the window right.
@@ -595,13 +662,11 @@ def wide(b, t, n):
     gs=(WIDE.project(rim+[BLOCK_SIZE[0]/2,0,0])[0]-WIDE.project(rim-[BLOCK_SIZE[0]/2,0,0])[0])/152
     rx,ry=WIDE.project(rim)
     # The hand is the insert's drawing, foreshortened for the lower camera.
-    hand=Scaled(b.image,rx,ry,gs,HAND_SQUASH)
-    lift=-54*(1-g)
-    wx,wy=rx+gs*WRIST_PX[0],ry+gs*HAND_SQUASH*(WRIST_PX[1]+lift)
-    ex,ey=WIDE.project(el)
-    for c,w in ((39,15),(82,11)):
-        b.line(c,sx,sy,ex,ey,wx,wy,w=w)
-    b.line(84,sx+2,sy+3,ex+1,ey+2,w=2)
+    # Place the drawing so its sleeve end sits on the rig's wrist, the point the elbow was solved for.
+    wx,wy=WIDE.project(wrist)
+    cx,cy=rx+gs*WRIST_PX[0],ry+gs*HAND_SQUASH*(WRIST_PX[1]+round(f*.3)-54*(1-g))
+    hand=Scaled(b.image,rx+wx-cx,ry+wy-cy,gs,HAND_SQUASH)
+    limb(b,[(SHOULDER,.105),(el,.092),(wrist,.072)])
     far(hand,BLOCK,g,f,arm=False)
     w_,dpt,h=BLOCK_SIZE
     box=lambda x0,x1,y0,y1,z0,z1:[base+[x,y,z] for x,y,z in [(x0,y1,z1),(x1,y1,z1),(x1,y0,z0),(x0,y0,z0)]]
@@ -653,6 +718,9 @@ def side(b,t):
     def corners(y):
         return [base+[x,y,z] for x,z in ((-w/2,0),(w/2,0),(w/2,-d),(-w/2,-d))]
     bottom,strip,top=map(corners,(0,.009,h))
+    if base[1]>.001:
+        # Lifted: a soft shadow stays on the table under it.
+        plane(13,[p-[0,base[1],0] for p in bottom])
     for i,col in enumerate((21,14)):
         def band(lo,hi):
             return [lo[i],lo[i+1],hi[i+1],hi[i]]
@@ -666,7 +734,9 @@ def side(b,t):
     plane(23,top)
     # Knob and fingers use the same physical centre, on opposite sides of it.
     kx,ky=SIDE.project(base+[0,h+.046,-d/2])
-    a=b.move(kx,ky)
+    # The knob and hand are drawn at the pad's distance; scale them with the block as it moves.
+    k=np.linalg.norm(SIDE.pos-block_world(-90))/np.linalg.norm(SIDE.pos-base)
+    a=Scaled(b.image,kx,ky,k)
     a.oval(20,-44,43,47,74)
     a.box(18,-26,6,27,58)
     a.box(21,12,9,23,55)
@@ -674,14 +744,15 @@ def side(b,t):
     a.oval(20,-48,-22,49,34)
     a.oval(22,-33,-21,45,20)
     a.oval(23,-9,-17,33,-6)
-    lift=round(58*(1-g))
-    hand=a.move(0,-lift)
+    # Lift the hand by what the rig's wrist rise looks like from this camera, so the cuff stays on the wrist.
+    lift=round(SIDE.project(wrist-[0,wrist_rise(t),0])[1]-SIDE.project(wrist)[1])
+    hand=a.move(0,-lift/k)
     wx,wy=SIDE.project(wrist)
-    wx,wy=round(wx-kx),round(wy-ky)
+    wx,wy=round((wx-kx)/k),round((wy-ky+lift)/k)
     # The forearm continues toward the projected elbow. Lift fades at the cuff.
     ex,ey=SIDE.project(el)
     for col,width in [(39,84),(82,76)]:
-        hand.line(col,wx,wy-14,ex-kx,ey-ky+lift,w=width)
+        hand.line(col,wx,wy-14,(ex-kx)/k,(ey-ky+lift)/k,w=width)
     hand.poly(48,-74,-19,-42,-46,4,-56,wx+23,wy-60,wx+2,wy+17,38,20,-3,-9,-48,5)
     hand.poly(57,-70,-18,-40,-42,4,-52,wx+17,wy-57,wx-1,wy+12,37,14,-3,-14,-47,1)
     hand.poly(59,-42,-42,3,-52,wx+17,wy-57,wx+11,wy-39,10,-34)

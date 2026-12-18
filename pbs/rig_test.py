@@ -48,6 +48,8 @@ def main():
             assert side.getpixel((x,y)) in (20,22,23)
     x,y,*_=pose(-78)
     assert at(-78).getpixel((x-60,y-5))==26
+    cuff=cuffs()
+    held=lifts()
     # The pre-cut stare has two long exposures. Both impacts run on ones.
     time=lambda t: shots.drawing_time(t,plan)
     assert {time(t) for t in range(-150,-130)}=={-150,-140}
@@ -61,7 +63,71 @@ def main():
     gap=np.hypot(*(np.array(WIDE.project(SHOULDER))-drawn_shoulder))
     assert gap<3,gap
     print('PASS shared table: prop round-trip <1 px, insert forearm',round(drawn,1),'vs rig',round(rig,1),
-          'deg, shoulder gap',round(gap,1),'px')
+          'deg, shoulder gap',round(gap,1),'px; insert cuff within',round(cuff,2),'px of the rig wrist;',
+          held,'side drawings hold fingertips and thumb on the knob through both lifts')
+
+
+SLEEVE={39,82,84}
+SKIN={46,48,49,56,57,59,60}
+
+
+def cuffs():
+    """The drawn sleeve end sits on the rig's wrist through the whole reach, in all three cameras."""
+    plan=json.loads(Path(shots.__file__).with_name('episode.json').read_text())
+    worst=0
+    for t in range(-130,-77):
+        base,rim,wrist,elbow,g,f=arm_world(t)
+        # Insert: where far() draws the sleeve end, lift and load included.
+        x,y,*_=pose(t)
+        drawn=(x+shots.WRIST_PX[0],y-50+shots.WRIST_PX[1]+round(f*.3)-54*(1-g))
+        if t>=-112:          # before that the hand is still by her side, out of the insert's view
+            err=np.hypot(*(np.array(INSERT.project(wrist))-drawn))
+            assert err<1.5,(t,err)      # the rise is vertical; the tilted insert sees it drift up to ~1 px sideways
+            worst=max(worst,err)
+        # Wide and side: sleeve just before the wrist, skin just after it, along the forearm.
+        cam=WIDE if t<-110 else SIDE if t<-78 else None
+        if cam is None:
+            continue
+        frame=shots.paint(plan,SimpleNamespace(n=t+195,dt=t),None,False)
+        w,e=np.array(cam.project(wrist)),np.array(cam.project(elbow))
+        d=(w-e)/np.linalg.norm(w-e)
+        reach=3 if cam is WIDE else 6
+        assert frame.getpixel(tuple(map(round,w-reach*d))) in SLEEVE,(t,'sleeve')
+        assert frame.getpixel(tuple(map(round,w+reach*d))) in SKIN,(t,'skin')
+    return worst
+
+
+def lifts():
+    """Both lifts are heights in every camera, and in the side view the fingers and the opposing thumb stay
+    on the knob from the first grip through the second lift."""
+    assert all(shots.block_world(t)[1]==0 for t in (-100,-79,0,20,34))
+    assert max(shots.block_world(t)[1] for t in range(-79,0))>.05
+    assert max(shots.block_world(t)[1] for t in range(34,86))>.08
+    from PIL import Image
+    # The high lifts leave the side frame, so look through the same camera on a taller, wider canvas.
+    tall=shots.Camera(SIDE.pos,SIDE.pos+SIDE.fwd,SIDE.f,cx=440,cy=535)
+    held=[]
+    try:
+        shots.SIDE=tall
+        for t in range(-86,86,3):
+            b=shots.Brush(Image.new('L',(880,870)))
+            shots.side(b,t)
+            base=shots.block_world(t)
+            k=np.linalg.norm(tall.pos-shots.block_world(-90))/np.linalg.norm(tall.pos-base)
+            x,y=tall.project(base+[0,.091,-.04])
+            probes=[(x-18*k,y+34*k),(x+45*k,y+27*k)]
+            if not all(0<=u<880 and 0<=v<870 for u,v in probes):
+                continue
+            assert b.image.getpixel(tuple(map(round,probes[0]))) in (60,69),(t,'fingertip')
+            assert b.image.getpixel(tuple(map(round,probes[1]))) in (60,69),(t,'thumb')
+            held.append(t)
+    finally:
+        shots.SIDE=SIDE
+    # Both lifts are covered while the block is in the air, not only at rest.
+    first=[t for t in held if -79<t<0 and shots.block_world(t)[1]>.02]
+    second=[t for t in held if 34<t and shots.block_world(t)[1]>.02]
+    assert len(first)>=15 and len(second)>=12,(first,second)
+    return len(held)
 
 
 if __name__=='__main__':
