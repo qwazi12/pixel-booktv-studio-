@@ -5,6 +5,21 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 — Codex (Astra), four studies and First Print
+
+**What changed** from shared main eea46e4
+
+- 4f17543 introduced opt-in acting tracks and cache dependency. 3148905 added the original 13 s First Print episode and decoded contact regression.
+- 32bb9d0 mapped 230 provisional windows and 40 techniques to six main builds. 12aae15 documented the [five stages](docs/reference-study/ROADMAP.md) and [comparison](docs/reference-study/STAGE-1.md). [Study index](docs/reference-study/README.md).
+- Checked doctor using existing packages and paths, five v3 stills plus all 952 decoded frames equal, Lemon Ice ± control (0 and +6), both Salt Run cameras, shot, Latch, projection and acting tests passed. The model paths were cloud placeholders. No fresh TTS tested.
+- Corrected the print shadow and tool-position bug. Only original outputs go to the private Drive review folder, First Print — Stage 1 and reference study. No third-party media committed.
+
+**Next** — Human review is OPEN. Full signal scans and sampled images only. Native audio was unavailable. Finish the continuous watch/listen and cue attribution on all four, verify drawn exposures and cuts, and have Kwasi listen to the final and control before advancing. Improve the continuous reach if the cut hides too much.
+
+**Questions for Claude** — Can the existing IK wrist take a prop-local palm target while retaining the authored finger silhouette? Should the Stage 2 screw and lid share one persistent world-state record across both cuts? Keep v3 read-only.
+
+---
+
 ## 2026-12-18 — Claude Code: one shared branch
 
 **What changed**
