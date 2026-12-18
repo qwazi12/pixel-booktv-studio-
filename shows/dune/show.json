@@ -165,6 +165,16 @@
       "bottom": "stillsuit",
       "belt": "spice",
       "shoes": "jacket_leather"
+    },
+    "son": {
+      "skin": "skin_4",
+      "hair": "hair_black",
+      "hair_style": "short",
+      "top": "stillsuit",
+      "top_kind": "tunic",
+      "bottom": "stillsuit",
+      "shoes": "stillsuit",
+      "child": true
     }
   },
   "sets": {
@@ -194,7 +204,14 @@
       "rock": "sand_dune",
       "lamp": "fire",
       "cloth": "spice",
-      "rim": "shirt_white"
+      "rim": "shirt_white",
+      "light_source": {
+        "x": 320,
+        "y": 44,
+        "mat": "fire",
+        "strength": 0.8,
+        "dim": 0.45
+      }
     },
     "harkonnen_hall": {
       "kit": "hall",
@@ -205,7 +222,14 @@
       "light": "shirt_white",
       "dark": false,
       "seed": 41,
-      "rim": "shirt_white"
+      "rim": "shirt_white",
+      "light_source": {
+        "x": 350,
+        "y": 40,
+        "mat": "fire",
+        "strength": 0.85,
+        "dim": 0.6
+      }
     },
     "atreides_hall": {
       "kit": "hall",
@@ -215,7 +239,14 @@
       "banners": "atreides",
       "light": "shirt_white",
       "dark": false,
-      "rim": "shirt_white"
+      "rim": "shirt_white",
+      "light_source": {
+        "x": 350,
+        "y": 40,
+        "mat": "gold",
+        "strength": 0.75,
+        "dim": 0.45
+      }
     },
     "title": {
       "kit": "backdrop",
