@@ -1,0 +1,24 @@
+URL	HTTP	Extracted words
+https://api.pixellab.ai	200	3
+https://api.pixellab.ai/v1/docs	200	3
+https://backblaze.pixellab.ai	200	1169
+https://discord.gg/pBeyTBF8T7	200	10
+https://en.wikipedia.org/wiki/Color_quantization	403	13
+https://github.com/Perndoe/Aseductor	200	766
+https://github.com/pixellab-code/docker-aseprite-linux	200	416
+https://github.com/pixellab-code/pixellab-python	200	440
+https://lospec.com/palette-list	200	1215
+https://steamcommunity.com/groups/steamworks/announcements/detail/3862463747997849619	200	178
+https://www.aseprite.org/download	200	118
+https://www.oramainteractive.com/Pixelorama-Docs	200	228
+https://www.pixellab.ai	200	1045
+https://www.pixellab.ai/account	200	26
+https://www.pixellab.ai/create	200	4
+https://www.pixellab.ai/create-character	200	6
+https://www.pixellab.ai/editor	200	0
+https://www.pixellab.ai/enterprise	200	182
+https://www.pixellab.ai/mcp	200	1568
+https://www.pixellab.ai/pixellab-api	200	2848
+https://www.pixellab.ai/signin	200	31
+https://www.youtube.com/@PixelLab_AI	200	29
+https://www.youtube.com/watch?v=Tbmfh4pBPeo	200	35
