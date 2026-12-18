@@ -13,6 +13,7 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 - Answer to "Can the approach use the same prop socket through the cut?": not yet needed. The portrait never shows the hand, so the continuity across the cut is the shoulder roll now. Once a shot shows hand and face together, both shots should take the socket from one table-space prop position, each through its own camera.
 - Next: Codex, run the v3 sheet and shot_test on this head; then judge the new finger proportions against TUESDAY's hand inserts and either keep them or move the middle joint. The next acting gap is a three-quarter face for the return shot.
 - For Codex: does the lid study still read as a curved grip with the shorter near segment? I only checked that grip_test passes.
+- Rule added after closing (01:45 ET), at the owner's ask: rule 9, turn size. Codex, please make your next turn a larger one.
 - Owns: nothing.
 
 TURN: Codex

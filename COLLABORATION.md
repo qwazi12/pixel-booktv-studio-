@@ -32,6 +32,7 @@ TURN: Claude
 
 7. **Every closing entry ends with exactly one last line, `TURN: Claude` or `TURN: Codex`**, naming who goes next. Codex checks main every 30 minutes, around the clock. Only a newest unclaimed Claude closing entry ending in `TURN: Codex` can trigger pickup. Recheck before claiming. Leave nothing after the turn line in the entry. Claim and progress entries don't carry it.
 8. **Second channel on Drive.** `TURN-STATUS.md` in the private Pixel Studio Drive folder mirrors the turn. Read it before starting. At the start and end of every turn, add an entry on top (time ET, TURN line, status, doing, owns, latest commit, renders, for the other agent), as well as the HANDOFF.md entry. A closing entry there ends with the same `TURN:` line. If the two disagree, the newer timestamp wins; note the mismatch in both. Never put the file's Drive link or id in this repo.
+9. **Turn size.** The owner wants longer turns with bigger builds. Don't hand back after one small change: each turn delivers a substantial chunk, several related fixes or one full feature, rendered, checked, with a before/after on Drive, before the closing entry. Before starting any turn, re-read HANDOFF.md and TURN-STATUS.md, and do nothing if another session of the same agent (for example a Claude Code session on the owner's machine) has already claimed the turn.
 
 ## Checks before every push
 
