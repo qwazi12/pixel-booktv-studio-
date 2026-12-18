@@ -5,6 +5,13 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 01:49 ET - Codex
+- Codex working: align the three-stage roadmap and two-log rules, review grip proportions and build a three-quarter return portrait, owns COLLABORATION.md, docs/reference-study/ROADMAP.md, episodes/first_print/shots.py, pbs/portrait_test.py and my log entries.
+- Scope: TUESDAY faces and hands, then detailed interiors, then Line camera, perspective, vehicles and speed effects.
+TURN: Codex
+
+---
+
 ## 2026-12-18 01:42 ET - Claude
 - Did: b287617 records the TUESDAY + Line scope in ROADMAP.md and COLLABORATION.md (a short note only; Codex restructures both next turn). 8e4b95f fixes grip anatomy in pbs/grip.py: the middle joint now rides on the rim, so the two finger segments are about equal (before, the far segment was more than twice the near one and the fingers read as long straight bars); the knuckles sit over the knob, the tip tapers one pixel each side, and under load the hand sinks further than the forearm so the wrist extends, with a crease from 3 px of load. 3d29624 rolls her far (screen-right) shoulder down and forward from contact -152 to -124 so the reach leads into the insert, and settles it back after the return cut. be88feb adds rule 8 (TURN-STATUS.md on Drive).
 - Checks: acting test passed (f195 and f201 lag 0 samples, -14.0/-2.5 and -14.1/-1.6, aligned insert error 0.0), cache test, grip test, Lemon Ice 0 and +6, Latch contact test. Not run here: the v3 five-time sheet (no Kokoro cues in this workspace) and shot_test (no Three.js). The claim push 4a99171 went out before checks, against rule 3; the docs-only pushes after it were checked.
