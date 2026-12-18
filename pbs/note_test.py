@@ -162,6 +162,59 @@ def arm_and_insert():
     print('PASS projected elbow step',round(peak,2),'px, pinch visible until glance at both timings')
 
 
+def free_fingers():
+    """The middle, ring and little fingers open a little as the hand arrives, stay open until the thumb takes
+    the edge, then fold one after another (FINGER_LAG frames apart) with an overshoot, and are tucked before
+    the peek. After the landing they open in the same order. Collision: once tucked, through the whole hold,
+    no free fingertip lands on the paper, the tips stay apart, and they keep clear of the index and thumb
+    pads, so the pinch alone holds the paper in the air (until the flap is within 60 degrees of the table: then
+    the hand lays it flat and the middle fingertip may rest on the opened note). Rendered: the three tips fold in the insert in order."""
+    curl=shots.finger_curl
+    lag=shots.FINGER_LAG
+    assert lag>=2,lag
+    P,R=shots.PINCH,shots.RELEASE
+    for i in range(3):
+        assert all(curl(t,i)<=0 for t in range(-200,P+1)),i
+        assert min(curl(t,i) for t in range(P-10,P))<=-.3
+        assert max(curl(t,i) for t in range(P,shots.PEEK))>1.05
+        assert all(curl(t,i)>=.95 for t in range(P+2*lag+9,R+1))
+    half=[[next(t for t in range(P,R) if curl(t,i)>=.5) for i in range(3)],
+          [next(t for t in range(R,R+40) if curl(t,i)<.5) for i in range(3)]]
+    for onsets in half:
+        assert [b-a for a,b in zip(onsets,onsets[1:])]==[lag,lag],onsets
+    # Paper under the hand, drawn without the opening hand.
+    hand=shots.opening_hand
+    tucked=sorted({drawing_time(d,PLAN) for d in range(P+2*lag+9,R)} & {t for t in range(P,R) if angle(t)<120})
+    worst=99
+    try:
+        shots.opening_hand=lambda b,t,part: None
+        for t in tucked:
+            a=drawn(t)
+            paper=np.isin(a,[70,17,64,65,115,99])
+            wrist,index,thumb,holding=opener(t)
+            tips=[shots.free_finger(wrist,i,curl(t,i))[2] for i in range(3)]
+            for x,y in tips:
+                x,y=round(x),round(y)
+                assert not paper[y-2:y+3,x-2:x+3].any(),(t,x,y)
+            for j,(x,y) in enumerate(tips):
+                for u,v in tips[j+1:]+[index,thumb]:
+                    worst=min(worst,np.hypot(x-u,y-v))
+    finally:
+        shots.opening_hand=hand
+    assert worst>=4,worst
+    # Insert drawings: the fingertip nails (colour 58) move as the three fingers fold in turn.
+    nails=lambda t: np.asarray(_insert(t))==58
+    steps=[(nails(t)!=nails(t+1)).sum() for t in range(P,P+2*lag+9)]
+    assert sum(s>0 for s in steps)>=2*lag+6,steps
+    return len(tucked),round(worst,1)
+
+
+def _insert(t):
+    b=shots.DetailPen(Image.new('L',(480,270)))
+    scene(b,t)
+    return b.image
+
+
 def check(shift):
     path=build('folded_note','flat',shift)
     def decode(*args):
@@ -195,6 +248,7 @@ if __name__=='__main__':
     heart=flap_reveal()
     eye_contact()
     brow_rows=reaction()
+    fingers=free_fingers()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS steadying pads at the press, thumb over and index under the flap then swapped, both on the edge; eyes up for',up,'frames with the flap held, reaction after landing; she reads jar, heart, writing before the smile, asymmetric brows (top rows',brow_rows,'), shoulders drop; ink hidden until the reveal,',heart,'px heart; three sync points at 0 and +6. Aligned error',error)
+    print('PASS steadying pads at the press, thumb over and index under the flap then swapped, both on the edge; eyes up for',up,'frames with the flap held, reaction after landing; she reads jar, heart, writing before the smile, asymmetric brows (top rows',brow_rows,'), shoulders drop; ink hidden until the reveal,',heart,'px heart; free fingers fold in turn',shots.FINGER_LAG,'frames apart and stay off the paper over',fingers[0],'held drawings (closest tip',fingers[1],'px); three sync points at 0 and +6. Aligned error',error)

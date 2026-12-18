@@ -332,6 +332,28 @@ def opener(t):
     return wrist,index,thumb,holding
 
 
+FINGER_LAG = 2   # frames between the middle, ring and little finger
+
+
+def finger_curl(t,i):
+    """Curl of free finger i (0 middle, 1 ring, 2 little): -1 spread, 0 resting, 1 tucked. The fingers open a
+    little as the hand arrives, then fold one after another from the moment the thumb takes the edge, each
+    overshooting before it settles; after the landing they open in the same order as the hand lets go."""
+    d=FINGER_LAG*i
+    return track(t,(PINCH-14,0),(PINCH-4,-.35),(PINCH+d,-.35),(PINCH+d+5,1.15),(PINCH+d+9,1),(RELEASE+d,1),
+                 (RELEASE+d+6,-.25),(RELEASE+d+14,0))
+
+
+def free_finger(wrist,i,curl):
+    """Root, middle joint and tip of free finger i. Curling lifts the middle joint and folds the tip in
+    toward the palm, so a tucked finger clears the paper under the hand."""
+    x,y=wrist
+    root=(x-4+i*6,y+9)
+    joint=(x-2+7*i-curl,y+18-i*2-4*curl)
+    tip=(joint[0]+1-5*curl,joint[1]+8-i-7*curl)
+    return root,joint,tip
+
+
 def opening_hand(b,t,part):
     wrist,index,thumb,holding=opener(t)
     if part in ('all','body'):
@@ -342,10 +364,7 @@ def opening_hand(b,t,part):
         x,y=wrist
         b.line(59,x-10,y-1,x-5,y-3,x+4,y-3,w=2)
         for i in (2,1,0):
-            curl=track(t,(PINCH-5+i,0),(PEEK-4+i,1),(0,1),(RELEASE+16+i,0))
-            root=(x-4+i*6,y+9)
-            joint=(x-2+7*i,y+18-i*2)
-            tip=(joint[0]+1-4*curl,joint[1]+8-i-2*curl)
+            root,joint,tip=free_finger(wrist,i,finger_curl(t,i))
             for col,r in ((48,4),(57,3)):
                 b.line(col,*root,*joint,*tip,w=2*r)
                 b.dot(col,*joint,r)
