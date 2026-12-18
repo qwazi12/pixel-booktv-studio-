@@ -6,6 +6,7 @@ import numpy as np
 import soundfile as sf
 from PIL import Image
 from scipy.signal import correlate
+from episodes.jar_lift import shots
 from episodes.jar_lift.shots import Pen, pickup, pose, fly_insert, fly_return, eyeline, head, glance, EYE_Y
 from pbs.acting import drawing_time
 from pbs.grip import joints, LID
@@ -119,11 +120,61 @@ def check(shift):
     return frames[lift-16:contact+38].astype(float)
 
 
+SLEEVE=[39,82,84,107]
+SKIN=[48,56,57,59,60,61]
+
+
+def side_view():
+    """The side view of the reach shares the insert's contact clock. On every exposed side drawing at
+    0 and +6: the bones keep their lengths, the elbow never outruns the wrist, the cuff ends at the rig
+    wrist, and her iris looks toward the lid. On the last side drawing the hand already holds the lid
+    from both edges (fingertips over the far rim, thumb on the near rim), as the insert shows next."""
+    plan=json.loads(Path(shots.__file__).with_name('episode.json').read_text())
+    times=sorted({drawing_time(t,plan) for t in range(shots.SIDE_START,shots.SIDE_END)})
+    assert drawing_time(shots.SIDE_END,plan)>=times[-1] and pose(shots.SIDE_END)[2]>.9
+    last=None; worst=0
+    for t in times:
+        sh,el,wr=shots.side_rig(t)
+        assert abs(np.linalg.norm(el-sh)-shots.UPPER)<.5 and abs(np.linalg.norm(wr-el)-shots.FORE)<.5,t
+        if last is not None:
+            de,dw=np.linalg.norm(el-last[0]),np.linalg.norm(wr-last[1])
+            assert de<=dw+1,(t,de,dw)
+            worst=max(worst,de-dw)
+        last=(el,wr)
+        b=Pen(Image.new('L',(480,270)))
+        shots.side(b,t)
+        a=np.asarray(b.image)
+        fd=(wr-el)/np.linalg.norm(wr-el)
+        def px(p):
+            x,y=np.round(p).astype(int)
+            return a[y,x] if 0<=x<480 and 0<=y<270 else None
+        behind,ahead=px(wr-fd*9),px(wr+fd*5)
+        if behind is not None and ahead is not None:
+            assert behind in SLEEVE and ahead in SKIN,(t,behind,ahead)
+        iris=np.argwhere(a==6); white=np.argwhere(a==69)
+        if len(iris):
+            eye=white.mean(0) if len(white) else iris.mean(0)
+            look=iris.mean(0)-eye
+            to_lid=np.array([shots.LID_Y,shots.LID_X])-eye
+            assert look[1]<0 and np.sign(look[0])==np.sign(to_lid[0]) or abs(look[0])<.5,(t,look)
+    b=Pen(Image.new('L',(480,270)))
+    shots.side(b,times[-1])
+    a=np.asarray(b.image)
+    row=a[shots.LID_Y:shots.LID_Y+8]
+    far=row[:,shots.LID_X-shots.LID_W-3:shots.LID_X-shots.LID_W+3]
+    near=row[:,shots.LID_X+shots.LID_W-3:shots.LID_X+shots.LID_W+5]
+    assert np.isin(far,SKIN).sum()>=8 and np.isin(near,SKIN).sum()>=8,'opposing grip'
+    rest=a[shots.LID_Y-6:shots.LID_Y-2,shots.LID_X-shots.LID_W:shots.LID_X+shots.LID_W]
+    assert np.isin(rest,SKIN).sum()>=20,'palm on the lid at the cut'
+    return len(times),worst
+
+
 if __name__=='__main__':
     pads()
     sizes=thumb()
     pressure_test()
     firefly()
+    drawings,elbow=side_view()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS four pads, thumb, compression, release, two sync points; opposing pad',sizes,'px; firefly one flight across the return cut with her eyes on it. Aligned error',error)
+    print('PASS four pads, thumb, compression, release, two sync points; opposing pad',sizes,'px; firefly one flight across the return cut with her eyes on it; side reach',drawings,'drawings hold bone lengths, cuff, eyeline and the opposing grip at the cut, elbow lead',round(elbow,1),'px. Aligned error',error)

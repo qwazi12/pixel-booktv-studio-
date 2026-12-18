@@ -251,11 +251,179 @@ def opposing_thumb(hand,load,palm,u,frame):
     t.line(60,78,-12,78,-4,w=2)
 
 
+# Side view of the reach (Stage 1 study). She stands right of the jar facing left, the same side the
+# insert's sleeve enters from. One clock with the insert: palm and finger curl come from pose(t), and the
+# cut to the insert falls as the hand settles on the lid.
+SIDE_START, SIDE_END = -100, -72
+UPPER, FORE = 100, 92             # upper arm and forearm, native px
+LID_X, LID_Y, LID_W = 136, 142, 21  # side-view lid centre top and half-width
+JAR_W, JAR_TOP, JAR_FOOT = 24, 150, 208  # lid to jar width as in the insert (74:83)
+
+
+def side_rig(t):
+    """Shoulder, elbow and wrist for the side view. Two-bone solve with the elbow always on the same side
+    of the shoulder-wrist line (behind her at rest, below the arm in the reach), so the bend cannot flip."""
+    sh=np.array([track(t,(-104,372),(-80,324)),track(t,(-104,170),(-80,160))])
+    # The wrist swings on an arc about the shoulder at nearly constant reach, from hanging at her side to
+    # just above the lid, then settles onto it. Keeping the reach steady keeps the elbow turning with the
+    # arm instead of swinging through the bend.
+    ang=math.radians(track(t,(-100,86),(-84,194),(-80,196),(-72,190.6)))
+    reach=track(t,(-100,172),(-90,152),(-82,158),(-72,163))
+    wr=sh+reach*np.array([math.cos(ang),math.sin(ang)])
+    d=wr-sh
+    dist=min(np.linalg.norm(d),UPPER+FORE-1)
+    u=d/np.linalg.norm(d)
+    wr=sh+u*dist
+    a=(UPPER**2-FORE**2+dist**2)/(2*dist)
+    h=math.sqrt(max(UPPER**2-a*a,0))
+    el=sh+u*a+np.array([u[1],-u[0]])*h
+    return sh,el,wr
+
+
+def side_head(t,sh):
+    """Head centre and forward tilt: she leans into the reach and drops her chin to the jar."""
+    tilt=track(t,(-104,0),(-86,.2),(-72,.24))
+    return sh+np.array([8,-80+12*tilt]),tilt
+
+
+def side_gaze(t):
+    """Where she looks: the lid. The iris leads the head, so it is clamped to the eye."""
+    return np.array([LID_X,LID_Y])
+
+
+def limb(b,pts,c_edge,c_fill):
+    """Tapered sleeve along (point, half-width) pairs with rounded joints."""
+    for c,grow in ((c_edge,2),(c_fill,0)):
+        for (p,r),(q,s) in zip(pts,pts[1:]):
+            d=q-p
+            n=np.array([-d[1],d[0]])/np.linalg.norm(d)
+            quad=[p+n*(r+grow),q+n*(s+grow),q-n*(s+grow),p-n*(r+grow)]
+            b.poly(c,*[v for xy in quad for v in xy])
+        for p,r in pts[1:-1]:
+            b.oval(c,p[0]-r-grow,p[1]-r-grow,p[0]+r+grow,p[1]+r+grow)
+
+
+def side_jar(b,t):
+    b.oval(18,LID_X-46,JAR_FOOT-5,LID_X+50,JAR_FOOT+7)
+    j=b.move(LID_X,0)
+    for w,c in [(JAR_W+3,36),(JAR_W+1,41),(JAR_W-2,105),(JAR_W-6,0)]:
+        j.box(c,-w,JAR_TOP+10,w,JAR_FOOT-6)
+        j.oval(c,-w,JAR_FOOT-14,w,JAR_FOOT+1)
+        j.oval(c,-w,JAR_TOP+4,w,JAR_TOP+18)
+        j.box(c,-(LID_W-JAR_W+w),JAR_TOP-2,LID_W-JAR_W+w,JAR_TOP+8)
+    j.line(4,-JAR_W,JAR_TOP+14,-JAR_W,JAR_FOOT-8,w=2)
+    j.line(43,-JAR_W+5,JAR_TOP+16,-JAR_W+5,JAR_TOP+34,w=2)
+    j.line(3,JAR_W,JAR_TOP+16,JAR_W,JAR_FOOT-9,w=2)
+    # The firefly is the insert's, mapped into the smaller side-view glass.
+    fx,fy=fly_insert(t)
+    glow(b,LID_X+(fx-148)*.29,JAR_TOP+12+(fy-139)*.5,t)
+    # Brass lid: rolled side and top, seen level.
+    l=b.move(LID_X,LID_Y)
+    l.box(20,-LID_W,2,LID_W,9)
+    l.oval(23,-LID_W,-3,LID_W,5)
+    l.line(54,-LID_W+4,-1,LID_W-6,-1)
+    for i in range(-LID_W+3,LID_W,4):
+        l.line(23,i,4,i,8)
+
+
+def side_hand(b,wrist,fore_dir,palm,curls):
+    """Profile hand at the wrist: palm along the forearm until it turns flat over the lid, fingers curling
+    over the lid's far (left) edge and the thumb pressing its near (right) edge: the opposing grip."""
+    flat=np.array([-1.0,0.0])
+    f=fore_dir*(1-palm)+flat*palm
+    f=f/np.linalg.norm(f)
+    n=np.array([f[1],-f[0]]) if f[0]<0 else np.array([-f[1],f[0]])
+    def at(x,y):
+        return wrist+f*x+n*y
+    def flat_pts(*xy):
+        return [v for a,c in zip(xy[::2],xy[1::2]) for v in at(a,c)]
+    # Thumb first, so the palm overlaps its root.
+    thumb_in=track(palm,(0,0),(.7,1))
+    tip=at(4+2*thumb_in,10+12*thumb_in)
+    root=at(10,4)
+    b.line(48,*root,*tip,w=11)
+    b.line(57,*root,*tip,w=8)
+    b.oval(60,tip[0]-3,tip[1]-2,tip[0]+3,tip[1]+3)
+    b.poly(48,*flat_pts(-2,-9,30,-9,36,-5,36,7,26,10,-2,9))
+    b.poly(57,*flat_pts(0,-7,29,-7,34,-4,34,5,25,8,0,7))
+    b.line(59,*at(4,-6),*at(28,-6),w=2)
+    for i,c in enumerate(curls[:2]):
+        k=at(32-3*i,-1+3*i)
+        bend=c*1.55
+        mid=k+f*17
+        tip=mid+(f*math.cos(bend)+n*math.sin(bend))*17
+        for col,w in ((48,10),(57,7)):
+            b.line(col,*k,*mid,*tip,w=w)
+        b.oval(60,tip[0]-3,tip[1]-3,tip[0]+3,tip[1]+3)
+    return at
+
+
+def side(b,t):
+    """The reach from the side, face, elbow and hand together."""
+    x,y,palm,load,curls=pose(t)
+    sh,el,wr=side_rig(t)
+    side_jar(b,t)
+    hc,tilt=side_head(t,sh)
+    # Torso and shoulder, cut by the frame bottom.
+    # A rounded shoulder and back, the chest a little forward of the shoulder joint.
+    torso=[(-30,-4),(-22,-16),(0,-22),(24,-16),(40,0),(50,60),(56,140),(-46,140),(-40,60),(-34,20)]
+    b.poly(39,*[v for a,c in torso for v in sh+[a,c]])
+    b.poly(82,*[v for a,c in torso for v in sh+[a*.94,c+2]])
+    b.line(107,*sh+[-34,30],*sh+[-38,130],w=4)
+    # Neck and head, rotated forward by the tilt about the neck.
+    neck=sh+np.array([-4,-18])
+    c,s_=math.cos(-tilt),math.sin(-tilt)
+    def r(px,py):
+        return [neck[0]+(px*c-py*s_), neck[1]+(px*s_+py*c)]
+    def hp(*xy):
+        rel=hc-neck
+        return [v for a,q in zip(xy[::2],xy[1::2]) for v in r(rel[0]+a,rel[1]+q)]
+    b.poly(48,*r(-14,6),*r(14,4),*r(15,-22),*r(-11,-22))
+    b.poly(57,*r(-12,6),*r(12,4),*r(13,-22),*r(-9,-22))
+    # Hair mass behind, then the face profile looking left.
+    for hx,hy,rr in [(10,-30,32),(24,-6,30),(-4,-44,24),(30,-36,20),(36,14,16)]:
+        q=r(*(hc-neck+[hx,hy]))
+        b.oval(36,q[0]-rr,q[1]-rr,q[0]+rr,q[1]+rr)
+        b.oval(30,q[0]-rr+4,q[1]-rr+3,q[0]+rr-5,q[1]+rr-7)
+    b.poly(48,*hp(-24,-34,-30,-14,-40,2,-38,6,-31,8,-33,14,-30,19,-32,22,-28,30,-12,38,14,30,16,-20,-6,-38))
+    b.poly(57,*hp(-22,-32,-28,-14,-38,2,-36,5,-30,7,-31,14,-28,19,-30,22,-26,28,-12,36,12,28,14,-20,-6,-36))
+    b.poly(58,*hp(-6,-36,14,-20,12,28,-2,32,2,0))
+    b.line(48,*hp(-31,17,-24,18),w=2)
+    b.oval(49,*hp(-20,4),*hp(-10,12))
+    ear=hp(6,-4)
+    b.oval(48,ear[0]-5,ear[1]-7,ear[0]+5,ear[1]+7)
+    b.oval(57,ear[0]-3,ear[1]-5,ear[0]+3,ear[1]+5)
+    b.poly(36,*hp(-24,-34,-6,-40,16,-26,14,-14,-4,-22,-20,-20,-26,-26))
+    # Profile eye: almond with the iris at its front, turned down toward the lid.
+    eye_at=np.array(hp(-21,-11))
+    g=side_gaze(t)-eye_at
+    g=g/np.linalg.norm(g)
+    blinkk=blink(t,-96)
+    if blinkk>.5:
+        b.line(24,*hp(-27,-11,-15,-10),w=2)
+    else:
+        b.poly(69,*hp(-27,-11,-21,-16,-14,-12,-16,-7,-24,-7))
+        ix,iy=eye_at+np.clip(g*[3,4],[-3,-1],[0,3])
+        b.oval(6,ix-3,iy-3,ix+2,iy+3)
+        b.oval(36,ix-2,iy-1,ix+1,iy+2)
+        b.line(24,*hp(-28,-11,-21,-17,-13,-12),w=2)
+    b.line(18,*hp(-30,-20,-22,-23,-12,-21),w=3)
+    # The arm last, in front of her: sleeve to the cuff at the wrist, then the hand.
+    limb(b,[(sh+[0,4],19),(el,14),(wr,10)],39,82)
+    b.line(84,*(sh+[0,4]),*el,w=3)
+    fd=(wr-el)/np.linalg.norm(wr-el)
+    side_hand(b,wr,fd,palm,curls)
+    cuff=np.array([fd[1],-fd[0]])
+    b.line(107,*(wr-fd*4+cuff*10),*(wr-fd*4-cuff*10),w=3)
+
+
 def paint(plan,s,coords,rough):
     t=drawing_time(s.dt,plan)
     b=Pen(Image.new('L',(480,270)))
     garden(b,t)
-    if -100<=s.dt<74:
+    if SIDE_START<=s.dt<SIDE_END:
+        side(b,t)
+    elif -100<=s.dt<74:
         pickup(b,t)
     else:
         glance(b,t)
