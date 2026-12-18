@@ -21,13 +21,17 @@ LID = Grip((-50,-20,11,40), (-13,-6,6,14), (6,13,13,4), 64)
 
 def far(b, style, close, load):
     h=b.move(0,load-54*(1-close))
+    # Under load the hand sinks further than the forearm, so the wrist extends.
+    arm=b.move(0,round(load*.3)-54*(1-close))
     h.poly(48,-45,-51,-26,-95,117,-161,186,-129,172,-63,80,-18,39,-4,-19,-13)
     h.poly(57,-39,-51,-21,-91,121,-153,153,-66,81,-25,43,-13,-22,-20)
     h.poly(59,-24,-87,123,-156,140,-116,52,-70,8,-57)
-    h.poly(39,62,-121,171,-199,296,-73,129,-17)
-    h.poly(82,67,-121,178,-195,288,-83,131,-22)
-    h.line(84,76,-126,137,-31,w=6)
-    h.line(107,97,-137,159,-39,w=6)
+    if load>=3:
+        h.line(59,52,-104,74,-66,101,-31,w=2)
+    arm.poly(39,62,-121,171,-199,296,-73,129,-17)
+    arm.poly(82,67,-121,178,-195,288,-83,131,-22)
+    arm.line(84,76,-126,137,-31,w=6)
+    arm.line(107,97,-137,159,-39,w=6)
     # Opposing thumb goes behind the handle. Only its outer edge stays visible.
     thumb=h.move(style.thumb+14*(1-close)-load*.5,0)
     thumb.poly(48,-22,-37,19,-38,22,-12,15,4,1,9,-14,3,-26,-9)
@@ -45,8 +49,9 @@ def joints(style, i, close, load, tap=0):
     push=round(load) if i==0 else round(load*.65) if i==1 else 0
     gap=round(tap) if i==2 else 0
     dx=round(style.offsets[i]*close-13*(1-close))
-    return ((x+8,-60+round(load)-lift),
-            (x,-35+i*2+push-lift-gap//2),
+    # Proximal and distal segments are about equal; the middle joint rides on the rim.
+    return ((x+8,-46+(2,0,2,6)[i]+round(load)-lift),
+            (x+2,-9+(1,0,1,3)[i]+push-lift-gap//2),
             (x+dx,round(style.depth[i]*close)-lift+push-gap))
 
 
@@ -54,10 +59,12 @@ def near(b, style, curls, load, tap=0):
     for i in reversed(range(4)):
         (x,y),(u,v),(p,q)=joints(style,i,curls[i],load,tap)
         radius=(12,13,12,10)[i]
+        # The finger tapers: the tip is one pixel narrower than the knuckle each side.
         for c,r in ((48,radius),(57,radius-2)):
-            b.line(c,x,y,u,v,p,q,w=2*r)
-            for a,d in ((x,y),(u,v),(p,q)):
-                b.oval(c,a-r,d-r,a+r,d+r)
+            b.line(c,x,y,u,v,w=2*r)
+            b.line(c,u,v,p,q,w=2*r-2)
+            for a,d,k in ((x,y,r),(u,v,r),(p,q,r-1)):
+                b.oval(c,a-k,d-k,a+k,d+k)
         b.line(59,x-3,y-6,u-4,v,p-4,q-6,w=6)
         b.line(60,x-5,y-4,x+2,y-6,x+5,y-5,w=2)
         b.line(56,u-6,v+2,u-1,v+4,u+5,v+3,w=2)
