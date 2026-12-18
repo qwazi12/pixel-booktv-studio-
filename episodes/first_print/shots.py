@@ -3,7 +3,7 @@ import math
 import random
 import numpy as np
 from PIL import Image, ImageDraw
-from pbs.acting import blink, drawing_time, track
+from pbs.acting import blink, drawing_time, exposure, track
 from pbs.grip import BLOCK, far, near, finger_curls, joints
 from pbs.face import eye, mouth, pick, tracks
 
