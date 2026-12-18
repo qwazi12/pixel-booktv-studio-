@@ -110,7 +110,7 @@ def arm_and_insert():
         x,y=pen.pts(opener(t)[2])[0]
         pinch=a[y-10:y+11,x-10:x+11]
         assert (pinch==60).sum()>70 and (pinch==61).sum()<15,t
-        assert not (a==99).any(),t
+        assert not np.isin(a,[99,115]).any(),t
     print('PASS projected elbow step',round(peak,2),'px, pinch visible until glance at both timings')
 
 

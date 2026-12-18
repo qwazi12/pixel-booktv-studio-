@@ -180,7 +180,8 @@ def note_bottom(b):
     quad(b,70,-62,62,far,0,near,0)
     # The drawing inside: a jar with a firefly and a heart, in ink.
     ink=115
-    jx,jz=-12,FOLD-.14
+    # Leave clearance for the full ink stroke under the folded edge at insert scale.
+    jx,jz=-12,FOLD-.125
     b.line(ink,*pt(jx-12,jz-.07),*pt(jx-12,jz+.07),*pt(jx+12,jz+.07),*pt(jx+12,jz-.07),w=2)
     b.line(ink,*pt(jx-14,jz-.08),*pt(jx+14,jz-.08),w=2)
     b.dot(93,*pt(jx,jz),3)
