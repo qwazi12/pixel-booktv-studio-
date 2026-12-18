@@ -17,7 +17,7 @@ def run(ep, final=None):
     res['no_frozen_picture'] = (freezes == 0, f'{freezes} frozen stretches over 1.5 s')
     res['no_black_frames'] = (blacks == 0, f'{blacks} black stretches over 0.5 s')
     I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r.stderr)[-1]); tp = float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', r.stderr)[-1])
-    res['loudness'] = (abs(I + 14) <= 1.0 and tp <= -1.0, f'{I} LUFS, peak {tp} dBFS (target -14, peak at most -1)')
+    res['loudness'] = (abs(I + 14) <= 1.0 and tp <= -1.5, f'{I} LUFS, true peak {tp} dBTP (target -14 LUFS, true peak at most -1.5 dBTP, rule 22)')
     cues = ep.cues(); lens = []
     for s in ep.cfg['shots']:
         lens.append(ep.resolve_time(s['end'], cues) - ep.resolve_time(s['start'], cues))
