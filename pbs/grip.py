@@ -1,0 +1,72 @@
+"""Right-hand grips. Draw the far hand, the held prop, then the four near fingers.
+
+Coordinates are relative to the centre of the prop's upper rim. The two poses
+use different knuckle spacing, reach and contact depth. Positive load is in px.
+"""
+from dataclasses import dataclass
+from pbs.acting import track
+
+
+@dataclass(frozen=True)
+class Grip:
+    roots: tuple
+    offsets: tuple
+    depth: tuple
+    thumb: int
+
+
+BLOCK = Grip((-43,-18,7,31), (-8,-5,0,4), (24,28,22,12), 52)
+LID = Grip((-50,-20,11,40), (-13,-6,6,14), (6,13,13,4), 64)
+
+
+def far(b, style, close, load):
+    h=b.move(0,load-54*(1-close))
+    h.poly(48,-45,-51,-26,-95,117,-161,186,-129,172,-63,80,-18,39,-4,-19,-13)
+    h.poly(57,-39,-51,-21,-91,121,-153,153,-66,81,-25,43,-13,-22,-20)
+    h.poly(59,-24,-87,123,-156,140,-116,52,-70,8,-57)
+    h.poly(39,62,-121,171,-199,296,-73,129,-17)
+    h.poly(82,67,-121,178,-195,288,-83,131,-22)
+    h.line(84,76,-126,137,-31,w=6)
+    h.line(107,97,-137,159,-39,w=6)
+    # Opposing thumb goes behind the handle. Only its outer edge stays visible.
+    thumb=h.move(style.thumb+14*(1-close)-load*.5,0)
+    thumb.poly(48,-22,-37,19,-38,22,-12,15,4,1,9,-14,3,-26,-9)
+    thumb.poly(57,-20,-38,16,-41,19,-13,12,1,1,6,-12,0,-22,-10)
+    thumb.oval(60,3,-13,15,0)
+    for root in style.roots:
+        h.line(48,root,-45,root+14,-68,w=23)
+        h.line(57,root,-45,root+14,-68,w=19)
+
+
+def joints(style, i, close, load, tap=0):
+    """Near knuckle, middle joint and finger pad, in prop space."""
+    x=style.roots[i]
+    lift=round(54*(1-close))
+    push=round(load) if i==0 else round(load*.65) if i==1 else 0
+    gap=round(tap) if i==2 else 0
+    dx=round(style.offsets[i]*close-13*(1-close))
+    return ((x+8,-60+round(load)-lift),
+            (x,-35+i*2+push-lift-gap//2),
+            (x+dx,round(style.depth[i]*close)-lift+push-gap))
+
+
+def near(b, style, curls, load, tap=0):
+    for i in reversed(range(4)):
+        (x,y),(u,v),(p,q)=joints(style,i,curls[i],load,tap)
+        radius=(12,13,12,10)[i]
+        for c,r in ((48,radius),(57,radius-2)):
+            b.line(c,x,y,u,v,p,q,w=2*r)
+            for a,d in ((x,y),(u,v),(p,q)):
+                b.oval(c,a-r,d-r,a+r,d+r)
+        b.line(59,x-3,y-6,u-4,v,p-4,q-6,w=6)
+        b.line(60,x-5,y-4,x+2,y-6,x+5,y-5,w=2)
+        b.line(56,u-6,v+2,u-1,v+4,u+5,v+3,w=2)
+        b.line(56,p-6,q-14,p,q-12,p+5,q-13)
+        b.oval(61 if i<2 and load>=4 else 60,p-6,q-8,p+5,q+4)
+        b.line(69,p-4,q-5,p-2,q-6,p+2,q-6)
+        if load:
+            b.line(59,x+6,y-9,x+10+load,y-15-load)
+
+
+def finger_curls(t):
+    return tuple(track(t,(-106+2*i,0),(-93+2*i,1)) for i in range(4))

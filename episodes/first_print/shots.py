@@ -4,6 +4,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 from pbs.acting import blink, exposure, track
+from pbs.grip import BLOCK, far, near, finger_curls
 from pbs.face import eye, mouth, pick, tracks
 
 
@@ -14,20 +15,29 @@ def block(plan, s):
 class Brush:
     def __init__(self, image, x=0, y=0):
         self.image = image
+        self.tilt = 0
         self.draw = ImageDraw.Draw(image)
         self.x, self.y = round(x), round(y)
 
     def move(self, x, y):
-        return Brush(self.image, self.x+x, self.y+y)
+        child=Brush(self.image,self.x+x-self.tilt*y,self.y+y+self.tilt*x)
+        child.tilt=self.tilt
+        return child
 
     def pts(self, xy):
-        return [(self.x+round(x), self.y+round(y)) for x,y in zip(xy[::2], xy[1::2])]
+        return [(self.x+round(x-self.tilt*y), self.y+round(y+self.tilt*x)) for x,y in zip(xy[::2], xy[1::2])]
+
+    def bounds(self,x,y,u,v):
+        # Move the shape centre with the face and preserve the pixel radii.
+        dx=round(-self.tilt*(y+v)/2)
+        dy=round(self.tilt*(x+u)/2)
+        return [(self.x+round(a)+dx,self.y+round(b)+dy) for a,b in [(x,y),(u,v)]]
 
     def box(self, c, *xy):
-        self.draw.rectangle(self.pts(xy), c)
+        self.draw.rectangle(self.bounds(*xy), c)
 
     def oval(self, c, *xy):
-        self.draw.ellipse(self.pts(xy), c)
+        self.draw.ellipse(self.bounds(*xy), c)
 
     def poly(self, c, *xy):
         self.draw.polygon(self.pts(xy), c)
@@ -112,6 +122,7 @@ def portrait(b, t):
     a.line(41,-81,130,81,130)
     a.line(41,-46,177,-46,150,38,150,38,176)
     h=a.move(lean*.45,lean+math.sin(t*.06)*2)
+    h.tilt=track(t,(122,0),(148,.075),(171,.054))
     h.oval(24,-83,-97,66,39)
     h.oval(48,-74,-13,-46,21)
     h.oval(57,-71,-10,-51,16)
@@ -210,6 +221,8 @@ def insert(b,t):
                 b.box(16,px,py,px+1,py)
     a=b.move(x,y)
     r.seed(42)
+    rim=a.move(0,-50)
+    far(rim,BLOCK,g,f)
     a.box(24,-76,-50,76,0)
     a.box(26,-74,-8,74,-2)
     a.box(21,-74,-48,74,-10)
@@ -223,53 +236,8 @@ def insert(b,t):
     a.oval(18,-47,-114,47,-45)
     a.oval(20,-43,-112,44,-51)
     a.oval(22,-26,-108,39,-74)
-    h=a.move(0,f-54*(1-g))
-    h.poly(48,-52,-99,-26,-145,117,-211,186,-179,172,-113,80,-68,39,-54,-19,-63)
-    h.poly(57,-49,-99,-21,-141,121,-203,153,-116,81,-75,43,-63,-22,-70)
-    h.poly(59,-24,-137,123,-206,140,-166,52,-120,8,-107)
-    h.poly(39,62,-171,171,-249,296,-123,129,-67)
-    h.poly(82,67,-171,178,-245,288,-133,131,-72)
-    h.line(84,76,-176,137,-81,w=6)
-    h.line(107,97,-187,159,-89,w=6)
-    # Separate phalanges curl in succession, then disappear behind the thumb.
-    for i in range(3,-1,-1):
-        j=h.move(-46+24*i,-101+i*3)
-        curl=track(t,(-106+i*2,0),(-93+i*2,1))
-        if i==2:
-            # Nerves: the ring finger taps the block twice while she hesitates.
-            curl-=track(t,(-28,0),(-25,.4),(-22,0),(-19,.4),(-16,0))
-        if i<=1:
-            # Index then middle flatten to push; ring and little finger stay curled around the block.
-            curl-=track(t,(1+2*i,0),(5+2*i,.4),(30,.4),(38,0))
-        u=round(-17*(1-curl))
-        v=round(31+13*curl-i*3)
-        for c,width in [(48,28),(57,24),(59,16)]:
-            j.line(c,9,-17,0,0,u,v-10,u+7+7*curl,v,w=width)
-            j.oval(c,-width//2,-width//2,width//2,width//2)
-        j.line(56,u-9,12,u+5,15,w=2)
-        j.line(60,-5,-9,3,-11,7,-9,w=2)
-        tip=(u+7+round(7*curl),v)
-        if curl<.5:
-            j.oval(61,tip[0]-4,tip[1]-6,tip[0]+3,tip[1]-1)
-            j.line(60,tip[0]-3,tip[1]-6,tip[0]+2,tip[1]-6)
-        elif f>=4:
-            # Pressure pushes blood out of the pads: pale tips while the block is loaded.
-            j.oval(60,tip[0]-4,tip[1]-3,tip[0]+3,tip[1]+3)
-        j.line(60,4,-22,9,-23,15,-22)
-    if f:
-        # Tendons rise along the back of the hand toward the wrist as the press loads.
-        for i in range(1,4):
-            n=round(2+2*f)
-            k=h.move(-46+24*i+28,-101+i*3-28)
-            k.line(59,0,0,n,-round(n*1.3))
-    # The thumb opposes the fingers: open while reaching, closing on the grip, pushing down and in under load.
-    th=h.move(round(5*(1-g))-round(f*.4),round(-4*(1-g))+round(f*.6))
-    th.poly(48,75,-76,52,-43,12,-36,-22,-46,-31,-60,-17,-77,33,-86)
-    th.poly(57,72,-81,47,-48,12,-41,-22,-49,-27,-60,-16,-73,39,-85)
-    th.poly(59,62,-82,26,-63,-21,-56,-20,-67,7,-76)
-    th.oval(60,-21,-68,3,-53)
-    th.line(61,-17,-64,-3,-66,w=2)
-    th.line(56,13,-69,18,-55,17,-50,w=2)
+    taps=track(t,(-28,0),(-26,11),(-22,0),(-20,11),(-16,0))
+    near(rim,BLOCK,finger_curls(t),f,taps)
 
 
 def paint(plan,s,coords,rough):
