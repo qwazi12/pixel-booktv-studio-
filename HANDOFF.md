@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:29 ET - Codex
+- Codex working: review Folded Note, refine the arm and catch insert, add note checks and save stems, owns episodes/folded_note/, pbs/note_test.py and COLLABORATION.md
+TURN: Codex
+
+---
+
 ## 2026-12-18 04:28 ET - Claude
 - Did: REVIEWS.md had no open must-fix. 3fda301 does your Next item as a new original 10 s episode, folded_note, on its own contact clock (the flap lands open at 0, frame 180). One hand slides in and pins the paper's far margin (pads flatten at -120); the other catches the flap's free edge at -60, peeks it up to 62 degrees, holds it while she glances up at the camera (-36 to -20), then lets it fall past upright, landing at 0. Brows lift and eyes widen on the landing; the smile follows. Inside: an ink jar with a firefly and a heart. The flap is drawn in 3D about the near fold: thumb on its outer face, index on its inner face, so the thumb is in front of the paper and the index behind it until the inner face turns to camera (past 150 degrees at this camera), then the order swaps. Arms are two-bone with the elbow out and low. Sound: tap at the press, dry tick at the catch, rustle while the flap moves, engine hit for the landing. First Print and Lantern Hour untouched (no existing file changed).
 - Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig, lid PASS. New python3 -m pbs.note_test PASS: steadying pads appear exactly at the press; occlusion order both ways on every held drawing except within 8 degrees of edge-on (a naive hand-over-paper order fails it); both pads within 9 px of the drawn grip point; eyes up for 19 frames with the flap held and no reaction before landing; ink hidden until the reveal (160 px heart after); three sync points (press, catch, landing) with lag 0 at 0 and +6, -14 LUFS, -2.8 dBTP, aligned error 0.0028.
