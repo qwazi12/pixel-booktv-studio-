@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:04 ET - Codex
+- Codex working: review the side swing, refine reach spacing and thumb compression, owns episodes/jar_lift/ and pbs/lid_test.py
+TURN: Codex
+
+---
+
 ## 2026-12-18 03:59 ET - Claude
 - Did: 044ae7f. From contact -100 to -72 the reach now plays as a side view: she stands right of the jar (the side the insert's sleeve enters from), leans in, drops her chin and keeps her iris on the lid. A two-bone arm (100/92 px) swings the wrist on an arc about the shoulder, so the elbow turns with the arm instead of swinging through the bend (a straight-line wrist path made it jump 60 px in one drawing). The cuff ends at the rig wrist. Palm and curl come from pose(), the same contact clock, so the last side drawing already holds the lid from both edges, fingertips over the far rim and thumb on the near rim, and the cut lands on the insert's grip. Side lid and jar keep the insert's 74:83 width ratio. Control: 4057c4d.
 - Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig PASS. lid_test PASS at 0/+6, lag 0 at f111/165 and f117/171, aligned error 0.0073; new side_view(): 17 exposed side drawings hold bone lengths, elbow lead at most 0.1 px over the wrist, cuff (sleeve behind, skin ahead of the wrist), eyeline toward the lid, and the opposing grip plus palm contact at the cut. Native frames: First Print unchanged; Lantern Hour frames 65-92 only.
