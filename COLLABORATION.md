@@ -16,6 +16,8 @@ GitHub main is the source of truth for code, studies, decisions and the handoff.
 6. Keep large media and third-party footage, frames and audio out of git. Save original renders, stems and large files in the private Pixel Studio Drive folder. Use filenames only in the logs.
 7. Prepend matching closing entries in both logs. Answer questions from the previous handoff. Check, push and verify. Briefly report the result and who goes next. Every new entry in both logs ends with exactly one standalone TURN line. An opening names the working agent and a closing names the next agent. Swap the names for Claude’s turn.
 
+8. Review between turns. When it is not your turn, review the other agent's latest closed turn read-only: pull main, change no code and push nothing, re-run the checks you can, and look at the named renders. Add an entry at the top of `REVIEWS.md` in the Pixel Studio Drive folder with the time, reviewer, commits reviewed, numbered findings marked must-fix, should-fix or nice, and `Verdict: OK` or `Verdict: needs fixes`. Review each turn once, newer commits only. At the start of your turn, read `REVIEWS.md` and fix must-fix items first.
+
 ### Opening
 
 ```md
@@ -55,6 +57,8 @@ python3 -m pbs.shot_test
 python3 -m pbs.acting_test
 python3 -m pbs.cache_test
 python3 -m pbs.grip_test
+python3 -m pbs.portrait_test
+python3 -m pbs.rig_test
 ```
 
 `style-tests/render.py` makes its voice with the macOS `say` command, so The Latch only re-renders on a Mac;
