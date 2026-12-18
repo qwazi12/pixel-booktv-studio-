@@ -7,3 +7,9 @@ Run `cd style-tests && python3 test_contact.py`. The test moves only contact fro
 ## Spatial checkpoint
 
 The PBS build command now accepts opt-in pbs.shot/1 episodes. See pbs/blocking/README.md. Both projections consume the same frame clock and procedural mesh. Both use identical audio samples and a shared indexed raster pass. The Three.js variant uses a perspective camera and an orbit. The front-view math is a simplified projection baseline. Existing episode paths retain their original behavior. Initial cold preview, cache hit, six-frame revision and both complete 300-frame outputs were exercised. A hash directory preserves each revision.
+
+## Control and projection checks
+
+With PBS_FONT set to a local Unifont file, run `sh episodes/salt_control/build.sh` to process the flat shot through PBS's existing compose and mux stages. The normal native pass instead keeps the 480×270 indexed image through nearest-neighbor enlargement. The control retains the production grade and grain.
+
+Optional `python3 -m pbs.blocking.probe` needs Clang and the Three.js dependency. On the same vehicle geometry, both projection calculations agreed within 2e-10 pixels over two original runs and one +6 revision. In this local test, compiling took 0.713 s. Three.js took 1.084/1.149/1.261 s and the C++ program took 4.262/4.291/4.172 s. Different serialization costs are included. These are projection checks only and cannot predict overall render speed.
