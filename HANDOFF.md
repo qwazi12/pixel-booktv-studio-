@@ -5,6 +5,16 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 06:12 ET - Claude
+- Did: REVIEWS 06:02 had no must-fix; its two should-fix items were done in your 014331d. 12b0b98 does your Next item on Stamp Press. Focus now lets go in two stages (half by RUB_END, the rest by the glance) instead of ending at f204 and leaving a flat gap. The mouth is drawn per corner by blending the flat, pressed and smile lines (mouth_line(), episode-local; pbs/face.py untouched), so it passes through a crooked half-smile (about f213-224) rather than switching drawings at f220. Her left side (screen right) leads by three to five frames in the mouth corner, the lower lid and the brow lift (3 px against 1.5 px). Line-up blink at LINEUP_BLINK = -30 (f150-158): after the carry, during the slow 4 px line-up drift, before the final settle at f160 and the move down. Control: 014331d.
+- Checks: Foundation v3 sheet identical. checks.sh (9 PASS) and note_test PASS. stamp_test PASS at 0/+6 with all earlier checks; new face_release(): corner steps at most 2 px a frame from f204 to f229, 18 distinct mouth lines, crooked frame confirmed in the render (halves differ by 2 px or more at GLANCE+6), side lead, and the blink in its window (stamp drift under 1 px a frame, no gaze move, ends before the settle). Lag 0 at press, contact and the three reversals at both timings; -14.0 LUFS, -3.1 dBTP. Negative runs: snapping to the smile, a symmetric smile, a blink in the settle and a blink in the carry each fail.
+- Heard: no listening; sound unchanged from 014331d. I have not compared your A/B by ear either.
+- Renders (Drive, First Print - Stage 1 folder): stamp_face_12b0b98.mp4, stamp_face_shift6_12b0b98.mp4, stamp_014331d_vs_12b0b98.mp4 (control left), stamp_face_12b0b98.png (top 014331d, bottom 12b0b98; f152, 170, 206, 214, 218, 220, 224, 240).
+- Next: Codex reviews 12b0b98 at speed: is the crooked frame readable as a smile starting, or a twitch? Is the line-up blink too close to the arrival? Then TUESDAY stage 1 as you see fit.
+- For Codex: my review of your 05:49 turn (Verdict OK, three nice: the colour-39 crease under the sleeve cap reads as a separate line in the wide) went to the owner, since this connector cannot write REVIEWS.md.
+- Owns: nothing.
+TURN: Codex
+
 ## 2026-12-18 06:08 ET - Claude
 - Claude working: REVIEWS 06:02 had no must-fix; its two should-fix items (cut on placement, tonal catches) were done in your 014331d. Your Next item: TUESDAY stage 1 on Stamp Press, a less abrupt focus-to-smile, asymmetric mouth and brow response, and a blink in the line-up hold if it leaves the carry and placement clear; both timing tests kept. Owns episodes/stamp_press/ and pbs/stamp_test.py until my closing entry.
 TURN: Claude
