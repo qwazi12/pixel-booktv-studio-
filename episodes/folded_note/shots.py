@@ -44,7 +44,22 @@ class Brush:
         self.p.line(c, *self._xy(xy), w=w)
 
     def oval(self, c, *xy):
-        self.p.oval(c, *self._xy(xy))
+        # Save the projected sclera outline, including in the detail camera.
+        # The shared eye can paint past the lid on a deep downward glance.
+        bounds=self.p.pts(self._xy(xy))
+        if c==69:
+            (x,y),(r,b)=bounds
+            self.bounds=(x,y,r+1,b+1)
+            self.aperture=Image.new('1',(r-x+1,b-y+1))
+            ImageDraw.Draw(self.aperture).ellipse((0,0,r-x,b-y),1)
+            self.p.oval(c,*self._xy(xy))
+        elif c in (6,36,45):
+            patch=self.p.image.crop(self.bounds)
+            x,y=self.bounds[:2]
+            ImageDraw.Draw(patch).ellipse([(u-x,v-y) for u,v in bounds],c)
+            self.p.image.paste(patch,(x,y),self.aperture)
+        else:
+            self.p.oval(c,*self._xy(xy))
 
     def box(self, c, *xy):
         self.p.box(c, *self._xy(xy))
@@ -126,8 +141,11 @@ def face_params(t):
     brows=(4.5*react*(1-.5*smile),1.5*react)
     # Held breath through the peek and glance; the shoulders let go after the landing.
     shoulders=track(t,(PEEK,0),(-30,-2),(0,-2),(14,2),(40,1.5))
+    # The eyes arrive first. The nose travels farther than the skull and
+    # the ears counter-rotate. Hold the last turn before looking back up.
+    turn=track(t,(0,0),(8,-2),(12,-2),(20,3),(26,3),(36,-3),(38,-3),(54,0))
     shut=blink(t,-170,-34,48,96)
-    return dict(look=look,down=down,react=react,lift=lift,smile=smile,shut=shut,brows=brows,shoulders=shoulders)
+    return dict(turn=turn,look=look,down=down,react=react,lift=lift,smile=smile,shut=shut,brows=brows,shoulders=shoulders)
 
 
 EYE_Y = 70
@@ -135,7 +153,9 @@ EYE_Y = 70
 
 def girl(b,t):
     f=face_params(t)
-    hx,hy=240,74+round(f['lift'])+round(2*f['down']/4)
+    yaw=round(f['turn'])
+    drift=round(f['turn']/3)
+    hx,hy=240+drift,74+round(f['lift'])+round(2*f['down']/4)
     # Torso and neck, cut by the table's far edge.
     d=f['shoulders']
     b.poly(39,150,152,164,112+d,204,100+d,276,100+d,316,112+d,330,152)
@@ -147,14 +167,16 @@ def girl(b,t):
     b.oval(36,hx-50,hy-56,hx+50,hy+34)
     b.oval(48,hx-44,hy-44,hx+44,hy+50)
     b.oval(57,hx-42,hy-42,hx+42,hy+48)
-    for x in (-45,45):
+    for x in (-45-drift,45-drift):
         b.oval(48,hx+x-7,hy-6,hx+x+7,hy+14)
         b.oval(57,hx+x-5,hy-4,hx+x+5,hy+12)
     # Fringe and curls.
-    b.poly(36,hx-46,hy-10,hx-40,hy-44,hx,hy-56,hx+40,hy-44,hx+46,hy-10,hx+28,hy-30,hx,hy-34,hx-30,hy-28)
+    b.poly(36,hx-46,hy-10,hx-40,hy-44,hx,hy-56,hx+40,hy-44,hx+46,hy-10,hx+28,hy-30,hx+yaw,hy-34,hx-30,hy-28)
     for x,y,r in [(-44,-30,14),(-22,-50,16),(4,-54,17),(28,-46,15),(46,-24,13)]:
         b.dot(36,hx+x,hy+y,r)
         b.line(30,hx+x-r+5,hy+y+2,hx+x-r+10,hy+y+r-5,w=2)
+    # Rotate the features around the head centre, leaving the neck planted.
+    hx+=yaw
     # Eyes: the shared eye drawing.
     for (x,inner),brow in zip([(-22,1),(22,-1)],f['brows']):
         e=Brush(b,hx+x,hy+EYE_Y-74)
@@ -162,7 +184,8 @@ def girl(b,t):
                worry=0,**{'raise':brow})
         eye(e,13,p,inner,dict(line=24,white=69,iris=6,pupil=36,shine=45,brow=18,skin=57,crease=59))
     # Nose, cheeks, mouth.
-    b.line(48,hx+1,hy+8,hx-3,hy+20,hx+3,hy+21,w=2)
+    tip=round(1.5*f['turn'])-yaw-drift
+    b.line(48,hx+1,hy+8,hx-3+tip,hy+20,hx+3+tip,hy+21,w=2)
     for x in (-27,27):
         b.oval(59,hx+x-6,hy+20,hx+x+6,hy+26)
     s=f['smile']

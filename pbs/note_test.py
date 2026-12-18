@@ -73,6 +73,28 @@ def glance():
     return len(up)
 
 
+def eye_contact():
+    """Check the actual eye pigment against the lids, including partial blinks."""
+    for t in range(-186,120):
+        f=face_params(t)
+        y=shots.EYE_Y+round(f['lift'])+round(f['down']/2)
+        h=round(10*(1+.25*f['react'])*(1-f['shut']))
+        lower=round(h*(1-.75*(.1+.35*f['smile'])))
+        a=drawn(t)
+        for x in (218,262):
+            cheek=a[y+lower+1:y+18,x-13:x+14]
+            assert not np.isin(cheek,[6,36,45]).any(),(t,x,lower)
+    # Read the nose tip from the drawing. It follows each eye shift on
+    # the actual two-frame exposure grid, then returns to centre.
+    def nose(t):
+        a=drawn(t)[95:99,226:255]
+        return int(np.where(a==48)[1].max())+226
+    tip=[nose(t) for t in range(0,58,2)]
+    assert tip[4]==tip[6]<tip[10]==tip[13],tip
+    assert tip[13]>tip[18]==tip[19]<tip[27]==tip[0],tip
+    assert max(abs(i-j) for i,j in zip(tip,tip[1:]))<=3,tip
+
+
 def reaction():
     """After the landing she reads before she reacts: her eyes hold on the jar (left), jump to the heart
     (right), then to the writing (left), each a short move between holds; the smile starts only once her eyes
@@ -171,6 +193,7 @@ if __name__=='__main__':
     contact_and_occlusion()
     up=glance()
     heart=flap_reveal()
+    eye_contact()
     brow_rows=reaction()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
