@@ -81,6 +81,9 @@ def glow(b,x,y,t):
     a.line(75,-1,-3,-5,-wing-3,0,-4,5,-wing-3,2,-3)
 
 
+EYE_Y=24
+
+
 def glance(b,t):
     back=t>0
     h=b.move(*head(t))
@@ -111,7 +114,7 @@ def glance(b,t):
         look=track(t,(-122,4),(-117,-8))
         down=track(t,(-122,0),(-117,4))
     for x,inner in [(-88,1),(24,-1)]:
-        e=h.move(x,24)
+        e=h.move(x,EYE_Y)
         e.oval(59,-27,22,24,33)
         p=dict(open=1.18*(1-blink(t,-151,111)),squint=.12,look=look,look_y=down,
                worry=2 if not back else 0,**{'raise':3 if back else 0})
@@ -149,7 +152,7 @@ def eyeline(t):
     fx,fy=fly_return(t-3)
     hx,hy=head(t)
     look=max(-8,min(4,(fx-(hx-32))/20))
-    down=max(-3,min(4,(fy-(hy+51))/15))
+    down=max(-3,min(4,(fy-(hy+EYE_Y))/15))
     return look,down
 
 
@@ -212,11 +215,11 @@ def pickup(b,t):
         rim.line(20,i,v,i,v+7)
         rim.line(23,i+2,v,i+2,v+5)
     rim.line(75,-52,-9,-23,-13,14,-13,w=2)
-    opposing_thumb(hand,load,palm,u)
+    opposing_thumb(hand,load,palm,u,t)
     near(hand,LID,curls,load,palm=palm)
 
 
-def opposing_thumb(hand,load,palm,u):
+def opposing_thumb(hand,load,palm,u,frame):
     """The thumb holds the lid's far right edge against the fingers. It runs down the outside of the
     rolled side, and its pad shows more and flattens harder as the lid rises and takes its weight."""
     t=hand.move(0,load-54*(1-palm))
@@ -226,16 +229,25 @@ def opposing_thumb(hand,load,palm,u):
         t.oval(57,65,-26,81,4)
         t.line(60,78,-12,78,-4,w=2)
         return
-    squash=min(3,load//2)
-    reach=round(10+8*u)
+    # Unfold from the tucked pose. Keep the outside edge against the rolled lip.
+    opened=track(palm,(.5,0),(.96,1))
+    # Break the seal, rebound under the smaller carrying load, compress again on landing.
+    pressure=track(frame,(-70,0),(-62,2),(-58,2),(-54,5),(-51,5),
+                   (-43,2),(-5,2),(3,5),(10,0))
+    squash=round(pressure)
+    reach=round(-3+opened*(13+8*u))
+    tip=round(73+9*opened)
     # Root inside the palm's edge, so the thumb grows out of the hand rather than beside it.
     # Same skin and edge colours as the fingers (grip.near): edge 48, fill 57.
-    t.line(48,62,-52,76,-24,82,reach-4,w=24)
-    t.line(57,64,-50,77,-23,82,reach-5,w=19)
+    t.line(48,62,-52,76,-24,tip,reach-4,w=24)
+    t.line(57,64,-50,77,-23,tip,reach-5,w=19)
     # Pad: pressed against the rim edge, wider than tall once loaded.
-    t.oval(48,71-squash,reach-9,96+squash,reach+9-squash)
-    t.oval(57,73-squash,reach-7,94+squash,reach+6-squash)
-    t.oval(60,80,reach-4,88,reach)
+    left=round(63+8*opened)-squash
+    right=round(83+13*opened)+squash//2
+    t.oval(48,left,reach-9,right,reach+9-squash)
+    t.oval(57,left+2,reach-7,right-2,reach+6-squash)
+    # The pale contact patch spreads along the rim rather than following the nail.
+    t.oval(61 if squash>=4 else 60,tip-3-squash,reach-5,tip+6+squash,reach-squash//2)
     t.line(60,78,-12,78,-4,w=2)
 
 

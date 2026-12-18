@@ -79,15 +79,32 @@ def gaze_test(at):
     """Measure highlights and mouth on the final native grid, including the +6 cut."""
     eyes={}
     mouth={}
-    for t in range(-140,-110):
-        a=np.asarray(at(t))
-        patch=a[62:77,225:264]
-        assert np.array_equal(patch,np.asarray(at(t,201))[62:77,225:264]),t
-        dots=np.argwhere(patch==45)
+    from unittest.mock import patch
+
+    def features(t,contact):
+        # Capture actual socket and mouth origins, then inspect the final pixels, including occlusion.
+        with patch.object(shots,'reach_eye',wraps=shots.reach_eye) as eye_draw, \
+             patch.object(shots,'mouth',wraps=shots.mouth) as lip_draw:
+            frame=np.asarray(at(t,contact))
+        dots=[]
+        for call in eye_draw.call_args_list:
+            e=call.args[0]
+            x,y=round(e.x),round(e.y)
+            points=np.argwhere(frame[y-4:y+5,x-5:x+6]==45)
+            assert len(points)==1,(t,x,y)
+            dots.append(points[0]+[y-4,x-5])
         assert len(dots)==2,t
-        eyes[t]=dots[dots[:,1].argsort()]
+        h=lip_draw.call_args.args[0]
+        x,y=h.move(12,42).pts((0,0))[0]
+        lips=np.argwhere(frame[y-3:y+4,x-6:x+7]==24)
+        assert len(lips)>0,t
+        return np.array(dots),lips.mean(axis=0)+[y-3,x-6]
+
+    for t in range(-140,-110):
+        eyes[t],mouth[t]=features(t,195)
+        delayed,lips=features(t,201)
+        assert np.array_equal(eyes[t],delayed) and np.array_equal(mouth[t],lips),t
         assert 16<=np.diff(eyes[t][:,1])[0]<=19,t
-        mouth[t]=np.argwhere(a[77:89,234:255]==24).mean(axis=0)
     # Down and left before the wrist leaves rest, without dragging the whole face.
     assert np.all(eyes[-138]-eyes[-140]==[2,-3])
     assert np.array_equal(mouth[-136],mouth[-140])

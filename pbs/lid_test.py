@@ -6,7 +6,7 @@ import numpy as np
 import soundfile as sf
 from PIL import Image
 from scipy.signal import correlate
-from episodes.jar_lift.shots import Pen, pickup, pose, fly_insert, fly_return, eyeline, head
+from episodes.jar_lift.shots import Pen, pickup, pose, fly_insert, fly_return, eyeline, head, glance, EYE_Y
 from pbs.acting import drawing_time
 from pbs.grip import joints, LID
 from pbs.shot_test import build
@@ -48,6 +48,20 @@ def thumb():
     return sizes
 
 
+def pressure_test():
+    """Measure the exposed pad, not the authored pressure curve."""
+    widths={}
+    for t in (-66,-54,-51,-40,3,10):
+        x,y,*_=pose(t)
+        b=Pen(Image.new('L',(480,270)))
+        pickup(b,t)
+        pad=np.asarray(b.image)[y-5:y+39,x+73:x+110]
+        widths[t]=int(np.where(np.isin(pad,[48,57,60,61]))[1].max()+1)
+        assert ((pad==61).sum()>=40)==(t in (-54,-51,3)),t
+    assert widths[-54]==widths[-51]>widths[-66]
+    assert widths[-40]<widths[-54] and widths[3]>widths[10]
+
+
 def firefly():
     """One flight across the return cut: it leaves the insert through the top, still climbing left,
     and enters her close-up from the bottom on the same heading. Her eyes follow it a few frames late."""
@@ -64,7 +78,19 @@ def firefly():
         fx,fy=fly_return(t-3)
         hx,hy=head(t)
         assert (fx<hx-32)==(look<0),(t,look)
-        assert abs(down-max(-3,min(4,(fy-(hy+51))/15)))<1e-9
+        if 111<=t<120:  # blink covers the highlight
+            continue
+        b=Pen(Image.new('L',(480,270)))
+        glance(b,t)
+        for offset in (-88,24):
+            x,y=round(hx)+offset,round(hy)+EYE_Y
+            socket=np.asarray(b.image)[y-15:y+16,x-25:x+26]
+            # Highlight centre sits 2.5 px right and 1.5 px above the gaze point.
+            dots=np.argwhere(socket==45)
+            assert len(dots)>0,t
+            dy,dx=dots.mean(axis=0)-[13.5,27.5]
+            assert abs(dy-np.clip((fy-y)/15,-3,4))<.6,(t,dy)
+            assert abs(dx-np.clip((fx-hx+32)/20,-8,4))<.6,(t,dx)
 
 
 def check(shift):
@@ -96,6 +122,7 @@ def check(shift):
 if __name__=='__main__':
     pads()
     sizes=thumb()
+    pressure_test()
     firefly()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
