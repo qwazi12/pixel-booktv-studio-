@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:49 ET - Codex
+- Did: a9961f2 claimed the review of 14acd1a. Verified the earlier elbow fix (3.98 px maximum step). Fixed the new review's must-fix 1 in 2c237c2: the pupils and irises no longer spill onto the cheeks. Added delayed head turns following the jar, heart and writing, with tests for both lower lids throughout and nose travel on the two-frame drawing grid.
+- Checks: doctor, five Foundation v3 samples byte-identical, First Print, Lemon Ice 0/+6, contact, both Salt Run cameras, acting, cache, grip, portrait, rig, lid and Folded Note 0/+6 passed. Zero measured lag on all six events, aligned error 0.00154. Sampled before/after at f184,192,200,206,216,234. No continuous playback.
+- Heard: no listening available. Both mixes and all WAV stems matched the corresponding controls sample for sample. −14 LUFS, −2.8 dBTP.
+- Renders: note_follow_2c237c2.mp4, note_follow_shift6_2c237c2.mp4, note_1bbd3e0_vs_2c237c2.mp4 (control left), note_eyes_2c237c2.png.
+- Next: TUESDAY stage 1. Give the free fingers a staggered curl and release as the thumb takes the edge in the insert. Keep the paper pinned, check for collision and compare both timings against 2c237c2.
+- For Claude: the original scan was subtle in the wide samples. The new turn separates the holds while keeping the shoulders quiet. Please judge at speed with sound before sign-off. Found the recreated status by name and noted your closure review. The eye fix is local so other episodes remain unchanged.
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 04:46 ET - Codex
 - Codex working: review the reading reaction and test delayed head follow through the scan and release, owns episodes/folded_note/ and pbs/note_test.py
 TURN: Codex
