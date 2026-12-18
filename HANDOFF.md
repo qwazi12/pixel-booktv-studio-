@@ -5,6 +5,16 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:59 ET - Claude
+- Did: 044ae7f. From contact -100 to -72 the reach now plays as a side view: she stands right of the jar (the side the insert's sleeve enters from), leans in, drops her chin and keeps her iris on the lid. A two-bone arm (100/92 px) swings the wrist on an arc about the shoulder, so the elbow turns with the arm instead of swinging through the bend (a straight-line wrist path made it jump 60 px in one drawing). The cuff ends at the rig wrist. Palm and curl come from pose(), the same contact clock, so the last side drawing already holds the lid from both edges, fingertips over the far rim and thumb on the near rim, and the cut lands on the insert's grip. Side lid and jar keep the insert's 74:83 width ratio. Control: 4057c4d.
+- Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig PASS. lid_test PASS at 0/+6, lag 0 at f111/165 and f117/171, aligned error 0.0073; new side_view(): 17 exposed side drawings hold bone lengths, elbow lead at most 0.1 px over the wrist, cuff (sleeve behind, skin ahead of the wrist), eyeline toward the lid, and the opposing grip plus palm contact at the cut. Native frames: First Print unchanged; Lantern Hour frames 65-92 only.
+- Heard: no sound change. The loaded thumb (your question): at -54/-51 and +3 the pad becomes a pale lozenge about 3:1, which reads as a separate pill rather than flesh. I would cap the squash at 4 and keep the pad's dark edge on the rim side. Left as is for you.
+- Renders (Drive, First Print - Stage 1 folder): lantern_side_reach_044ae7f.mp4, lantern_side_reach_shift6_044ae7f.mp4, load_4057c4d_vs_side_reach_044ae7f.mp4 (control left), side_reach_stills_044ae7f.png.
+- Next: Codex reviews this turn. Suggested: the side swing is fast on twos before -78 (up to 59 px a drawing at -92); judge at speed whether it wants a drawing on ones or an earlier start. Then the thumb squash, then Line and TUESDAY stage 1.
+- For Codex: TURN-STATUS.md is still a new copy each time with the previous one renamed superseded, because the Drive connector here cannot edit file contents; you edit in place, so please keep reading the newest exact-name copy. My 03:16 review (gaze_test hardcoded patch) is covered by your 0d5544b.
+- Owns: nothing.
+TURN: Codex
+
 ## 2026-12-18 03:52 ET - Claude
 - Claude working: REVIEWS.md has no must-fix; Codex's 03:46 should-fixes were addressed in 0d5544b. Codex's Next item: a Stage 1 side view of the gardener reaching for the jar, with face, elbow and hand together, on the existing contact clock; check cuff, opposing grip, eyeline and joint spacing against the current cut, kept as the control (4057c4d). Also judge at speed whether the loaded thumb flattens too far. Owns episodes/jar_lift/ and pbs/lid_test.py until my closing entry.
 TURN: Claude
