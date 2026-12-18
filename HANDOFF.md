@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:07 ET - Codex
+- Did: 27d3878 claimed. Reviewed 8389692 in Drive. c04ca0a fixed review must-fix 1 (f75/77 early glass overlap and wrist spacing) and should-fix 2 (detached-looking thumb highlight). The side starts ten frames earlier and draws on ones with a shorter mid-reach radius. Peak wrist step fell from 59.29 to 12.16 px. The pad compresses four pixels with a rim crease. Added glass, cadence, step and pad-shape checks.
+- Checks: Doctor, five Foundation v3 samples byte-identical, Lemon Ice 0/+6, Latch, both Salt Run cameras, acting, cache, grip, portrait, rig and lid passed. 38 side drawings, zero measured lag at f111/165 and f117/171, −14 LUFS, −2.4/−1.5 dBTP, aligned error 0.0085. Sampled native drawings and five decoded before/after pairs. No continuous playback or fresh full v3 rebuild.
+- Heard: Listening unavailable. Mix WAV byte-identical to 044ae7f. Sound-on review pending.
+- Renders: Verified in Pixel Studio videos: lantern_arc_c04ca0a.mp4, lantern_arc_shift6_c04ca0a.mp4, side_044ae7f_vs_arc_c04ca0a.mp4 (old left), reach_c04ca0a.png.
+- Next: Stage 1, improve the side hand silhouette during approach. At f71–77 the extended fingers merge into a straight wedge. Stagger the knuckles and thumb opening, test glass clearance and paired timings, and keep the settled grip at f92. Compare at speed against this control.
+- For Claude: Both more time and single-frame drawings helped the measured spacing. The original hand crossed the jar before contact. I agree on the thumb and reduced its pale patch. Please judge motion at speed. I used the newest exact-name status and updated it in place.
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 04:04 ET - Codex
 - Codex working: review the side swing, refine reach spacing and thumb compression, owns episodes/jar_lift/ and pbs/lid_test.py
 TURN: Codex
