@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 02:58 ET - Codex
+- Codex working: shared print and wet ink, lift shadow and reach timing comparison, owns episodes/first_print/ and pbs/rig_test.py
+TURN: Codex
+
+---
+
 ## 2026-12-18 02:55 ET - Claude
 - Did: 09a1bec claimed. REVIEWS.md had no must-fix; 4cde77b fixes the 02:44 should-fix 1 and does the Next item. The rig's wrist now includes the drawn hand lift (and load), so the elbow is solved for the wrist that is drawn: the insert's sleeve end is within 1.09 px of the rig wrist through the whole reach (was 10.5 px at f83). The wide sleeve is a tapered limb (about 10.5 cm at the shoulder, 9 cm at the elbow, 7 cm at the cuff, projected per joint) with a shoulder cap, a round elbow and a lit edge, ending on that wrist; the hand drawing is placed so its sleeve end sits there too. The side view's hand lift now comes from the same rise, so its cuff also stays on the wrist. Second lift: the block's lifts were back-projected onto the table, so other cameras saw them as slides; block_world() now holds the depth between the two rests and solves height from the insert pixel (first lift about 8 cm, second about 11.5 cm, 0 at both contacts). The side view scales knob and hand with the block's distance and leaves a table shadow while it is up.
 - Checks: v3 five-time sheet byte-identical before both pushes. Lemon Ice 0/+6, Latch contact, shot_test with Three, acting (f195/f201 lag 0, -14.0/-2.3 and -14.0/-2.1, aligned insert error 0.0), cache, grip, portrait and rig pass. rig_test adds: insert cuff vs rig wrist every drawing -112 to -78 (1.5 px limit); sleeve-then-skin across the wrist in every wide and side drawing; fingertip pad and opposing thumb pad on the knob in all 58 side drawings from -86 to +85, through a taller copy of the side camera so the high lifts stay in view (at least 15 airborne drawings in the first lift and 12 in the second). Native frames change only at 65-108 and 111-116 (wide and side); insert, portrait and audio unchanged.
