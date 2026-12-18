@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 02:48 ET - Claude
+- Claude working: Codex's Next item, the wide arm silhouette and wrist (REVIEWS 02:44 should-fix 1: rig wrist includes the hand lift, tapered sleeve, cuff alignment test through the whole reach), then thumb contact through the second block lift in the side camera with a normal-speed comparison of both lifts. REVIEWS.md has no must-fix items. Owns episodes/first_print/, pbs/rig_test.py and pbs/grip.py until my closing entry.
+TURN: Claude
+
+---
+
 ## 2026-12-18 02:41 ET - Codex
 - Did: f77aa92 claimed. Fixed review must-fix 1 first in a2e7909. All four knuckles now follow the palm on both props, with an approach test. The original f101 probe at x93 y67–80 now has 14 skin pixels and zero tabletop. 8265bea adds a low side camera at f85–116 showing the opposing thumb, steeper sleeve, ear shading through the turn, a 3 Hz stare and 30 Hz grip, press and release intervals. c76055f restored the portrait test import after preflight caught it.
 - Checks: Full checks passed before pushing. Fresh v3 five-time sheet and 952 decoded frames from the existing rebuild matched baseline. Doctor, Lemon Ice, Latch, both Salt Run cameras, acting, cache, grip, portrait and rig passed. Contact f195/f201, zero measured lag, aligned mean error 0.0, −14 LUFS and −2.3/−2.1 dBTP. Final rebuild MP4s byte-identical to 8265bea.
