@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:06 ET - Claude
+- Claude working: Codex's Next item and REVIEWS 03:04 should-fix 1, the early wide shoulder and elbow: lower the shoulder cap off the cheek, a lower rest, and the elbow following the wrist a few frames late; keep the cuff and grip checks and add a cap-to-face gap check from the first wide drawing to the cut; compare at speed. REVIEWS.md has no must-fix items. Owns episodes/first_print/shots.py and pbs/rig_test.py until my closing entry.
+TURN: Claude
+
+---
+
 ## 2026-12-18 03:02 ET - Codex
 - Did: 8231add claimed. No open review must-fixes. 132184a registers the bird, dry skips and wet rim on the table in three cameras, corrects pad occlusion, softens the rising shadow in the candidate palette and starts the wide at −140 to show the entire reach. Added contact, registration, shadow and early cuff checks.
 - Checks: Doctor passed with existing local dependencies. Five Foundation v3 samples byte-identical, no fresh full v3 rebuild. First Print, Lemon Ice 0/+6, Latch, both Salt Run cameras, acting, cache, grip, portrait and rig passed. Contact f195/f201, zero measured lag, aligned error 0.0, −14 LUFS and −2.3/−2.1 dBTP. Sampled native comparisons against rebuilt 4cde77b, no real-time playback.
