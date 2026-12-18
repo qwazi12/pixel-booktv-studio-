@@ -69,6 +69,8 @@ def build(ep,mode='flat',preview=False,shift=0):
     action=validate(plan)
     dependencies=[ROOT/'pbs/shot_audio.py',ep.dir/'shots.py',Path(__file__),ROOT/'pbs/events.py',ROOT/'pbs/engine/palette_candidate.py',
                   ROOT/'pbs/engine/palette.py',ROOT/'pbs/stages/mux.py',ROOT/'pbs/engine/motion.py']
+    if plan.get('acting'):
+        dependencies.append(ROOT/'pbs/acting.py')
     if mode=='three':
         dependencies+=[ROOT/'pbs/blocking/camera.cjs',Path(os.environ.get('PBS_THREE',ROOT/'build/three/package/build/three.cjs'))]
     h=hashlib.sha256(json.dumps([plan,mode,preview],sort_keys=True).encode())
