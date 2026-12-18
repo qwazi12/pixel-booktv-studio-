@@ -58,7 +58,7 @@ def main(argv=None):
     ep = Episode(a.episode, a.build_dir)
     if a.cmd == 'build' and ep.cfg.get('format') == 'pbs.shot/1':
         from pbs.shot import build
-        if a.stages != ','.join(STAGES):
+        if a.stages != ','.join(STAGES[:-1]):   # the default build (captions are opt-in)
             ap.error('shot plans use a complete shot build')
         return build(ep,a.blocking,a.preview,a.contact_shift)
     if a.cmd == 'build' and (a.preview or a.contact_shift or a.blocking!='flat'):
