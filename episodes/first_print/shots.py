@@ -126,7 +126,93 @@ class Bent:
         self.b.box(c,*xy)
 
 
-def portrait(b, t):
+def quarter_head(h):
+    """Right-facing return, with a broad near cheek and narrow far temple."""
+    h.oval(24,-85,-101,60,40)
+    h.poly(46,-58,-35,32,-61,60,-37,66,-17,63,7,65,21,53,44,37,65,21,68,-27,49,-57,18)
+    h.poly(56,-54,-34,31,-59,57,-36,63,-17,60,7,62,20,51,42,35,62,22,65,-24,46,-54,17)
+    h.poly(57,-37,-35,48,-40,61,-15,59,9,61,19,48,41,34,60,20,60,-19,34,-33,13)
+    h.poly(59,52,-34,63,-17,60,7,62,20,49,42,35,58,44,34,46,13)
+    h.line(60,59,-25,63,-16,61,7,63,19,54,36,w=2)
+    h.poly(48,-56,8,-24,-23,-10,-17,14,-26,26,-21,43,-33,60,-27,44,-58,-56,-51)
+    # Keep the stud from the opening portrait.
+    h.oval(46,-70,-12,-42,23)
+    h.oval(57,-68,-10,-44,20)
+    h.poly(49,-64,6,-64,-3,-59,-6,-50,-2,-48,8,-56,13,-54,4,-59,1)
+    h.line(59,-66,4,-65,-4,-59,-8,-53,-7,w=2)
+    h.oval(21,-61,13,-52,22)
+    h.oval(23,-60,13,-53,20)
+    h.line(69,-56,14,-54,16,w=2)
+    for x,y,r in [(-70,-33,21),(-64,-62,30),(-38,-81,31),(-4,-84,33),
+                  (28,-75,32),(49,-54,23),(-33,-47,23),(-5,-53,25),(23,-53,23)]:
+        h.oval(24,x-r,y-r,x+r,y+r)
+        h.oval(31,x-r+3,y-r+3,x+r-5,y+r-10)
+        h.line(129,x-r+6,y-6,x-r+11,y-r+11,x-3,y-r+5,w=2)
+        if x>20:
+            h.line(23,x+6,y-r+1,x+r-5,y-r//2,x+r,y-6,w=2)
+    h.poly(24,-54,-35,-32,-41,-35,-10,-44,2,-43,-13,-52,-6)
+    h.line(31,-47,-30,-41,-26,-42,-14,w=3)
+
+
+class FarEye:
+    """Compress eye drawing coordinates horizontally around the far socket."""
+    def __init__(self,brush):
+        self.brush=brush
+
+    def narrow(self,points):
+        return [round(c*.67) if i%2==0 else c for i,c in enumerate(points)]
+
+    def oval(self,c,*xy):
+        self.brush.oval(c,*self.narrow(xy))
+
+    def box(self,c,*xy):
+        self.brush.box(c,*self.narrow(xy))
+
+    def line(self,c,*xy,w=1):
+        self.brush.line(c,*self.narrow(xy),w=w)
+
+
+def quarter_features(h,p,shape,ink,asym):
+    # Draw the distant socket first. Clamp its gaze to the shortened lid.
+    for x,y,w,side in [(49,1,9,-1),(-3,3,17,1)]:
+        e=h.move(x,y)
+        far_eye=side<0
+        q=dict(p)
+        if far_eye:
+            q['look']=round(p['look']*.85)
+            q['open']*=.81
+            q['raise']+=asym
+        q['look_y']=min(q['look_y'],1)
+        e.oval(58,-w+2,13,w-1,17)
+        eye(FarEye(e) if far_eye else e,14 if far_eye else w,q,side,ink)
+        for dx in (-6,0,5):
+            e.box(49,dx,19+dx%3,dx+1,19+dx%3)
+    # Bridge projects over the far cheek, turning into a short cast shadow.
+    h.poly(56,27,-5,33,2,43,19,38,25,24,26,19,22,26,19)
+    h.poly(59,31,1,42,18,32,21)
+    h.line(60,34,8,40,17,37,18,w=2)
+    h.line(48,23,23,30,25,37,24,41,21,w=2)
+    h.line(49,24,22,27,22,w=2)
+    # Shorten the far corner without changing the acting clock.
+    if shape in ('press','flat'):
+        y=42 if shape=='press' else 40
+        h.line(46,16,y+2,24,y,34,y,41,y+1,w=2)
+    elif shape=='o':
+        h.oval(46,26,35,35,46)
+        h.oval(48,28,37,33,44)
+    elif shape=='part':
+        h.poly(46,19,40,39,39,35,43,27,44)
+    else:
+        h.line(46,10,35,20,41,32,42,43,35,w=3)
+        if shape=='grin':
+            h.poly(46,10,34,41,34,35,44,27,47,19,44)
+            h.poly(69,14,36,38,35,35,38,18,39)
+            h.poly(58,22,44,27,42,33,43,28,45)
+        h.line(56,7,36,9,33,12,33)
+    h.line(60,25,49 if shape=='grin' else 46,32,48 if shape=='grin' else 45)
+
+
+def portrait(b, t, quarter=True):
     # The gaze settles before the chin. The shoulders lag the smile.
     relief=track(t,(91,0),(110,0),(132,1))
     lean=track(t,(-174,0),(-154,-2),(-115,12),(87,12),(132,-4),(156,0))
@@ -152,23 +238,26 @@ def portrait(b, t):
     a.line(41,-46,177,-46,150,38,150,38,176)
     h=a.b.move(lean*.45,lean+math.sin(t*.06)*2)
     h.tilt=track(t,(122,0),(148,.075),(171,.054))
-    h.oval(24,-83,-97,66,39)
-    h.oval(48,-74,-13,-46,21)
-    h.oval(57,-71,-10,-51,16)
-    h.oval(49,-66,-5,-56,10)
-    h.oval(23,-68,14,-61,22)
-    h.poly(46,-56,-50,48,-62,64,-13,59,30,43,56,18,70,-6,67,-45,43,-58,6)
-    h.poly(56,-54,-48,47,-60,61,-14,58,29,40,54,17,67,-5,64,-42,42,-55,6)
-    h.poly(57,-41,-32,50,-53,61,-10,55,30,36,53,16,62,-7,55,-32,32)
-    h.poly(59,47,-38,60,-14,56,25,42,46,49,22)
-    h.line(60,57,-19,61,-10,57,25,48,37,w=2)
-    h.poly(48,-57,-9,-39,-23,-16,-19,7,-30,26,-25,44,-39,58,-32,48,-62,-54,-61)
-    for i,(x,y,r) in enumerate([(-67,-36,23),(-63,-66,29),(-36,-80,32),(-6,-82,30),(26,-78,34),(49,-57,25),(-36,-48,24),(-10,-54,24),(17,-55,22)]):
-        h.oval(24,x-r,y-r,x+r,y+r)
-        h.oval(31,x-r+3,y-r+3,x+r-5,y+r-10)
-        h.line(32 if i in (4,5) else 129,x-r+7,y-7,x-7,y-r+6,x+4,y-r+5,w=2)
-        if x>20:
-            h.line(23,x+7,y-r+1,x+r-4,y-r//2,x+r,y-4,w=2)
+    if quarter and t>0:
+        quarter_head(h)
+    else:
+        h.oval(24,-83,-97,66,39)
+        h.oval(48,-74,-13,-46,21)
+        h.oval(57,-71,-10,-51,16)
+        h.oval(49,-66,-5,-56,10)
+        h.oval(23,-68,14,-61,22)
+        h.poly(46,-56,-50,48,-62,64,-13,59,30,43,56,18,70,-6,67,-45,43,-58,6)
+        h.poly(56,-54,-48,47,-60,61,-14,58,29,40,54,17,67,-5,64,-42,42,-55,6)
+        h.poly(57,-41,-32,50,-53,61,-10,55,30,36,53,16,62,-7,55,-32,32)
+        h.poly(59,47,-38,60,-14,56,25,42,46,49,22)
+        h.line(60,57,-19,61,-10,57,25,48,37,w=2)
+        h.poly(48,-57,-9,-39,-23,-16,-19,7,-30,26,-25,44,-39,58,-32,48,-62,-54,-61)
+        for i,(x,y,r) in enumerate([(-67,-36,23),(-63,-66,29),(-36,-80,32),(-6,-82,30),(26,-78,34),(49,-57,25),(-36,-48,24),(-10,-54,24),(17,-55,22)]):
+            h.oval(24,x-r,y-r,x+r,y+r)
+            h.oval(31,x-r+3,y-r+3,x+r-5,y+r-10)
+            h.line(32 if i in (4,5) else 129,x-r+7,y-7,x-7,y-r+6,x+4,y-r+5,w=2)
+            if x>20:
+                h.line(23,x+7,y-r+1,x+r-4,y-r//2,x+r,y-4,w=2)
     # Acting keys in contact-relative frames. Shot 1 (t<0): nerves, then a held, focused stare into the cut.
     # Shot 2 (t>0): the focused face holds two drawings after the cut, the eyes widen before the lips change,
     # a small parted-lip exhale closes into the blink, then a smile that reaches the eyes.
@@ -186,6 +275,10 @@ def portrait(b, t):
     p['open']*=1-close
     asym=track(t,(132,0),(146,2))
     ink=dict(line=24,white=69,iris=24,pupil=49,shine=45,brow=48,skin=57,crease=59)
+    shape=pick(t,(-400,'flat'),(-168,'press'),(97,'o'),(106,'part'),(110,'flat'),(124,'smile'),(142,'grin'))
+    if quarter and t>0:
+        quarter_features(h,p,shape,ink,asym)
+        return
     for x,w,inner,extra in [(-19,16,1,0),(36,12,-1,asym)]:
         e=h.move(x,2)
         e.oval(58,-w,14,w,19)
@@ -195,7 +288,6 @@ def portrait(b, t):
     h.poly(56,13,3,23,23,10,26)
     h.line(48,11,25,18,26,23,23,w=2)
     h.line(60,18,14,21,20,w=2)
-    shape=pick(t,(-400,'flat'),(-168,'press'),(97,'o'),(106,'part'),(110,'flat'),(124,'smile'),(142,'grin'))
     mouth(h,shape,dict(line=24,lip=60,inside=46,teeth=69,tongue=59,crease=59))
     if t < -85:
         b.box(24,0,252,479,269)
