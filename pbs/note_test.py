@@ -159,7 +159,13 @@ def arm_and_insert():
         pinch=a[y-10:y+11,x-10:x+11]
         assert (pinch==60).sum()>70 and (pinch==61).sum()<15,t
         assert not np.isin(a,[99,115]).any(),t
-    print('PASS projected elbow step',round(peak,2),'px, pinch visible until glance at both timings')
+        # No chin arc above the hands, no fingertips clipped at the sides.
+        y,x=np.where(np.isin(a,[48,57,58,60]))
+        assert y.min()>=48 and x.min()>=12 and x.max()<468,(t,x.min(),x.max(),y.min())
+        assert (x<120).any() and (x>360).any()
+    assert shots.CATCH_OUT==shots.PEEK-4
+    assert shots.CATCH_OUT>=shots.PINCH+2*shots.FINGER_LAG+9+3
+    print('PASS projected elbow step',round(peak,2),'px, pinch visible through curl at both timings')
 
 
 def free_fingers():
@@ -202,10 +208,16 @@ def free_fingers():
     finally:
         shots.opening_hand=hand
     assert worst>=4,worst
-    # Insert drawings: the fingertip nails (colour 58) move as the three fingers fold in turn.
-    nails=lambda t: np.asarray(_insert(t))==58
-    steps=[(nails(t)!=nails(t+1)).sum() for t in range(P,P+2*lag+9)]
+    # Follow the hand silhouette even once the nails turn out of view.
+    crops=[np.asarray(_insert(t))[:,300:] for t in range(P,shots.CATCH_OUT)]
+    masks=[np.isin(a,[48,57,58,59,60,61]) for a in crops]
+    steps=[(a!=b).sum() for a,b in zip(masks,masks[1:])]
     assert sum(s>0 for s in steps)>=2*lag+6,steps
+    nails=[int((a==58).sum()) for a in crops]
+    assert nails[0]>120 and nails[0]>nails[4]>nails[6]>0,nails
+    assert not any(nails[2*lag+4:]),nails
+    # The nails reappear as the palm opens after release.
+    assert (drawn(R+18)[:,300:]==58).sum()>12
     return len(tucked),round(worst,1)
 
 

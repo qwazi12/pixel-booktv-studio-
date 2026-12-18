@@ -364,13 +364,17 @@ def opening_hand(b,t,part):
         x,y=wrist
         b.line(59,x-10,y-1,x-5,y-3,x+4,y-3,w=2)
         for i in (2,1,0):
-            root,joint,tip=free_finger(wrist,i,finger_curl(t,i))
+            curl=finger_curl(t,i)
+            root,joint,tip=free_finger(wrist,i,curl)
             for col,r in ((48,4),(57,3)):
                 b.line(col,*root,*joint,*tip,w=2*r)
                 b.dot(col,*joint,r)
                 b.dot(col,*tip,r-1)
             b.line(59,joint[0]-2,joint[1]-1,joint[0]+1,joint[1]-1)
-            b.oval(58,tip[0]-1.6,tip[1]-3,tip[0]+1.5,tip[1])
+            # The nail turns away as the fingertip wraps under the joint.
+            visible=1-track(curl,(.15,0),(.85,1))
+            if visible>.15:
+                b.oval(58,tip[0]-1.6,tip[1]-3*visible,tip[0]+1.5,tip[1])
     if part in ('all','index'):
         b.line(48,wrist[0]-6,wrist[1]+10,*index,w=8)
         b.line(57,wrist[0]-6,wrist[1]+10,*index,w=5)
@@ -408,15 +412,18 @@ def scene(b,t):
         flap(b,t); opening_hand(b,t,'all')
 
 
-CATCH_IN, CATCH_OUT = PINCH, PEEK
+# Leave three frames on the settled grip, then carry the lift across
+# the cut. The viewer gets four wide frames before the glance begins.
+CATCH_IN, CATCH_OUT = PINCH, PEEK-4
 
 
 class DetailPen(Pen):
     """Reproject the original drawing commands at the insert scale on the native grid."""
-    scale=2.25
+    # Keep the chin above the crop and both hands inside the frame.
+    scale=2.6
 
     def pts(self,xy):
-        return [(round(240+(x-248)*self.scale),round(135+(y-175)*self.scale))
+        return [(round(240+(x-247)*self.scale),round(135+(y-182)*self.scale))
                 for x,y in zip(xy[::2],xy[1::2])]
 
     def line(self,c,*xy,w=1):
