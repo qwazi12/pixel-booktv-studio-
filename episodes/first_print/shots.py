@@ -4,7 +4,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 from pbs.acting import blink, exposure, track
-from pbs.grip import BLOCK, far, near, finger_curls
+from pbs.grip import BLOCK, far, near, finger_curls, joints
 from pbs.face import eye, mouth, pick, tracks
 
 
@@ -212,7 +212,94 @@ def quarter_features(h,p,shape,ink,asym):
     h.line(60,25,49 if shape=='grin' else 46,32,48 if shape=='grin' else 45)
 
 
-def portrait(b, t, quarter=True):
+# Head turn: the return opens on the three-quarter drawing and turns to the frontal drawing under the blink
+# at +170. The in-betweens blend matched outlines, so the head never pops between the two key drawings.
+TURN=((162,0),(172,1))
+FRONT_HEAD=dict(
+    skin=(-83,-97,66,39),
+    shapes=[(46,(-56,-50,48,-62,64,-13,59,30,43,56,18,70,-6,67,-45,43,-58,6)),
+            (56,(-54,-48,47,-60,61,-14,58,29,40,54,17,67,-5,64,-42,42,-55,6)),
+            (57,(-41,-32,50,-53,61,-10,55,30,36,53,16,62,-7,55,-32,32)),
+            (59,(47,-38,60,-14,56,25,42,46,49,22)),
+            (48,(-57,-9,-39,-23,-16,-19,7,-30,26,-25,44,-39,58,-32,48,-62,-54,-61))],
+    hair=[(-67,-36,23),(-63,-66,29),(-36,-80,32),(-6,-82,30),(26,-78,34),(49,-57,25),(-36,-48,24),(-10,-54,24),(17,-55,22)],
+    ear=(-74,-13,-46,21), eyes=((-19,2,16,1.),(36,2,12,1.)))
+QUARTER_HEAD=dict(
+    skin=(-85,-101,60,40),
+    shapes=[(46,(-58,-35,32,-61,60,-37,66,-17,63,7,65,21,53,44,37,65,21,68,-27,49,-57,18)),
+            (56,(-54,-34,31,-59,57,-36,63,-17,60,7,62,20,51,42,35,62,22,65,-24,46,-54,17)),
+            (57,(-37,-35,48,-40,61,-15,59,9,61,19,48,41,34,60,20,60,-19,34,-33,13)),
+            (59,(52,-34,63,-17,60,7,62,20,49,42,35,58,44,34,46,13)),
+            (48,(-56,8,-24,-23,-10,-17,14,-26,26,-21,43,-33,60,-27,44,-58,-56,-51))],
+    hair=[(-70,-33,21),(-64,-62,30),(-38,-81,31),(-4,-84,33),(28,-75,32),(49,-54,23),(-33,-47,23),(-5,-53,25),(23,-53,23)],
+    ear=(-70,-12,-42,23), eyes=((-3,3,17,1.),(49,1,9,.67)))
+
+
+def outline(xy, n=24):
+    """Resample a closed outline to n points by arc length, clockwise from its topmost point."""
+    pts=np.array(list(zip(xy[::2],xy[1::2])),float)
+    area=sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(pts,np.roll(pts,-1,0)))
+    if area<0:
+        pts=pts[::-1]
+    pts=np.roll(pts,-int(np.argmin(pts[:,1])),0)
+    ring=np.vstack([pts,pts[:1]])
+    seg=np.hypot(*np.diff(ring,axis=0).T)
+    at=np.concatenate([[0],np.cumsum(seg)])
+    out=[]
+    for d in np.linspace(0,at[-1],n,endpoint=False):
+        i=min(np.searchsorted(at,d,side='right')-1,len(seg)-1)
+        out.append(ring[i]+(ring[i+1]-ring[i])*(d-at[i])/seg[i])
+    return np.array(out)
+
+
+def mix(a, b, v):
+    return [round(x+(y-x)*v) for x,y in zip(a,b)]
+
+
+def turning_head(h, v):
+    """In-between head, v=0 three-quarter, v=1 frontal."""
+    q,f=QUARTER_HEAD,FRONT_HEAD
+    h.oval(24,*mix(q['skin'],f['skin'],v))
+    for (c,a),(_,b) in zip(q['shapes'],f['shapes']):
+        h.poly(c,*[round(z) for z in (outline(a)*(1-v)+outline(b)*v).ravel()])
+    ex=mix(q['ear'],f['ear'],v)
+    h.oval(46,*ex)
+    h.oval(57,ex[0]+2,ex[1]+2,ex[2]-2,ex[3]-5)
+    h.oval(23,ex[0]+6,ex[3]-8,ex[0]+13,ex[3])
+    for (x,y,r),(u,w,k) in zip(q['hair'],f['hair']):
+        x,y,r=mix((x,y,r),(u,w,k),v)
+        h.oval(24,x-r,y-r,x+r,y+r)
+        h.oval(31,x-r+3,y-r+3,x+r-5,y+r-10)
+        h.line(129,x-r+6,y-6,x-r+11,y-r+11,x-3,y-r+5,w=2)
+        if x>20:
+            h.line(23,x+6,y-r+1,x+r-5,y-r//2,x+r,y-6,w=2)
+
+
+class Narrow(FarEye):
+    def __init__(self, brush, k):
+        super().__init__(brush)
+        self.k=k
+
+    def narrow(self, points):
+        return [round(c*self.k) if i%2==0 else c for i,c in enumerate(points)]
+
+
+def turning_features(h, p, shape, ink, asym, v):
+    q,f=QUARTER_HEAD['eyes'],FRONT_HEAD['eyes']
+    for (x,y,w,k),(u,z,m,j),inner,extra in zip(q,f,(1,-1),(0,asym)):
+        e=h.move(*mix((x,y),(u,z),v))
+        w=round(w+(m-w)*v)
+        k=k+(j-k)*v
+        e.oval(58,-w,14,w,19)
+        eye(Narrow(e,k) if k<.99 else e,w,dict(p,**{'raise':p['raise']+extra}),inner,ink)
+    # Nose and mouth slide from the near cheek line to the centre line.
+    m=h.move(round(12*(1-v)),0)
+    m.poly(56,13,3,23,23,10,26)
+    m.line(48,11,25,18,26,23,23,w=2)
+    mouth(m,shape,dict(line=24,lip=60,inside=46,teeth=69,tongue=59,crease=59))
+
+
+def portrait(b, t, quarter=True, foreground=True):
     # The gaze settles before the chin. The shoulders lag the smile.
     relief=track(t,(91,0),(110,0),(132,1))
     lean=track(t,(-174,0),(-154,-2),(-115,12),(87,12),(132,-4),(156,0))
@@ -238,7 +325,10 @@ def portrait(b, t, quarter=True):
     a.line(41,-46,177,-46,150,38,150,38,176)
     h=a.b.move(lean*.45,lean+math.sin(t*.06)*2)
     h.tilt=track(t,(122,0),(148,.075),(171,.054))
-    if quarter and t>0:
+    turn=track(t,*TURN) if quarter and t>0 else 1
+    if 0<turn<1:
+        turning_head(h,turn)
+    elif turn==0:
         quarter_head(h)
     else:
         h.oval(24,-83,-97,66,39)
@@ -276,7 +366,10 @@ def portrait(b, t, quarter=True):
     asym=track(t,(132,0),(146,2))
     ink=dict(line=24,white=69,iris=24,pupil=49,shine=45,brow=48,skin=57,crease=59)
     shape=pick(t,(-400,'flat'),(-168,'press'),(97,'o'),(106,'part'),(110,'flat'),(124,'smile'),(142,'grin'))
-    if quarter and t>0:
+    if 0<turn<1:
+        turning_features(h,p,shape,ink,asym,turn)
+        return
+    if turn==0:
         quarter_features(h,p,shape,ink,asym)
         return
     for x,w,inner,extra in [(-19,16,1,0),(36,12,-1,asym)]:
@@ -289,7 +382,7 @@ def portrait(b, t, quarter=True):
     h.line(48,11,25,18,26,23,23,w=2)
     h.line(60,18,14,21,20,w=2)
     mouth(h,shape,dict(line=24,lip=60,inside=46,teeth=69,tongue=59,crease=59))
-    if t < -85:
+    if foreground and t < -85:
         b.box(24,0,252,479,269)
         b.box(20,0,252,479,257)
         b.oval(18,285,228,348,278)
@@ -361,10 +454,170 @@ def insert(b,t):
     near(rim,BLOCK,finger_curls(t),f,taps)
 
 
+class Scaled(Brush):
+    """A Brush that draws native-pixel artwork at scale s (and vertical squash q), so one drawing serves a
+    wider camera. q < 1 foreshortens a drawing made from a steeper camera."""
+    def __init__(self, image, x=0, y=0, s=1., q=1.):
+        super().__init__(image)
+        self.x, self.y, self.s, self.q = x, y, s, q
+
+    def move(self, x, y):
+        child=Scaled(self.image,self.x+self.s*(x-self.tilt*y),self.y+self.s*self.q*(y+self.tilt*x),self.s,self.q)
+        child.tilt=self.tilt
+        return child
+
+    def pts(self, xy):
+        return [(round(self.x+self.s*(x-self.tilt*y)),round(self.y+self.s*self.q*(y+self.tilt*x)))
+                for x,y in zip(xy[::2],xy[1::2])]
+
+    def bounds(self,x,y,u,v):
+        dx,dy=-self.tilt*(y+v)/2,self.tilt*(x+u)/2
+        return [(round(self.x+self.s*(a+dx)),round(self.y+self.s*self.q*(b+dy))) for a,b in [(x,y),(u,v)]]
+
+    def line(self, c, *xy, w=1):
+        self.draw.line(self.pts(xy), c, width=max(1,round(w*self.s)), joint='curve')
+
+
+class Camera:
+    """Pinhole camera over the table. World metres: x right, y up from the table top, z toward camera."""
+    def __init__(self, pos, target, f, cx=240, cy=135):
+        self.pos=np.array(pos,float)
+        self.fwd=np.array(target,float)-self.pos
+        self.fwd/=np.linalg.norm(self.fwd)
+        self.right=np.cross(self.fwd,[0,1,0])
+        self.right/=np.linalg.norm(self.right)
+        self.up=np.cross(self.right,self.fwd)
+        self.f,self.cx,self.cy=f,cx,cy
+
+    def project(self, p):
+        d=np.asarray(p,float)-self.pos
+        z=d@self.fwd
+        return self.cx+self.f*(d@self.right)/z, self.cy-self.f*(d@self.up)/z
+
+    def table(self, x, y, h=0.):
+        """The world point at height h seen at pixel (x, y)."""
+        d=self.fwd+(x-self.cx)/self.f*self.right-(y-self.cy)/self.f*self.up
+        return self.pos+(h-self.pos[1])/d[1]*d
+
+
+# One table, two cameras. The insert pose is authored in INSERT pixels; every other view of the block, the
+# wrist and the elbow comes from the same world points, so a cut cannot move the prop or bend the arm.
+INSERT=Camera((0.02,0.55,0.40),(0.0,0,-0.08),892)
+WIDE=Camera((0.0,0.50,2.20),(0.0,0.25,-0.30),800)
+SHOULDER=np.array([0.12,0.38,-0.34])    # her screen-right shoulder joint, on the drawn torso
+HEAD=np.array([0.0,0.50,-0.42])
+BLOCK_SIZE=(0.12,0.08,0.045)            # width, depth, height
+UPPER,FOREARM=0.29,0.26
+WRIST_PX=(95,-69)                        # wrist end of the drawn hand, relative to the rim, insert pixels
+INSERT_FOREARM=(138,-67)                 # axis of the insert's drawn sleeve
+HAND_SQUASH=0.72
+
+
+def elbow(shoulder, wrist, pole=(0.2,-0.3,0.0)):
+    """Two-bone solve; the elbow drops low and back beside her."""
+    d=wrist-shoulder
+    n=d/np.linalg.norm(d)
+    L=min(np.linalg.norm(d),UPPER+FOREARM-1e-6)
+    a=(UPPER**2-FOREARM**2+L*L)/(2*L)
+    h=math.sqrt(max(UPPER**2-a*a,0))
+    p=np.array(pole)-(np.array(pole)@n)*n
+    return shoulder+n*a+p/np.linalg.norm(p)*h
+
+
+def arm_world(t):
+    """Block front-bottom centre, rim, wrist and elbow in world metres for one drawing."""
+    x,y,g,f=pose(t)
+    base=INSERT.table(x,y)
+    rim=base+[0,BLOCK_SIZE[2],0]
+    wrist=INSERT.table(x+WRIST_PX[0],y-50+WRIST_PX[1],BLOCK_SIZE[2]+0.03)
+    # Before the grip she brings the hand in from beside the ink pad, close to her body.
+    reach=track(t,(-136,0),(-112,1))
+    rest=np.array([0.16,0.02,-0.30])
+    shift=(1-reach)*(rest-wrist)
+    return base,rim+shift,wrist+shift,elbow(SHOULDER,wrist+shift),g,f
+
+
+def wide(b, t, n):
+    """Medium-wide of hand and face together, from the WIDE camera."""
+    base,rim,wrist,el,g,f=arm_world(t)
+    hx,hy=WIDE.project(HEAD)
+    sx,sy=WIDE.project(SHOULDER)
+    s=(WIDE.project(HEAD+[0.08,0,0])[0]-WIDE.project(HEAD-[0.08,0,0])[0])/150
+    b.box(13,0,0,479,269)
+    # Studio at the portrait's scale, tiled so drawers stay left of her and the window right.
+    d=240*s
+    ox,oy=hx-222*s,hy-64*s
+    for row in (-1,0):
+        for j in (3,2,1,0):
+            studio(Scaled(b.image,ox+(j-1)*d,oy+row*160*s,s),n)
+        for k in (3,2,1):
+            studio(Scaled(b.image,ox-k*d,oy+row*160*s,s),n)
+    # Back cabinets below the counter, behind her.
+    low=round(oy+203*s)
+    b.box(12,0,low,479,269)
+    for x in range(-4,480,34):
+        b.box(18,x+2,low+3,x+31,269)
+        b.box(20,x+4,low+5,x+29,269)
+        b.line(14,x+4,low+5,x+29,low+5)
+        b.box(21,x+14,low+12,x+19,low+14)
+    # The portrait stops at its frame edge; continue her torso down to the table.
+    body=Scaled(b.image,ox,oy,s)
+    body.poly(24,92,250,374,250,360,700,104,700)
+    body.poly(107,96,250,370,250,356,700,108,700)
+    body.box(38,146,260,318,700)
+    body.line(41,151,262,151,700)
+    body.line(41,313,262,313,700)
+    portrait(body,t,quarter=False,foreground=False)
+    # Table top from her side to the camera edge.
+    corners=[WIDE.project(p) for p in ([-1.2,0,-0.27],[1.2,0,-0.27],[1.2,0,0.6],[-1.2,0,0.6])]
+    b.draw.polygon([(round(x),round(y)) for x,y in corners],20)
+    r=random.Random(19)
+    top=round(corners[0][1])
+    for y in range(top,270,3):
+        x=r.randrange(-60,480)
+        b.line(r.choice([13,14,21]),x,y,x+r.randrange(12,90),y)
+    b.line(12,0,top,479,top)
+    b.line(14,0,top+1,479,top+1)
+    def flat(points,c):
+        b.draw.polygon([tuple(round(v) for v in WIDE.project(p)) for p in points],c)
+    # Ink pad and paper are the insert's, carried through the table.
+    pad=INSERT.table(90,176)
+    ring=lambda rad,h=0:[pad+[rad*math.cos(a),h,rad*.55*math.sin(a)] for a in np.linspace(0,2*math.pi,28)]
+    flat(ring(0.105),24)
+    flat(ring(0.1,0.004),13)
+    flat(ring(0.088,0.006),26)
+    flat(ring(0.078,0.006),27)
+    flat([INSERT.table(*q) for q in [(139,155),(410,155),(469,251),(104,251)]],48)
+    flat([INSERT.table(*q,0.002) for q in [(143,151),(411,151),(470,240),(109,240)]],69)
+    # Upper arm and forearm from her shoulder, in the wide camera; the hand is the insert's drawing.
+    gs=(WIDE.project(rim+[BLOCK_SIZE[0]/2,0,0])[0]-WIDE.project(rim-[BLOCK_SIZE[0]/2,0,0])[0])/152
+    rx,ry=WIDE.project(rim)
+    # The hand is the insert's drawing, foreshortened for the lower camera.
+    hand=Scaled(b.image,rx,ry,gs,HAND_SQUASH)
+    lift=-54*(1-g)
+    wx,wy=rx+gs*WRIST_PX[0],ry+gs*HAND_SQUASH*(WRIST_PX[1]+lift)
+    ex,ey=WIDE.project(el)
+    for c,w in ((39,15),(82,11)):
+        b.line(c,sx,sy,ex,ey,wx,wy,w=w)
+    b.line(84,sx+2,sy+3,ex+1,ey+2,w=2)
+    far(hand,BLOCK,g,f,arm=False)
+    w_,dpt,h=BLOCK_SIZE
+    box=lambda x0,x1,y0,y1,z0,z1:[base+[x,y,z] for x,y,z in [(x0,y1,z1),(x1,y1,z1),(x1,y0,z0),(x0,y0,z0)]]
+    flat(box(-w_/2,w_/2,h,h,0,-dpt),22)
+    flat([base+[x,y,0] for x,y in [(-w_/2,h),(w_/2,h),(w_/2,0),(-w_/2,0)]],21)
+    flat([base+[x,y,0] for x,y in [(-w_/2,.008),(w_/2,.008),(w_/2,0),(-w_/2,0)]],12)
+    kx,ky=WIDE.project(base+[0,h+0.012,-dpt/2])
+    b.oval(18,kx-11,ky-7,kx+11,ky+5)
+    b.oval(22,kx-8,ky-6,kx+6,ky+1)
+    near(hand,BLOCK,finger_curls(t),f)
+
+
 def paint(plan,s,coords,rough):
     b=Brush(Image.new('L',(480,270)))
     t=exposure(s.dt,plan['drawing_hz'])
-    if -111<=s.dt<87:
+    if -130<=s.dt<-87:
+        wide(b,t,s.n)
+    elif -87<=s.dt<87:
         insert(b,t)
     else:
         studio(b,s.n)
