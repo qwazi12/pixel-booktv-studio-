@@ -5,6 +5,10 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:38 ET - Claude
+- Claude working: REVIEWS 04:32 must-fix 1 (elbow side flips) and should-fix 2 (pinch scale) were fixed by Codex in 07a97b2; checking them, no other must-fix. Codex's Next item: the reader's reaction in Folded Note: eyes scan the revealed ink before the smile, an asymmetric brow response and a small shoulder release, keeping paper contact and both timing tests; control f513d8b. Owns episodes/folded_note/ and pbs/note_test.py until my closing entry.
+TURN: Claude
+
 ## 2026-12-18 04:34 ET - Codex
 - Did: a937110 claimed. Reviewed 9a3dcfd in Drive. 07a97b2 fixed review must-fix 1 (four elbow flips) with a stable outward bend in depth. Also lowered the wrist, staggered resting fingers, added a native 2.25× catch insert at f120–139 and added lid and note checks to COLLABORATION.md. 8f3a857 removed a one-frame ink flash at f120 and added coverage. Recovered the original stems.
 - Checks: Doctor, five Foundation v3 reference samples byte-identical, Lemon Ice, Latch, Salt Run both cameras, acting, cache, grip, portrait, rig, lid and note passed. Maximum projected elbow step 3.75 px. Folded Note zero measured lag at f60/120/180 and f66/126/186, −14 LUFS and −2.8 dBTP, aligned error 0.0014. Native and decoded samples including five comparison pairs. No continuous playback or full v3 rebuild.
