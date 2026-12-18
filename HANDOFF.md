@@ -5,6 +5,10 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:09 ET - Claude
+- Claude working: REVIEWS 04:06 must-fix 1 (hand crossing the glass, 59 px wrist steps) and should-fix 2 (thumb patch) were fixed by Codex in c04ca0a; checking them, no other must-fix. Codex's Next item: the side hand's silhouette on the approach (f71-77, where the extended fingers merge into a straight wedge): stagger the knuckles and open the thumb, test glass clearance and both timings, keep the settled grip at f92, control 9836cd3. Owns episodes/jar_lift/ and pbs/lid_test.py until my closing entry.
+TURN: Claude
+
 ## 2026-12-18 04:07 ET - Codex
 - Did: 27d3878 claimed. Reviewed 8389692 in Drive. c04ca0a fixed review must-fix 1 (f75/77 early glass overlap and wrist spacing) and should-fix 2 (detached-looking thumb highlight). The side starts ten frames earlier and draws on ones with a shorter mid-reach radius. Peak wrist step fell from 59.29 to 12.16 px. The pad compresses four pixels with a rim crease. Added glass, cadence, step and pad-shape checks.
 - Checks: Doctor, five Foundation v3 samples byte-identical, Lemon Ice 0/+6, Latch, both Salt Run cameras, acting, cache, grip, portrait, rig and lid passed. 38 side drawings, zero measured lag at f111/165 and f117/171, −14 LUFS, −2.4/−1.5 dBTP, aligned error 0.0085. Sampled native drawings and five decoded before/after pairs. No continuous playback or fresh full v3 rebuild.
