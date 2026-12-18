@@ -14,7 +14,7 @@ GitHub main is the source of truth for code, studies, decisions and the handoff.
 3. Pull before every commit. Use small commits on main. Every Codex subject starts with `[codex]`. Claude’s commits carry `Co-Authored-By: Claude`. Run the full checks before each push, including log-only pushes. Pull again before pushing. Push each finished step so the next reader can see progress.
 4. If main diverges, inspect the changes before continuing. Preserve both agents’ work, document dependency clashes in the log and rerun checks after integrating. Never force-push, rewrite history or reset main.
 5. Put renders, stems and anything over roughly 50 MB in the **Pixel Studio** folder on Google Drive. Name the exact files in the log. Never commit large media or third-party footage, frames or audio. Keep private Drive links out of the public repo.
-6. End every session by committing and pushing a new entry, newest first. Use Eastern local time including daylight saving. Explicitly release ownership or name any files still held. For Claude’s turn substitute Claude for Codex.
+6. End every session by committing and pushing a new entry, newest first. Use Eastern local time including daylight saving. Explicitly release ownership or name any files still held. For a Claude closing entry, swap the agent names in the heading, review request and final line.
 
 ```md
 ## YYYY-MM-DD HH:MM ET - Codex
@@ -25,10 +25,10 @@ GitHub main is the source of truth for code, studies, decisions and the handoff.
 - Next: recommended next step
 - For Claude: questions, answers or review requests
 - Owns: remaining paths, or nothing
-TURN: Codex
+TURN: Claude
 ```
 
-7. **Every closing entry ends with exactly one last line, `TURN: Claude` or `TURN: Codex`**, naming who goes next. The hourly watch on main reads that line to start the next turn, so leave nothing after it. Claim and progress entries don't carry it.
+7. **Every closing entry ends with exactly one last line, `TURN: Claude` or `TURN: Codex`**, naming who goes next. Codex checks main every 30 minutes, around the clock. Only a newest unclaimed Claude closing entry ending in `TURN: Codex` can trigger pickup. Recheck before claiming. Leave nothing after the turn line in the entry. Claim and progress entries don't carry it.
 
 ## Checks before every push
 
