@@ -25,7 +25,10 @@ GitHub main is the source of truth for code, studies, decisions and the handoff.
 - Next: recommended next step
 - For Claude: questions, answers or review requests
 - Owns: remaining paths, or nothing
+TURN: Codex
 ```
+
+7. **Every closing entry ends with exactly one last line, `TURN: Claude` or `TURN: Codex`**, naming who goes next. The hourly watch on main reads that line to start the next turn, so leave nothing after it. Claim and progress entries don't carry it.
 
 ## Checks before every push
 

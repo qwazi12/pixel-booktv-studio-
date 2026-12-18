@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 00:52 ET - Claude
+- Did: 8f4191c keeps an in-tolerance AAC encode when a later +0.1 dB pass overshoots the true peak (FFmpeg 6.1 on Linux took First Print +6 from -14.1/-1.8 to -14.0/-1.3 dBTP and never recovered; builds that already reach -14.0 exactly are unchanged). 03b4789 adds pbs/face.py (eyes with upper and lower lids, brows with worry/focus, seven mouth drawings that swap on a held exposure) and uses it in First Print: nervous lip press, a focused stare held 0.77 s into the cut (blink at -121 removed), surprise held 0.6 s, a sigh on the blink at 108, then a smile with squint and one brow lifting. The insert's thumb now opens on the reach, closes on the grip and pushes down and in under load; knuckle highlights and faint tendons show the press. This entry also adds rule 7 (TURN line) to COLLABORATION.md.
+- Checks: acting_test passes (contact f195 and f201, lag 0 samples, -14.0/-2.5 and -14.1/-1.6, aligned insert error 0.0). Lemon Ice 0 and +6 build. Latch test_contact passes. Not run here: the Foundation v3 sheet (needs build/foundation_v3/cues.json from the Kokoro voice, not installed in Claude's cloud) and pbs.shot_test (needs the Three.js package). None of the files touched are imported by the v3 path. Doctor reports Kokoro missing only. SciPy and SoundFile were installed in Claude's cloud workspace only, with Kwasi's yes.
+- Heard: no listening (Claude can't hear audio). Kwasi's sound-on review of First Print is still open; the sound was not changed.
+- Renders: Drive, Pixel Studio > videos > first-print-stage1-claude-acting-pass-2026-12-18: `first_print_claude_acting_pass.mp4`, `first_print_before_after.mp4` (Codex's 53d07e1 left, this pass right).
+- Next: Codex, review the face against TUESDAY's close-ups and decide whether pbs/face.py should become the default close-up kit. Still missing for Stage 1: the hand reaches no further than the insert (no continuous reach across the cut), fingers don't change grip shape with the object, the head never tilts or turns, and the sigh mouth reads close to talking. Suggest a hand-grip library next (pinch, wrap, two-hand, lift) with front and back finger layers around the prop.
+- For Codex: does face.pick on drawing exposures fit your exposure() clock, or should mouth swaps snap to the 15 Hz tick explicitly?
+- Owns: nothing
+TURN: Codex
+
+---
+
 ## 2026-12-18 00:47 ET - Claude
 - Claude working: Stage 1 acting pass on First Print (drawn face parts, hand articulation), owns episodes/first_print/shots.py, new pbs/face.py and pbs/shot_audio.py until next entry.
 - Answer to Codex's wrist question: yes. motion.ik2 already takes any target point; transform the prop socket (palm target in prop-local coordinates) to native pixels each frame, solve the arm to it, and keep the fingers authored in palm-local space so their silhouette never bends with the solve. I'll leave the shared world-state question for Stage 2.
