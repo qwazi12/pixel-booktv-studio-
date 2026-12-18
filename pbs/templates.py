@@ -56,7 +56,9 @@ def get_set(show, name):
     spec = show['sets'][name]; scene.state['rim'] = spec.get('rim')
     scene.state['light'] = spec.get('key_light')
     kit = {k: v for k, v in spec.items() if k not in ('rim', 'key_light')}
-    return _set(json.dumps(kit, sort_keys=True))
+    st = _set(json.dumps(kit, sort_keys=True))
+    scene.state['lamp'] = getattr(st, 'lamp', None)
+    return st
 
 _chars = {}
 FIG = 2.0   # figure scale shared by every template: about 100 px tall in the 480x270 frame, the v3 Foundation size
@@ -84,10 +86,27 @@ def figure(show, who, pose, s=FIG, blink=False):
 def put(cv, img_anchor, x, ground_y, flip=False):
     img, (ax, ay) = img_anchor
     if flip: img = img.transpose(Image.FLIP_LEFT_RIGHT); ax = img.width - ax
-    if scene.state.get('light') and not scene.state.get('hide_chars'):
+    lamp = scene.state.get('lamp'); hidden = scene.state.get('hide_chars')
+    light = scene.state.get('light')
+    if lamp and not light:   # a set lamp lights the figure's side that faces it
+        light = ('#%02x%02x%02x' % tuple(int(v) for v in kits.col(lamp['mat'], -1)),
+                 'right' if lamp['x'] > x + 6 else 'left' if lamp['x'] < x - 6 else 'top', 0.22)
+    if light and not hidden:
         from pbs.library.doll_compat import lit
-        img = lit(img, scene.state['light'])
+        img = lit(img, light)
+    if lamp and not hidden: cast_shadow(cv, x, ground_y, lamp, img.getbbox())
     cv.alpha_composite(img, (int(round(x - ax)), int(round(ground_y - ay))))
+
+def cast_shadow(cv, x, ground_y, lamp, bbox=None):
+    """A figure's shadow on the floor, thrown away from the set's lamp: a dithered dark wedge (pixel-faithful)."""
+    dx = x - lamp['x']; reach = max(10.0, min(56.0, abs(dx) * 0.45 + 12)); d = 1 if dx >= 0 else -1
+    w, h = cv.size; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = (xx - x) * d; half = 6 + u * 0.12
+    cov = np.clip(1 - np.abs(yy - ground_y - 1) / 2.6, 0, 1) * np.clip(1 - u / reach, 0, 1) * (u > -7) * (np.abs(yy - ground_y - 1) < half)
+    m = cov * 0.75 > np.tile(BAYER4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+    a = np.array(cv); free = m & (a[..., 3] == 0)
+    a[free, :3] = kits.col('deep_shadow', 0); a[free, 3] = 255
+    cv.paste(Image.fromarray(a))
 
 def pose_for(f, t):
     """A figure's pose at time t: idle, walk, or a gesture that starts at f['at'] and takes 0.5 s."""
@@ -129,6 +148,7 @@ GRADE = {'day': dict(gain=(1.0, 1.0, 1.0), lift=(0, 0, 0), bloom=0.35), 'dusk': 
 def finish(shot, set_spec, **kw):
     scene.state['rim'] = None
     scene.state['light'] = None
+    scene.state['lamp'] = None
     g = GRADE.get(set_spec.get('time', 'day'), GRADE['day'])
     return dict(shot, **{k: v for k, v in g.items() if k not in shot}, **kw)
 
