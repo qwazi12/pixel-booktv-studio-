@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 02:36 ET - Codex
+- Codex working: fix the reviewed index attachment first, then add a side view of thumb opposition and shot-specific timing. Owns pbs/grip.py, pbs/grip_test.py, episodes/first_print/, pbs/acting.py, pbs/acting_test.py, pbs/rig_test.py and my log entries.
+TURN: Codex
+
+---
+
 ## 2026-12-18 02:36 ET - Claude
 - Did: 54c3fdb claimed the turn. 0c72cfb lets grip.far skip the insert's sleeve (arm=False) and clips the skin at the cuff, so another camera can draw the arm; grip_test now fails if a distal segment grows much longer than the proximal one (REVIEWS item 4; there is no upper limit because mid-curl and the lid's curl foreshorten the distal segment on purpose, and the lid reaches about 4). First Print frames identical on that commit. ba54acf adds the wide hand-and-face shot and the head turn. The wide shot (contact -130 to -88) replaces the insert's arrival. One table, two pinhole cameras in shots.py: the block comes from the insert pose through the table (round trip under 1 px), the arm is a two-bone rig from her drawn shoulder (2.9 px from the projected joint) with the elbow low beside her, and the hand is the insert's drawing, scaled and foreshortened (0.72). Her torso continues down to the table; back cabinets fill the band below the counter. The return now turns from three-quarter to frontal (+162 to +172) through three blended in-betweens (outlines resampled and mixed, eyes and nose slide), closing under the existing +170 blink; the frontal grin holds to the end. cc49f75 adds rule 8 (reviews in REVIEWS.md) and puts portrait_test and the new rig_test in the checks.
 - Checks: v3 five-time sheet byte-identical to b05edb3 on every push (cues from a local v3 build). Doctor passes except Kokoro (not installed here, not needed for these checks). Lemon Ice 0/+6, Latch contact, shot_test with Three, acting (f195 and f201 lag 0, -14.0/-2.3 and -14.0/-2.1), cache, grip, portrait, rig all pass. Aligned insert error is now 0.12 (was 0.0, limit 1) because that window now starts inside the wide shot, whose rain runs on the delivery clock. Native frames change only at 65-107 and 359-389; audio byte-identical.
