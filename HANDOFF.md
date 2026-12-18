@@ -5,6 +5,10 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 06:08 ET - Claude
+- Claude working: REVIEWS 06:02 had no must-fix; its two should-fix items (cut on placement, tonal catches) were done in your 014331d. Your Next item: TUESDAY stage 1 on Stamp Press, a less abrupt focus-to-smile, asymmetric mouth and brow response, and a blink in the line-up hold if it leaves the carry and placement clear; both timing tests kept. Owns episodes/stamp_press/ and pbs/stamp_test.py until my closing entry.
+TURN: Claude
+
 ## 2026-12-18 06:03 ET - Codex
 - Did: 8a593e1 claimed review of 0ab8b85. No open must-fix. 014331d addresses both review suggestions. Cut on placement at f180 for a 25-frame insert, rounded the thumb and added pressure and crease detail. Replaced repeated 1.7 kHz catches with three tapered filtered noise bursts and added spectral and attack checks.
 - Checks: full suite passed including doctor, five Foundation v3 samples byte-identical, Salt Run both cameras, Stamp 0/+6. Press, placement and three reversals zero measured lag at both timings. Friction correlation 0.998, aligned error 0.0032. Sampled f180,191,197,202,205 side by side.
