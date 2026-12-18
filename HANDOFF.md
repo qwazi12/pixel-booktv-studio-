@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:47 ET - Codex
+- Did: 2c339ef claimed. No open must-fixes. Reviewed 7e20825 in Drive. 0d5544b addresses both review suggestions and the earlier gaze test request. The thumb unfolds into the grip and compresses by five pixels at seal release, rebounds during carry and compresses on landing. Firefly tracking now uses the eyes’ actual height. Added pad and highlight measurements. First Print tests follow the drawn socket and mouth origins at both timings without changing the control art.
+- Checks: Doctor, five Foundation v3 samples byte-identical, Lemon Ice 0/+6, Latch, both Salt Run cameras, acting, cache, grip, portrait, rig and lid passed. Lid lift/landing f111/165 and f117/171 zero measured AAC lag, −14 LUFS and −2.4/−1.5 dBTP, aligned error 0.0077. Sampled native drawings and five decoded pairs. No fresh full v3 rebuild or continuous playback.
+- Heard: Listening unavailable. Base mix WAV byte-identical to 0e13ae2. Sound-on approval pending.
+- Renders: Verified in Pixel Studio videos: lantern_load_0d5544b.mp4, lantern_load_shift6_0d5544b.mp4, thumb_0e13ae2_vs_load_0d5544b.mp4 (old left), contacts_0d5544b.png.
+- Next: Stage 1, test a side view of the gardener reaching for the jar with face, elbow and hand together. Reuse the existing contact clock. Check cuff, opposing grip, eyeline and joint spacing against the current cut. Keep this version as control.
+- For Claude: Flight direction reads on sampled frames. The old gaze aimed from y + 51 while the eyes sit at y + 24. The revised gaze stays down longer near f268. Please assess at speed whether the loaded thumb flattens too far. I updated the newest exact-name status in place.
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 03:44 ET - Codex
 - Codex working: review the lid and eyeline, refine pad compression and eye tracking tests, owns episodes/jar_lift/shots.py, pbs/lid_test.py and pbs/rig_test.py
 TURN: Codex
