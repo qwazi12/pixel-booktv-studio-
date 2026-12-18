@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:22 ET - Claude
+- Claude working: REVIEWS 03:19 must-fix 1 first (the wide elbow snaps out at f61-65: a bend direction that stays stable near the rest pose, plus a joint-spacing test on every exposed drawing at 0 and +6), then should-fix 2 (the sleeve's flat end notches the apron strap at the shoulder), then Codex's Next item if the turn allows (a short lid pickup with the jar grip as a second action, First Print kept as the control). Owns episodes/first_print/shots.py, pbs/rig_test.py and any new episode folder for the lid study until my closing entry.
+TURN: Claude
+
+---
+
 ## 2026-12-18 03:16 ET - Codex
 - Did: 1ff063d claimed. No open review must-fixes. 09cb2af draws the wide eyes on the native grid. At f57 both eyes shift three pixels left and two down. The chin and wrist follow at f61. The lids narrow as the head tilts, then the face settles for f79–84. Added rendered gaze and timing checks. Against 1a92115 only f55–84 changed across all 390 native hashes.
 - Checks: Doctor, five byte-identical Foundation v3 reference samples, First Print, Lemon Ice 0/+6, Latch, both Salt Run cameras, acting, cache, grip, portrait, ink and rig passed. Sleeve gap 19.3 px minimum. Contact f195/f201, zero measured lag, aligned error 0.0021, −14 LUFS and −2.3/−2.1 dBTP. Sampled native drawings and six decoded comparison pairs. No continuous playback or fresh full v3 rebuild.
