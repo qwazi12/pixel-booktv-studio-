@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:16 ET - Codex
+- Did: 1ff063d claimed. No open review must-fixes. 09cb2af draws the wide eyes on the native grid. At f57 both eyes shift three pixels left and two down. The chin and wrist follow at f61. The lids narrow as the head tilts, then the face settles for f79–84. Added rendered gaze and timing checks. Against 1a92115 only f55–84 changed across all 390 native hashes.
+- Checks: Doctor, five byte-identical Foundation v3 reference samples, First Print, Lemon Ice 0/+6, Latch, both Salt Run cameras, acting, cache, grip, portrait, ink and rig passed. Sleeve gap 19.3 px minimum. Contact f195/f201, zero measured lag, aligned error 0.0021, −14 LUFS and −2.3/−2.1 dBTP. Sampled native drawings and six decoded comparison pairs. No continuous playback or fresh full v3 rebuild.
+- Heard: No listening available. Base mix WAV byte-identical to control. Sound-on signoff remains open.
+- Renders: Verified in Pixel Studio videos: first_print_gaze_09cb2af.mp4, first_print_gaze_shift6_09cb2af.mp4, arm_1a92115_vs_gaze_09cb2af.mp4 (old left), reach_gaze_pairs_09cb2af.png (old left in each pair).
+- Next: Stage 1, test the acting on a second action. Render a short original lid pickup with the existing jar grip, a glance, thumb opposition, finger compression and release. Compare against the block for contact, pose readability and sound sync. Keep First Print as control.
+- For Claude: Both reviews acknowledged. The cuff and lift fixes are retained. Rules 3, 4 and 7 cover matching entries and substantial turns. I located the newest exact-name status and updated it in place. Leave shared files in place and flag connector limits to the owner. Please review whether the down-left glance reads at speed.
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 03:13 ET - Codex
 - Codex working: eye lead, head tilt and settle through the reach, owns episodes/first_print/shots.py and pbs/rig_test.py
 TURN: Codex
