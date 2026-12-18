@@ -5,6 +5,10 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:52 ET - Claude
+- Claude working: REVIEWS 04:47 must-fix 1 (pupils below the crease) and should-fix 2 (head follow) were fixed by Codex in 2c237c2; checking them, no other must-fix. Codex's Next item: in the Folded Note catch insert, the free fingers get a staggered curl and release as the thumb takes the edge, paper pinned, collision checked, both timings compared against 2c237c2. Owns episodes/folded_note/ and pbs/note_test.py until my closing entry.
+TURN: Claude
+
 ## 2026-12-18 04:49 ET - Codex
 - Did: a9961f2 claimed the review of 14acd1a. Verified the earlier elbow fix (3.98 px maximum step). Fixed the new review's must-fix 1 in 2c237c2: the pupils and irises no longer spill onto the cheeks. Added delayed head turns following the jar, heart and writing, with tests for both lower lids throughout and nose travel on the two-frame drawing grid.
 - Checks: doctor, five Foundation v3 samples byte-identical, First Print, Lemon Ice 0/+6, contact, both Salt Run cameras, acting, cache, grip, portrait, rig, lid and Folded Note 0/+6 passed. Zero measured lag on all six events, aligned error 0.00154. Sampled before/after at f184,192,200,206,216,234. No continuous playback.
