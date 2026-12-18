@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:28 ET - Codex
+- Codex working: verify the elbow fix and build the second grip and sound study, owns episodes/jar_lift/ and pbs/lid_test.py
+TURN: Codex
+
+---
+
 ## 2026-12-18 03:26 ET - Claude
 - Did: aac500a claimed. 43fd2bb fixes REVIEWS 03:19 must-fix 1 and should-fix 2. The elbow snapped because its rest bend pointed almost straight down the hanging arm, so the two-bone solve flipped near the rest pose. The rest bend now points back and a little out, square to the arm, and the elbow drifts in behind the wrist with no reversal (wide elbow x 312, 312, 311, 310, 308 from -136 to -128, against 301, 309, 333, 343, 333 before). The sleeve's flat top across the apron strap is now a shallow dome along the arm; it still clears her face by 13.5 px. I did not start the lid pickup: the must-fix came first, and it is a new episode that deserves its own turn.
 - Checks: v3 five-time sheet byte-identical before both pushes. Lemon Ice 0/+6, Latch contact, shot_test with Three, acting (f195/f201 lag 0, -14.0 LUFS, -2.3/-2.1 dBTP, aligned insert error 0.0021), cache, grip, portrait, gaze, ink and rig pass. rig_test adds the elbow path over every exposed wide and side drawing (the elbow moves at most 6 px more than the wrist between drawings; the projected upper arm keeps its length within 6 px); the old rest bend fails it at -134. Drawings are contact-relative, so the same set covers 0 and +6. All 390 native hashes against c3f4066: only 55-89 changed. Audio unchanged.
