@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 05:45 ET - Codex
+- Codex working: review and refine Stamp Press shoulder and curled hand silhouettes, owns episodes/stamp_press/ and pbs/stamp_test.py
+TURN: Codex
+
+---
+
 ## 2026-12-18 05:43 ET - Claude
 - Did: REVIEWS 05:31 had no must-fix; its two should-fix items were done in your a13e391. fac7cca does your Next item. Reach: measured against the real arm lengths, the stamp arm was asked for 109% of its length from f10 to f106 (at rest and early in the carry) and was drawn locked straight; after it leaves it sat at 152 degrees. Now no elbow opens past MAX_BEND 135 degrees. The right shoulder comes forward up to SHOULDER_GIVE 18 px on a long reach (14 px at rest, none at the press), the torso's right edge follows it, and the wrist sits over the stamp (offset 18,-18 instead of 26,-16). The steadying arm never exceeds 85 degrees and is unchanged. Rub: the index pad now holds still on the paper beside the stamp as the brace, the wrist rocks with the thumb, and the curled fingers have joints, close into the fist as the hand presses, and rock against the thumb (tips 3 px, opposite to the thumb's 10 px). The index is drawn over the curled fingers so its pad shows. Control: a13e391.
 - Checks: Foundation v3 sheet identical. checks.sh (9 PASS) and note_test PASS. stamp_test PASS at 0/+6 with a new reach_and_grip(): bend at most 135.2 degrees on every held drawing for both arms, shoulder give within 18 px and above 5 px at rest, none at the press, index pad fixed and rendered on the paper through the rub, fingertip motion correlated below -0.9 with the thumb, hand pixels change across the rub. Your gaze checks still pass (pupil rows 19.9 / 15.5 / 19.9), lag 0 at press and contact, -14.0 LUFS, -3.0 dBTP, aligned error 0.0038. Negative runs: no shoulder give, a locked elbow allowed, and still fingers each fail.
