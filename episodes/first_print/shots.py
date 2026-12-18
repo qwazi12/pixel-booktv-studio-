@@ -528,6 +528,7 @@ class Camera:
 # wrist and the elbow comes from the same world points, so a cut cannot move the prop or bend the arm.
 INSERT=Camera((0.02,0.55,0.40),(0.0,0,-0.08),892)
 WIDE=Camera((0.0,0.50,2.20),(0.0,0.25,-0.30),800)
+SHOULDER_DOME=0.45    # depth of the sleeve's rounded top, as a share of its half-width
 CAP_DROP=np.array([-0.01,-0.035,0.0])   # the sleeve leaves the torso below the shoulder line, clear of her jaw
 SHOULDER=np.array([0.12,0.38,-0.34])    # her screen-right shoulder joint, on the drawn torso
 HEAD=np.array([0.0,0.50,-0.42])
@@ -539,7 +540,7 @@ HAND_SQUASH=0.72
 
 
 POLE_REACH=(0.2,-0.3,0.0)
-POLE_REST=(0.04,-0.4,0.12)
+POLE_REST=(0.25,0.0,-0.4)    # back and a little out: square to the hanging arm, so the bend never flips
 
 
 def elbow(shoulder, wrist, pole=POLE_REACH):
@@ -687,9 +688,16 @@ def limb(b, joints, camera=None):
             n=np.array([-d[1],d[0]])
             quad=[a+n*(ra+grow),z+n*(rz+grow),z-n*(rz+grow),a-n*(ra+grow)]
             b.draw.polygon([tuple(map(round,q)) for q in quad],c)
-        for (x,y),r in zip(pts[1:-1],rad[1:-1]):    # round the elbow; the shoulder end is under the torso edge
+        for (x,y),r in zip(pts[1:-1],rad[1:-1]):    # round the elbow
             r+=grow
             b.draw.ellipse([round(x-r),round(y-r),round(x+r),round(y+r)],c)
+        # The shoulder end is a shallow dome along the arm, so the sleeve meets the torso
+        # in a curve instead of a flat cut across the strap, without rising to her jaw.
+        a,r=pts[0],rad[0]+grow
+        d=(pts[1]-a)/np.linalg.norm(pts[1]-a)
+        n=np.array([-d[1],d[0]])
+        dome=[a-d*SHOULDER_DOME*r*math.sin(u)+n*r*math.cos(u) for u in np.linspace(0,math.pi,24)]
+        b.draw.polygon([tuple(map(round,q)) for q in dome],c)
     # Light from the window side, along the upper edge of each segment.
     for (a,ra),(z,rz) in zip(zip(pts,rad),zip(pts[1:],rad[1:])):
         d=(z-a)/np.linalg.norm(z-a)

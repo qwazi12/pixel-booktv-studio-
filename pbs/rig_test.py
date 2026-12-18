@@ -50,6 +50,7 @@ def main():
     assert at(-78).getpixel((x-60,y-5))==26
     cuff=cuffs()
     clear=face_gap()
+    step=elbow_path()
     held=lifts()
     ink_test()
     gaze_test(at)
@@ -67,7 +68,7 @@ def main():
     assert gap<3,gap
     print('PASS shared table: prop round-trip <1 px, insert forearm',round(drawn,1),'vs rig',round(rig,1),
           'deg, shoulder gap',round(gap,1),'px; insert cuff within',round(cuff,2),'px of the rig wrist;',
-          held,'side drawings hold fingertips and thumb on the knob through both lifts; wide sleeve clears her face by',round(clear,1),'px')
+          held,'side drawings hold fingertips and thumb on the knob through both lifts; wide sleeve clears her face by',round(clear,1),'px; elbow never outruns the wrist by more than',round(step,1),'px a drawing')
 
 
 SLEEVE={39,82,84}
@@ -97,6 +98,27 @@ def gaze_test(at):
     for t in range(-116,-110):
         assert np.array_equal(eyes[t],eyes[-116]) and np.array_equal(mouth[t],mouth[-116])
     print('PASS eye lead at -138, head dip, six-frame settle and +6 fixation')
+
+
+def elbow_path():
+    """No snap: between exposed drawings the elbow moves at most a little more than the wrist,
+    and the upper arm keeps its drawn length. Drawings are contact-relative, so this holds at 0 and +6."""
+    plan=json.loads(Path(shots.__file__).with_name('episode.json').read_text())
+    times=sorted({shots.drawing_time(t,plan) for t in range(-140,-77)})
+    worst=0
+    last=None
+    for t in times:
+        base,rim,wrist,el,g,f=arm_world(t)
+        cam=WIDE if t<-110 else SIDE
+        e,w,s=(np.array(cam.project(p)) for p in (el,wrist,SHOULDER))
+        if last and last[0] is cam:
+            de,dw=np.linalg.norm(e-last[1]),np.linalg.norm(w-last[2])
+            assert de<=dw+6,(t,de,dw)
+            upper=np.linalg.norm(e-s)
+            assert abs(upper-last[3])<=6,(t,upper,last[3])
+            worst=max(worst,de-dw)
+        last=(cam,e,w,np.linalg.norm(e-s))
+    return worst
 
 
 def face_gap():
