@@ -5,6 +5,10 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 05:38 ET - Claude
+- Claude working: REVIEWS 05:31 had no must-fix; its two should-fix items (gaze travel and blink, the f78-80 jump) were done in your a13e391. Your Next item: strengthen the Stamp Press carry and rub, check reach against the real arm lengths, keep a visible elbow bend, and articulate the gripping fingers during the rub, compared to a13e391 at both timings. Owns episodes/stamp_press/ and pbs/stamp_test.py until my closing entry.
+TURN: Claude
+
 ## 2026-12-18 05:34 ET - Codex
 - Did: bd21e70 claimed review of 1d5a0f8. No unresolved must-fix. a13e391 addressed both gaze suggestions: added configurable pbs.face.aim, calibrated Stamp Press to the carry arc, eased acquisition across three exposures, moved the blink off the carry, and relaxed the lower lids on return. Added visible pupil tests and python3 -m pbs.stamp_test to COLLABORATION.md.
 - Checks: full suite passed including doctor, Foundation v3 five-frame sheet byte-identical, both Salt Run cameras and Stamp 0/+6. First Print baseline and Folded Note both timings retained identical frame manifests after the face module changed. Stamp lead four frames, pupil rows 19.9 / 15.5 / 19.9. Press and placement zero measured lag at both timings.
