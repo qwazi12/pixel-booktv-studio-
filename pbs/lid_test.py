@@ -205,8 +205,30 @@ def approach_shape():
     return seen
 
 
+def closing_shape():
+    """Count readable pads through the turn, ignoring tiny partially hidden highlights."""
+    from scipy.ndimage import label
+    from types import SimpleNamespace
+    plan=json.loads(Path(shots.__file__).parent.joinpath('episode.json').read_text())
+    for t in range(-88,-72):
+        expected=4 if t<=-81 else 3 if t<=-79 else 2
+        for contact in (165,171):
+            sample=SimpleNamespace(dt=t,n=t+contact)
+            image=np.asarray(shots.paint(plan,sample,None,False))
+            _,_,wrist=shots.side_rig(t)
+            x,y=np.rint(wrist).astype(int)
+            patch=image[y-65:y+50,x-80:x+18]
+            groups=label(patch==60)[0]
+            sizes=np.bincount(groups.ravel())[1:]
+            assert (sizes>=12).sum()==expected,(sample.n,sizes)
+            # The thumb must remain an independent pad on the wrist side.
+            assert (patch[:, -52:]==60).sum()>=24,(sample.n,'thumb')
+    print('PASS closure: four to three to two visible pads at both timings')
+
+
 if __name__=='__main__':
     pads()
+    closing_shape()
     sizes=thumb()
     pressure_test()
     firefly()

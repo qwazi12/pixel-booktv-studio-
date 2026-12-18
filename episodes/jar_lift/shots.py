@@ -363,19 +363,38 @@ def side_hand(b,wrist,fore_dir,palm,curls):
     # Fingers far to near. On the approach the knuckles step back and down and each finger fans a little
     # further and bends softly at both joints, so three fingers read instead of one; settled, the third
     # finger lies exactly on the second.
+    # Keep the fan through the wrist turn. Close the far pair first, then
+    # overlap the two nearest fingers as their pads reach the same lip.
+    fan=track(palm,(.16,1),(.4,.93),(.86,0))
+    fingers=[]
     for i,c in enumerate(curls[:3]):
         j=min(i,1)
-        k=at(32-3*j-5*pre*(i==2),-1+3*j+4*pre*(i==2))
-        spread=.12*pre*i
+        k=at(32-3*j-5*fan*(i==2),-1+3*j+4*fan*(i==2))
+        spread=.12*fan*i
         base=f*math.cos(spread)+n*math.sin(spread)
-        soft=.32*pre*(1+.3*i)
+        soft=.32*fan*(1+.3*i)
         bend=c*1.55+soft
-        mid=k+(base*math.cos(soft)+np.array([base[1],-base[0]])*0+n*math.sin(soft))*17
+        mid=k+(base*math.cos(soft)+n*math.sin(soft))*17
         d=base*math.cos(bend)+n*math.sin(bend)
-        tip=mid+d/np.linalg.norm(d)*(17-2*pre*(i==2))
+        tip=mid+d/np.linalg.norm(d)*(17-2*fan*(i==2))
+        if fingers:
+            # Native pad diameter is seven pixels. Ease the spacing into
+            # deliberate overlap, without changing the settled grip.
+            end=.77 if i==1 else .86
+            spacing=track(palm,(.16,0),(.21,8),(.5 if i==1 else .69,8),(end,0))
+            delta=max(0,fingers[-1][2][1]+spacing-tip[1])
+            # Drop the knuckle with the curl so the distal segment does not stretch.
+            k[1]+=delta*.65
+            mid[1]+=delta
+            tip[1]+=delta
+        fingers.append((k,mid,tip))
+    for i,(k,mid,tip) in enumerate(fingers):
         for col,w in ((48,10),(57,7)):
             b.line(col,*k,*mid,*tip,w=w)
-        b.oval(60,tip[0]-3,tip[1]-3,tip[0]+3,tip[1]+3)
+        # Suppress slivers of highlight behind the nearer finger.
+        covered=any(math.dist(tip,q)<7 for _,_,q in fingers[i+1:])
+        if not covered or palm>=.85:
+            b.oval(60,tip[0]-3,tip[1]-3,tip[0]+3,tip[1]+3)
     return at
 
 
