@@ -1,0 +1,11 @@
+{
+  "format":"pbs.shot/1","id":"salt_run","intent":"A salt-flat courier clears the broken red span and lands on the far causeway.",
+  "subject":"electric courier","fps":30,"bounds":[0,300],"drawing_hz":15,"palette":"candidate",
+  "camera":{"hz":30,"lens_deg":49,"height":3.4,"distance":8.5,"orbit":0.49,"focus":[0.5,0.60]},
+  "depth":["sun","mesas","causeway","shadow","courier","near pylons"],
+  "assets":[{"id":"salt-road","version":1,"rights":"original procedural set","crop":"full"},{"id":"ember-4","version":1,"rights":"original vehicle","crop":"full"}],
+  "action":{"contact":156,"lead":60,"settle":39,"poses":["launch","touchdown","compression","drive away"]},
+  "light":{"anchor":"contact","frames":8},"effects":{"anchor":"contact","frames":25},
+  "sound":{"anchor":"contact","hz":82,"note":110,"bed":0.045},
+  "speed":24,"jump":2.15,"paint":[26,28,77,132],"sky":[30,31,98,130,131,132,75]
+}
