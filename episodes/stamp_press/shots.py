@@ -83,6 +83,11 @@ PRESS = -110                  # the steadying pads land on the envelope
 LIFT, CARRY_END = -86, -34    # the stamp hand lifts off the table and arrives over the corner
 DOWN = -8                     # it starts down onto the corner
 RUB, RUB_END = 6, 24          # the thumb smooths the stamp
+# Thumb offset across the stamp during the rub: left, right, a shorter left, settle. The thumb stops and turns
+# at each reversal; the rub sound is keyed to the same frames.
+RUB_KEYS = ((RUB,0),(RUB+5,-5),(RUB+11,5),(RUB+16,-3),(RUB_END,0))
+REVERSALS = (RUB+5,RUB+11,RUB+16)
+INSERT_IN, INSERT_OUT = RUB-2, RUB_END+1   # close insert on the rub; the press lands and the glance plays wide
 AWAY = 28                     # the hand leaves
 GLANCE, GLANCE_END = 32, 56   # she looks up at us, then back to the stamp
 LEAD = 4                      # the eyes arrive this many frames before the hand
@@ -133,11 +138,16 @@ def stamp_path(t):
     return (x,y)
 
 
+def rub_offset(t):
+    """Thumb x offset from the stamp centre during the rub, 0 outside it."""
+    return track(t,*RUB_KEYS) if RUB<=t<RUB_END else 0
+
+
 def stamp_hand(t):
     """Wrist, thumb pad and index pad of the stamp hand. It pinches the stamp through the carry, presses with
     the thumb at contact, rubs left-right and leaves to the right."""
     sx,sy=stamp_path(t)
-    rub=track(t,(RUB,0),(RUB+5,-5),(RUB+11,5),(RUB+16,-3),(RUB_END,0)) if RUB<=t<RUB_END else 0
+    rub=rub_offset(t)
     away=track(t,(AWAY,0),(AWAY+22,1))
     # The wrist rocks a little with the thumb; the index pad stays put as the brace.
     thumb=(sx+rub,sy-1)
@@ -414,9 +424,28 @@ def scene(b,t):
     stamp_hand_draw(b,t,'thumb')
 
 
+class DetailPen(Pen):
+    """Close insert on the stamp: the same drawing commands reprojected at 3x around the corner, on the
+    native grid, so the thumb, index brace and fingers are drawn, not scaled pixels."""
+    scale=3
+    centre=(CORNER[0]+12,CORNER[1]-4)
+
+    def pts(self,xy):
+        cx,cy=self.centre
+        return [(round(240+(x-cx)*self.scale),round(135+(y-cy)*self.scale))
+                for x,y in zip(xy[::2],xy[1::2])]
+
+    def line(self,c,*xy,w=1):
+        super().line(c,*xy,w=round(w*self.scale))
+
+    def dot(self,c,x,y,r):
+        self.oval(c,x-r,y-r,x+r,y+r)
+
+
 def paint(plan,s,coords,rough):
     t=drawing_time(s.dt,plan)
-    b=Pen(Image.new('L',(480,270)))
+    pen=DetailPen if INSERT_IN<=s.dt<INSERT_OUT else Pen
+    b=pen(Image.new('L',(480,270)))
     scene(b,t)
     return b.image
 
@@ -429,10 +458,24 @@ def sound(stems,t,x,k,rng):
     u=t[:len(t)-start]
     tap=.07*np.exp(-55*u)*(np.sin(2*np.pi*210*u)+.6*rng.normal(size=len(u)))
     stems['foley'][start:]+=tap[:,None]*[1,.8]
-    start,end=k+RUB*1600,k+RUB_END*1600
-    n=end-start
-    v=np.arange(n)/n
-    env=np.sin(np.pi*v)**2*(1+.5*np.sin(2*np.pi*3*v))
+    friction,ticks=rub_texture(rng)
+    start=k+RUB*1600
+    stems['foley'][start:start+len(friction)]+=(friction+ticks)[:,None]*[.8,1]
+
+
+def rub_texture(rng,rate=48000,fps=30):
+    """Thumb on paper from RUB to RUB_END, as two parts. Friction: high-passed noise whose level follows the
+    thumb's speed, so it swells mid-stroke and dies where the thumb stops. Ticks: a short dry catch as the skin
+    grips and turns at each reversal."""
+    n=(RUB_END-RUB)*rate//fps
+    frame=RUB+np.arange(n)*fps/rate
+    x=np.array([rub_offset(f) for f in frame])
+    speed=np.abs(np.gradient(x))*rate/fps
     noise=rng.normal(size=n)
-    rub=noise-np.concatenate([[0],noise[:-1]])
-    stems['foley'][start:end]+=.016*(env*rub)[:,None]*[.8,1]
+    friction=.02*speed/speed.max()*(noise-np.concatenate([[0],noise[:-1]]))
+    ticks=np.zeros(n)
+    for r in REVERSALS:
+        i=(r-RUB)*rate//fps
+        u=np.arange(n-i)/rate
+        ticks[i:]+=.05*np.exp(-170*u)*(np.sin(2*np.pi*1700*u)+.5*rng.normal(size=n-i))
+    return friction,ticks

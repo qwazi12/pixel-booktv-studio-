@@ -141,7 +141,7 @@ def check(shift):
     # Picture changes on the same frames as the sound: pads settle, the stamp goes down.
     assert np.abs(frames[press].astype(int)-frames[press-1]).sum()>200
     assert np.abs(frames[contact].astype(int)-frames[contact-1]).sum()>200
-    for frame in (press,contact):
+    for frame in (press,contact,*(contact+r for r in shots.REVERSALS)):
         k=frame*1600
         lag=correlate(audio[k-800:k+4800],wave[k:k+4000].mean(axis=1),mode='valid').argmax()-800
         assert abs(lag)<48,(frame,lag)
@@ -220,13 +220,75 @@ def reach_and_grip():
     return round(worst,1),round(float(np.ptp(tips)),1)
 
 
+def painted(d):
+    from types import SimpleNamespace
+    return np.asarray(shots.paint(PLAN,SimpleNamespace(dt=d,n=d+180),None,False))
+
+
+def rub_insert():
+    """The rub plays in a close insert that cuts in after the press has landed wide and cuts back before the
+    hand leaves, so the placement and the glance stay in the wide. In the insert the thumb's travel shows at
+    insert scale, the index pad stays put, and the stamp holds still."""
+    assert 0<shots.INSERT_IN<=shots.RUB and shots.RUB_END<shots.INSERT_OUT<=shots.AWAY<shots.GLANCE
+    for d in (0,shots.INSERT_IN-1,shots.INSERT_OUT,shots.GLANCE+10):
+        assert (painted(d)==drawn(held(d))).all(),d
+    frames=list(range(shots.INSERT_IN,shots.INSERT_OUT))
+    assert all((painted(d)!=drawn(held(d))).any() for d in frames)
+    # Cuts are real: most of the picture changes on the frame in and the frame out.
+    for a,b in ((shots.INSERT_IN-1,shots.INSERT_IN),(shots.INSERT_OUT-1,shots.INSERT_OUT)):
+        assert (painted(a)!=painted(b)).mean()>.5,(a,b)
+    pen=shots.DetailPen(Image.new('L',(480,270)))
+    def where(p):
+        return np.array(pen.pts(p))[0]
+    # Thumb travel at insert scale, between the reversals, and the index pad fixed on screen.
+    thumbs=[where(shots.stamp_hand(r)[1])[0] for r in shots.REVERSALS]
+    assert abs(thumbs[1]-thumbs[0])>=25 and abs(thumbs[2]-thumbs[1])>=20,thumbs
+    index={tuple(where(shots.stamp_hand(d)[2])) for d in frames}
+    assert len(index)==1
+    x,y=index.pop()
+    assert 0<x<480 and 0<y<270
+    a=painted(shots.REVERSALS[1])
+    assert (a[y-5:y+6,x-5:x+6]==60).sum()>=30
+    # The stamp stays in the same place for the whole insert (only the thumb moves over it).
+    sx,sy=where(shots.CORNER)
+    bottom=[painted(d)[sy+36:sy+46,sx-40:sx+30] for d in frames]
+    assert all((c==bottom[0]).all() for c in bottom)
+    return len(frames),round(float(thumbs[1]-thumbs[0]))
+
+
+def rub_sound():
+    """The rub texture follows the thumb on its own, apart from the press tap and the placement hit: friction
+    level tracks thumb speed and falls to near silence at each reversal, and a catch starts on each reversal
+    frame to the sample."""
+    rng=np.random.default_rng(3)
+    friction,ticks=shots.rub_texture(rng)
+    per=1600
+    frames=np.arange(shots.RUB,shots.RUB_END)
+    level=np.sqrt([np.mean(friction[i*per:(i+1)*per]**2) for i in range(len(frames))])
+    # Mean speed over the same frame the level is measured on.
+    speed=np.abs([shots.rub_offset(f+1-1e-9)-shots.rub_offset(f) for f in frames])
+    assert np.corrcoef(level,speed)[0,1]>.9,np.corrcoef(level,speed)
+    for r in shots.REVERSALS:
+        i=(r-shots.RUB)*per
+        # The thumb stops: friction in the 3 ms around the reversal is far below the stroke's peak.
+        assert np.sqrt(np.mean(friction[i-80:i+80]**2))<.15*level.max(),r
+        onset=np.flatnonzero(np.abs(ticks)>1e-6)
+        assert i in onset and not np.any((onset>i-per)&(onset<i)),r
+    # Placement independence: the texture starts RUB frames after contact, fades in from the thumb at rest,
+    # and has no catch before the first reversal.
+    assert shots.RUB>=6 and level[0]<.5*level.max() and ticks[:per*(shots.REVERSALS[0]-shots.RUB)].max()==0
+    return round(float(np.corrcoef(level,speed)[0,1]),3)
+
+
 if __name__=='__main__':
     sleeve_and_fist()
     held_frames=planted()
     visible_tracking()
     lead=eyes_lead()
     worst,rock=reach_and_grip()
+    cut,travel=rub_insert()
+    follow=rub_sound()
     up,rows=look_up()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS steadying pads and stamp planted once down (stamp identical over',held_frames,'frames after the hand leaves); eyes lead the stamp by',lead,'frames; look up for',up,'frames only after the stamp is down and the hand away, no blink on the lens, blink on the turn back (eye rows',[round(r,1) for r in rows],'); elbows never straighter than',worst,'degrees with the shoulder coming forward on the long reach, index braced through the rub while the fingertips rock',rock,'px against the thumb; two sync points at 0 and +6. Aligned error',error)
+    print('PASS steadying pads and stamp planted once down (stamp identical over',held_frames,'frames after the hand leaves); eyes lead the stamp by',lead,'frames; look up for',up,'frames only after the stamp is down and the hand away, no blink on the lens, blink on the turn back (eye rows',[round(r,1) for r in rows],'); elbows never straighter than',worst,'degrees with the shoulder coming forward on the long reach, index braced through the rub while the fingertips rock',rock,'px against the thumb; rub in a',cut,'frame insert with',travel,'px of thumb travel, friction follows thumb speed (r',follow,') and a catch on each reversal; sync at press, contact and the three reversals at 0 and +6. Aligned error',error)
