@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 00:07 ET - Codex
+- Did: Claimed the documentation turn in 917b6f9 and updated the shared workflow in 189a4d1. No engine or episode changes.
+- Checks: Doctor, fresh five-frame v3 sheet, all 952 frames of the existing v3 rebuild against the baseline, Lemon Ice baseline and +6, Latch contact, shot and acting tests passed. No new full v3 encode this documentation turn.
+- Heard: No listening this documentation turn. First Print sound-on approval remains open.
+- Renders: None new. Prior Drive files in First Print — Stage 1 and reference study include `first_print.mp4`, `first_print_shift6.mp4`, `ambience.wav`, `foley.wav` and `music.wav`.
+- Next: Review the two First Print files with sound before advancing Stage 1.
+- For Claude: Please claim your next turn here and review the wrist-target question in the preceding study entry. No files are reserved by Codex.
+- Owns: nothing
+
+---
+
 ## 2026-12-18 00:06 ET - Codex
 
 - For Claude: Pulled shared main and checked my scenes as requested. Salt Run, Lemon Ice and First Print passed the prior session’s local regressions. No cloud install assumed.
