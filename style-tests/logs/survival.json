@@ -1,0 +1,150 @@
+{
+ "used": 27,
+ "holds": {
+  "pose": [
+   5.0,
+   {
+    "6": 75
+   }
+  ],
+  "flight": [
+   10.0,
+   {
+    "3": 150
+   }
+  ],
+  "wind": [
+   5.0,
+   {
+    "6": 75
+   }
+  ]
+ },
+ "longest_identical": 6,
+ "duplicates": 279,
+ "smears": [],
+ "surprise_frames": 30,
+ "film": [
+  -14.0,
+  3.4,
+  -3.6
+ ],
+ "narrated": [
+  -14.0,
+  5.7,
+  -3.1
+ ],
+ "retimed": [
+  -14.0,
+  5.3,
+  -3.3
+ ],
+ "isolated": {
+  "hand": {
+   "window": [
+    75,
+    135
+   ],
+   "distinct_per_s": 4.0,
+   "runs_per_s": 4.0,
+   "holds": [
+    15,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    9
+   ]
+  },
+  "moth": {
+   "window": [
+    150,
+    208
+   ],
+   "distinct_per_s": 10.34,
+   "runs_per_s": 10.34,
+   "holds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    1
+   ]
+  },
+  "face": {
+   "window": [
+    210,
+    285
+   ],
+   "distinct_per_s": 1.6,
+   "runs_per_s": 1.6,
+   "holds": [
+    30,
+    6,
+    6,
+    33
+   ]
+  },
+  "grass": {
+   "window": [
+    0,
+    75
+   ],
+   "distinct_per_s": 5.2,
+   "runs_per_s": 5.2,
+   "holds": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    3
+   ]
+  },
+  "door": {
+   "window": [
+    135,
+    174
+   ],
+   "distinct_per_s": 3.85,
+   "runs_per_s": 3.85,
+   "holds": [
+    3,
+    6,
+    6,
+    12,
+    12
+   ]
+  }
+ },
+ "sha256": {
+  "film": "0473da1935b04c3bda014fad63257b8970f36b054e4f457f544f6d6330242918",
+  "silent": "86a1c424b309a742d4cfe7e2e697087331d4ddbfaa94f52e6beb2f9866661e0b",
+  "narrated": "c677f14c2947ea7a330ff1c16e827f8fbd69a4d7b88b19deaa52fb42bf757cee",
+  "retimed": "0cd87e101049e46988f40dee0e2522f198a88aba0abb348c937b25686e3099f5"
+ }
+}
