@@ -226,11 +226,10 @@ def painted(d):
 
 
 def rub_insert():
-    """The rub plays in a close insert that cuts in after the press has landed wide and cuts back before the
-    hand leaves, so the placement and the glance stay in the wide. In the insert the thumb's travel shows at
-    insert scale, the index pad stays put, and the stamp holds still."""
-    assert 0<shots.INSERT_IN<=shots.RUB and shots.RUB_END<shots.INSERT_OUT<=shots.AWAY<shots.GLANCE
-    for d in (0,shots.INSERT_IN-1,shots.INSERT_OUT,shots.GLANCE+10):
+    """Cut on placement, let the viewer find the grip, then return wide before release."""
+    assert shots.INSERT_IN==0 and shots.RUB-shots.INSERT_IN>=6
+    assert shots.RUB_END<shots.INSERT_OUT<=shots.AWAY<shots.GLANCE
+    for d in (shots.INSERT_IN-1,shots.INSERT_OUT,shots.GLANCE+10):
         assert (painted(d)==drawn(held(d))).all(),d
     frames=list(range(shots.INSERT_IN,shots.INSERT_OUT))
     assert all((painted(d)!=drawn(held(d))).any() for d in frames)
@@ -274,6 +273,13 @@ def rub_sound():
         assert np.sqrt(np.mean(friction[i-80:i+80]**2))<.15*level.max(),r
         onset=np.flatnonzero(np.abs(ticks)>1e-6)
         assert i in onset and not np.any((onset>i-per)&(onset<i)),r
+        # The catch is a tapered noise burst, without a dominant pitch.
+        burst=ticks[i:i+per]
+        power=abs(np.fft.rfft(burst))**2
+        assert power.max()/power.sum()<.15,r
+        assert power[52:62].sum()/power.sum()<.30,r
+        assert np.max(abs(burst[:12]))<.4*np.max(abs(burst)),r
+        assert np.max(abs(burst[1400:]))==0,r
     # Placement independence: the texture starts RUB frames after contact, fades in from the thumb at rest,
     # and has no catch before the first reversal.
     assert shots.RUB>=6 and level[0]<.5*level.max() and ticks[:per*(shots.REVERSALS[0]-shots.RUB)].max()==0

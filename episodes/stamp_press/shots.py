@@ -87,7 +87,7 @@ RUB, RUB_END = 6, 24          # the thumb smooths the stamp
 # at each reversal; the rub sound is keyed to the same frames.
 RUB_KEYS = ((RUB,0),(RUB+5,-5),(RUB+11,5),(RUB+16,-3),(RUB_END,0))
 REVERSALS = (RUB+5,RUB+11,RUB+16)
-INSERT_IN, INSERT_OUT = RUB-2, RUB_END+1   # close insert on the rub; the press lands and the glance plays wide
+INSERT_IN, INSERT_OUT = 0, RUB_END+1   # cut on placement, hold six frames before the rub
 AWAY = 28                     # the hand leaves
 GLANCE, GLANCE_END = 32, 56   # she looks up at us, then back to the stamp
 LEAD = 4                      # the eyes arrive this many frames before the hand
@@ -408,9 +408,19 @@ def stamp_hand_draw(b,t,part):
         if planted:
             b.oval(60,tip[0]-3,tip[1]-1,tip[0]+3,tip[1]+3)
     else:
-        b.line(48,wrist[0]-12,wrist[1]+2,*thumb,w=10)
-        b.line(57,wrist[0]-12,wrist[1]+2,*thumb,w=7)
-        b.oval(60,thumb[0]-4,thumb[1]-3,thumb[0]+4,thumb[1]+3)
+        base=(wrist[0]-12,wrist[1]+2)
+        for colour,width in ((48,10),(57,7)):
+            b.line(colour,*base,*thumb,w=width)
+            b.dot(colour,*thumb,width/2)
+        # Contact flattens the pad. The crease follows the turning thumb.
+        load=grip_pressure(t)
+        x,y=thumb
+        b.oval(60,x-3-load,y-3,x+3+load,y+3)
+        if isinstance(b,DetailPen):
+            dx,dy=base[0]-x,base[1]-y
+            cx,cy=x+.45*dx,y+.45*dy
+            b.line(59,cx-2,cy-dx/8,cx,cy+1,cx+2,cy+dx/8,w=.65)
+            b.line(56,x-1.5,y-1,x+.5,y-1.5,w=.6)
 
 
 def scene(b,t):
@@ -474,8 +484,17 @@ def rub_texture(rng,rate=48000,fps=30):
     noise=rng.normal(size=n)
     friction=.02*speed/speed.max()*(noise-np.concatenate([[0],noise[:-1]]))
     ticks=np.zeros(n)
-    for r in REVERSALS:
+    # A short band of paper noise takes over as the thumb changes
+    # direction. Vary its grain without introducing a repeated pitch.
+    for r,width,gain in zip(REVERSALS,(7,9,8),(.019,.021,.014)):
         i=(r-RUB)*rate//fps
-        u=np.arange(n-i)/rate
-        ticks[i:]+=.05*np.exp(-170*u)*(np.sin(2*np.pi*1700*u)+.5*rng.normal(size=n-i))
+        size=min(n-i,round(.028*rate))
+        u=(np.arange(size)+1)/rate
+        grain=rng.normal(size=size)
+        def smooth(window):
+            return np.convolve(grain,np.ones(window)/window,mode='same')
+        paper=smooth(width)-smooth(width*4)
+        attack=1-np.exp(-u/.0015)
+        envelope=attack*np.exp(-u/.006)*np.minimum(1,(size/rate-u)/.004)
+        ticks[i:i+size]=gain*envelope*paper/np.std(paper)
     return friction,ticks
