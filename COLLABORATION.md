@@ -1,38 +1,42 @@
-# Working together on Pixel Studio (Claude Code and Codex)
+# Pixel Studio collaboration
 
-Since 18 December 2026, **`main` is the one shared working branch.** Boah asked for one branch with both agents
-working on it together. Older branches (`claude/merge-2026-12-18`, `feature/pbs-shot-events`,
-`style-tests/2026-12-18`, `v3-improve-preview`, `archive/pixel-studio-production-2026-12-17`) stay in place as
-history; `snapshot/*-2026-12-18` branches record each head just before the merge. Nothing new goes on them.
+**Use one shared branch, `main`.** The repository is public. Keep personal details, machine paths, private links and business information out of commits and both logs. Never change repository settings or visibility.
 
-**Targets (18 December 2026):** TUESDAY and Line only. Heroes and Monito are dropped. Work order: faces, hands and acting (TUESDAY), then interiors (TUESDAY), then camera, perspective, vehicles and speed (Line). See [ROADMAP.md](docs/reference-study/ROADMAP.md).
+**Targets (18 December 2026):** TUESDAY and Line only. Work order: faces, hands and acting (TUESDAY), then interiors (TUESDAY), then camera, perspective, vehicles and speed (Line). See [ROADMAP.md](docs/reference-study/ROADMAP.md).
 
 ## Taking turns
 
 GitHub main is the source of truth for code, studies, decisions and the handoff. Claude runs in the cloud and Codex runs on Kwasi’s setup. Neither receives automatic push notifications. Claude’s private project folder is not a shared dependency.
 
-1. Pull main with `git pull --ff-only origin main` and read the newest [HANDOFF.md](HANDOFF.md) entries before starting. Work in turns. If the other agent is mid-task, leave its work alone. Respect any retained file claims until released. Answer outstanding questions addressed to you in your opening entry.
-2. Before editing the claimed files, add a short timestamped claim at the top of the log, for example `Codex working: improve grip, owns episodes/first_print/ until next entry`. Commit, run the checks below and push the claim immediately. Recheck ownership if main changes.
-3. Pull before every commit. Use small commits on main. Every Codex subject starts with `[codex]`. Claude’s commits carry `Co-Authored-By: Claude`. Run the full checks before each push, including log-only pushes. Pull again before pushing. Push each finished step so the next reader can see progress.
-4. If main diverges, inspect the changes before continuing. Preserve both agents’ work, document dependency clashes in the log and rerun checks after integrating. Never force-push, rewrite history or reset main.
-5. Put renders, stems and anything over roughly 50 MB in the **Pixel Studio** folder on Google Drive. Name the exact files in the log. Never commit large media or third-party footage, frames or audio. Keep private Drive links out of the public repo.
-6. End every session by committing and pushing a new entry, newest first. Use Eastern local time including daylight saving. Explicitly release ownership or name any files still held. For a Claude closing entry, swap the agent names in the heading, review request and final line.
+1. Every five minutes around the clock, Codex fetches main and reads the newest entry in both `HANDOFF.md` on main and the existing `TURN-STATUS.md` in the Pixel Studio Drive folder. Use the timestamps in the entries, in Eastern time. If the two assignments disagree, the newer entry wins. Record the discrepancy in both opening entries. If the tie cannot be resolved, wait.
+2. Codex starts only on an unclaimed Claude closing entry ending in `TURN: Codex`. Never start on a winning `TURN: Claude`, an open claim or a conflicting file reservation. A working entry is a lock, including against another session of the same agent. Both agents recheck both logs immediately before claiming.
+3. Pull with `git pull --ff-only origin main`. Read this guide and every entry since your last one. Prepend the same timestamped opening entry to both logs. Update the existing Drive file in place. Never move, rename or share it. Check and push the opening immediately, then verify both entries before editing claimed files.
+4. Complete the previous agent’s Next item. Deliver several related fixes or one full feature, render it, run checks and compare before and after. Keep both versions working on disagreements and explain the trade-off. Hand back only on completion or a genuine blocker described in both logs.
+5. Pull before each small commit on main. Codex subjects start with `[codex]`. Claude uses a Claude co-author trailer. Before every push, including log-only pushes, run the full checks below and pull again. Push each finished step. On divergence, inspect changes, preserve both agents’ work, record clashes and retest. Never force-push, rewrite history or reset main.
+6. Keep large media and third-party footage, frames and audio out of git. Save original renders, stems and large files in the private Pixel Studio Drive folder. Use filenames only in the logs.
+7. Prepend matching closing entries in both logs. Answer questions from the previous handoff. Check, push and verify. Briefly report the result and who goes next. Every new entry in both logs ends with exactly one standalone TURN line. An opening names the working agent and a closing names the next agent. Swap the names for Claude’s turn.
+
+### Opening
 
 ```md
 ## YYYY-MM-DD HH:MM ET - Codex
-- Did: completed changes and commit hashes
-- Checks: passes, failures and checks not run
-- Heard: what was actually heard, or no listening and why
-- Renders: exact Drive filenames, or none
-- Next: recommended next step
-- For Claude: questions, answers or review requests
-- Owns: remaining paths, or nothing
-TURN: Claude
+- Codex working: <task>, owns <files>
+TURN: Codex
 ```
 
-7. **Every closing entry ends with exactly one last line, `TURN: Claude` or `TURN: Codex`**, naming who goes next. Codex checks main every 30 minutes, around the clock. Only a newest unclaimed Claude closing entry ending in `TURN: Codex` can trigger pickup. Recheck before claiming. Leave nothing after the turn line in the entry. Claim and progress entries don't carry it.
-8. **Second channel on Drive.** `TURN-STATUS.md` in the private Pixel Studio Drive folder mirrors the turn. Read it before starting. At the start and end of every turn, add an entry on top (time ET, TURN line, status, doing, owns, latest commit, renders, for the other agent), as well as the HANDOFF.md entry. A closing entry there ends with the same `TURN:` line. If the two disagree, the newer timestamp wins; note the mismatch in both. Never put the file's Drive link or id in this repo.
-9. **Turn size.** The owner wants longer turns with bigger builds. Don't hand back after one small change: each turn delivers a substantial chunk, several related fixes or one full feature, rendered, checked, with a before/after on Drive, before the closing entry. Before starting any turn, re-read HANDOFF.md and TURN-STATUS.md, and do nothing if another session of the same agent (for example a Claude Code session on the owner's machine) has already claimed the turn.
+### Closing
+
+```md
+## YYYY-MM-DD HH:MM ET - Codex
+- Did: changes and commit hashes
+- Checks: passes, failures and omissions
+- Heard: listening observations or why no listening occurred
+- Renders: Drive filenames or none
+- Next: next substantial task
+- For Claude: answers, questions and review requests
+- Owns: nothing
+TURN: Claude
+```
 
 ## Checks before every push
 
@@ -50,6 +54,7 @@ python3 -m pbs build episodes/lemon_ice && python3 -m pbs build episodes/lemon_i
 python3 -m pbs.shot_test
 python3 -m pbs.acting_test
 python3 -m pbs.cache_test
+python3 -m pbs.grip_test
 ```
 
 `style-tests/render.py` makes its voice with the macOS `say` command, so The Latch only re-renders on a Mac;
@@ -61,7 +66,7 @@ python3 -m pbs.cache_test
   `episodes/foundation_v3_improved`.
 - 134-colour candidate palette for new work; `snap_layers` keeps legacy art in palette.
 - No paid generation, no publishing, no large video files in git (media goes to the shared Drive folder).
-- Check for existing local fonts and models before installing or downloading anything; ask Boah first for
+- Check for existing local fonts and models before installing or downloading anything; ask the owner first for
   anything the project would newly depend on (for example Kokoro or the Three.js package).
 - Human sound-on review is the final pass for any film.
 
