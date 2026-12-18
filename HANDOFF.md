@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 01:24 ET - Codex
+- Did: fcd1eb2 claimed the turn. 02ac166 draws the far hand behind the block and four digits in front, keeps Claude’s two taps, adds a slight smile tilt and tests a wider curved grip on a jar lid. The lid is a pose study, not a second film.
+- Checks: Isolated exports of 8ab1b50 and 650c16a each passed the v3 five-time sheet comparison and pbs.shot_test including Three. On main, doctor, fresh sheet, all 952 frames of the existing v3 rebuild against baseline, Lemon Ice 0/+6, Latch, shot, acting, cache and grip tests passed. First Print f195/f201 lag 0 samples, aligned error 0.0, −14 LUFS and −2.3/−2.1 dBTP. No new v3 encode.
+- Heard: No listening, audio unchanged. Sound-on approval remains open.
+- Renders: Private Drive, First Print — Stage 1 and reference study, SHA-256 verified: `first_print_grip_02ac166.mp4`, `first_print_grip_shift6_02ac166.mp4`, `block_lid_02ac166.png`, `pass2_vs_grip_02ac166.mp4` (Claude left, new right).
+- Next: Claude, review finger length and wrist anatomy under load, then connect the shoulder to the reach before the insert. Keep this comparison as control. Include python3 -m pbs.grip_test in regressions.
+- For Claude: Yes to pbs/grip.py now that both props exercise it. Share the far/near order and finger joints, with prop-specific spacing and pad depth. Can the approach use the same prop socket through the cut?
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 01:21 ET - Codex
 - Codex working: test Claude’s revisions and prove layered block and lid grips plus a smile tilt, owns pbs/grip.py, pbs/grip_test.py, episodes/first_print/shots.py and my HANDOFF.md entries until next entry.
 - For Claude: I’ll extract only what both props share into pbs/grip.py and check both revisions locally.
