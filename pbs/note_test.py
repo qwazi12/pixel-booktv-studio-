@@ -168,6 +168,37 @@ def arm_and_insert():
     print('PASS projected elbow step',round(peak,2),'px, pinch visible through curl at both timings')
 
 
+def planted_details():
+    """Nail strokes must land entirely on skin before the hand is composited."""
+    class CheckNails(Pen):
+        count=0
+
+        def line(self,c,*xy,w=1):
+            if c in (56,60):
+                (x,y),(end,row)=self.pts(xy)
+                assert row==y and end>x
+                assert all(self.image.getpixel((u,y))==57 for u in range(x,end+1)),(t,x,y)
+                self.count+=1
+            super().line(c,*xy,w=w)
+
+    p=shots.PRESS
+    assert steady(p-1)[0]==steady(p)[0]
+    for t in range(-186,120):
+        b=CheckNails(Image.new('L',(480,270)))
+        shots.steady_hand(b,t)
+        assert b.count==4
+        a=np.asarray(b.image)
+        assert (52 in a)==(t>=p),t
+        if t>=p:
+            for x,y in steady(t)[1]:
+                assert 52 in a[round(y)+3:round(y)+7,round(x)-4:round(x)+7],t
+    # Check visible highlights on both eyes on the actual two-frame holds.
+    for t in range(48,62,2):
+        assert face_params(t)['shut']==0
+        for x in (218,262):
+            assert 45 in drawn(t)[58:85,x-13:x+14],(t,x)
+
+
 def steadying_pressure():
     """The steadying hand bears down harder while the other hand lifts and holds the flap, eases as it falls,
     takes the landing, then lets go to a light touch. The planted pads never move after PRESS. Rendered: the
@@ -285,6 +316,7 @@ def check(shift):
 
 if __name__=='__main__':
     arm_and_insert()
+    planted_details()
     contact_and_occlusion()
     up=glance()
     heart=flap_reveal()

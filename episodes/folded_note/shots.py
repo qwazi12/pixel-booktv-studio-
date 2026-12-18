@@ -144,7 +144,8 @@ def face_params(t):
     # The eyes arrive first. The nose travels farther than the skull and
     # the ears counter-rotate. Hold the last turn before looking back up.
     turn=track(t,(0,0),(8,-2),(12,-2),(20,3),(26,3),(36,-3),(38,-3),(54,0))
-    shut=blink(t,-170,-34,48,96)
+    # Blink during the turn back, then hold eye contact through the smile.
+    shut=blink(t,-170,-34,36,96)
     return dict(turn=turn,look=look,down=down,react=react,lift=lift,smile=smile,shut=shut,brows=brows,shoulders=shoulders)
 
 
@@ -290,7 +291,8 @@ def steady(t):
     lift=0 if pressed else .015
     # Bearing down past the resting press drops and leans the palm toward the pads, which flattens the
     # fingers; the light touch after the release lifts it slightly. The resting press keeps its old pose.
-    dp=pressure(t)-pressure(PRESS+4) if t>=PRESS else 0
+    # Prepare the wrist during the approach instead of jumping up on contact.
+    dp=pressure(t)-pressure(PRESS+4)*track(t,(PRESS-10,0),(PRESS-2,1))
     wrist=pt(x,z-.12)
     wrist=(wrist[0]+3*dp,wrist[1]+4.5*dp)
     tips=[pt(x-16+11*i,z+.02-.008*abs(i-1.5),lift) for i in range(4)]
@@ -310,19 +312,29 @@ def steady_hand(b,t):
     wrist,tips,thumb,pressed=steady(t)
     # The pads spread and the nail beds blanch under pressure.
     p=pressure(t)
+    if pressed:
+        # Tight contact shadows stay under the pads as the palm relaxes.
+        for x,y in tips:
+            b.oval(52,x-3,y+1,x+4+2*p,y+4+1.5*max(p-pressure(PRESS+4),0))
     arm(b,(176,124+round(face_params(t)['shoulders'])),-1,(wrist[0]-2,wrist[1]-6))
-    b.oval(48,wrist[0]-16,wrist[1]-6,wrist[0]+18,wrist[1]+14)
-    b.oval(57,wrist[0]-14,wrist[1]-4,wrist[0]+16,wrist[1]+12)
+    b.oval(48,wrist[0]-16,wrist[1]-6,wrist[0]+18,wrist[1]+10)
+    b.oval(57,wrist[0]-14,wrist[1]-4,wrist[0]+16,wrist[1]+8)
     b.line(48,wrist[0]+10,wrist[1]+4,*thumb,w=8)
     b.line(57,wrist[0]+10,wrist[1]+4,*thumb,w=5)
     for tip in tips:
-        b.line(48,wrist[0]+(tip[0]-wrist[0])*.3,wrist[1]+8,*tip,w=8)
-        b.line(57,wrist[0]+(tip[0]-wrist[0])*.3,wrist[1]+8,*tip,w=5)
+        x,y=tip
+        root=(wrist[0]+(x-wrist[0])*.3,wrist[1]+5)
+        joint=(x+.22*(wrist[0]-x),y-6+2*p)
+        for colour,width in ((48,8),(57,5)):
+            b.line(colour,*root,*joint,x,y,w=width)
+            b.dot(colour,*joint,width//2)
         if pressed:
             # Spread right and down only, so the outer pad keeps its edge in the insert frame.
             dp=p-pressure(PRESS+4)
             b.oval(60,tip[0]-3,tip[1]-1,tip[0]+3+3*max(dp,0),tip[1]+3+1.5*max(dp,0))
-        b.line(60 if p>.6 else 56,tip[0]-2,tip[1]-6,tip[0]+2,tip[1]-6)
+        # Follow the distal bone even as the palm flattens.
+        nx,ny=joint
+        b.line(60 if p>.6 else 56,nx-1,ny,nx+1,ny)
 
 
 def opener(t):
