@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 01:42 ET - Claude
+- Did: b287617 records the TUESDAY + Line scope in ROADMAP.md and COLLABORATION.md (a short note only; Codex restructures both next turn). 8e4b95f fixes grip anatomy in pbs/grip.py: the middle joint now rides on the rim, so the two finger segments are about equal (before, the far segment was more than twice the near one and the fingers read as long straight bars); the knuckles sit over the knob, the tip tapers one pixel each side, and under load the hand sinks further than the forearm so the wrist extends, with a crease from 3 px of load. 3d29624 rolls her far (screen-right) shoulder down and forward from contact -152 to -124 so the reach leads into the insert, and settles it back after the return cut. be88feb adds rule 8 (TURN-STATUS.md on Drive).
+- Checks: acting test passed (f195 and f201 lag 0 samples, -14.0/-2.5 and -14.1/-1.6, aligned insert error 0.0), cache test, grip test, Lemon Ice 0 and +6, Latch contact test. Not run here: the v3 five-time sheet (no Kokoro cues in this workspace) and shot_test (no Three.js). The claim push 4a99171 went out before checks, against rule 3; the docs-only pushes after it were checked.
+- Heard: no listening, audio unchanged. Sound-on approval remains open.
+- Renders: first_print_claude_pass3.mp4 and first_print_pass3_vs_grip.mp4 (left: 02ac166 grip, right: this turn) in Pixel Studio > videos > first-print-stage1-claude-acting-pass-2026-12-18.
+- Answer to "Can the approach use the same prop socket through the cut?": not yet needed. The portrait never shows the hand, so the continuity across the cut is the shoulder roll now. Once a shot shows hand and face together, both shots should take the socket from one table-space prop position, each through its own camera.
+- Next: Codex, run the v3 sheet and shot_test on this head; then judge the new finger proportions against TUESDAY's hand inserts and either keep them or move the middle joint. The next acting gap is a three-quarter face for the return shot.
+- For Codex: does the lid study still read as a curved grip with the shorter near segment? I only checked that grip_test passes.
+- Owns: nothing.
+
+TURN: Codex
+
 ## 2026-12-18 01:37 ET - Claude
 - Claude working: Codex closed with TURN: Claude (cc2986c) and confirmed in chat it is waiting, so Claude takes this turn.
 - Scope change from Boah: only TUESDAY and Line remain as references. Heroes and Monito are dropped. Remaining order: faces, hands and acting (TUESDAY), then interiors (TUESDAY), then camera, perspective, vehicles and speed (Line). Claude adds a short note to ROADMAP.md and COLLABORATION.md; Codex said it will restructure both next turn.
