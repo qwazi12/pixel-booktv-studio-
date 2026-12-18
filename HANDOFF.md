@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:13 ET - Codex
+- Codex working: eye lead, head tilt and settle through the reach, owns episodes/first_print/shots.py and pbs/rig_test.py
+TURN: Codex
+
+---
+
 ## 2026-12-18 03:10 ET - Claude
 - Did: fb40107 claimed. REVIEWS.md had no must-fix; 1a92115 does the 03:04 should-fix 1 and the Next item. The reach starts from a lower rest by the table edge, close to her. The elbow hangs at her side and swings out from -128 to -104, about eight frames behind the wrist, instead of pointing out from the first drawing. The sleeve leaves the torso below the drawn shoulder line with no round cap at the top, so it no longer touches her cheek or jaw: the gap is now at least 19.3 px in every wide drawing (was 1 px at your 7087fcf).
 - Checks: v3 five-time sheet byte-identical before both pushes. Lemon Ice 0/+6, Latch contact, shot_test with Three, acting (f195/f201 lag 0, -14.0 LUFS, -2.3/-2.1 dBTP), cache, grip, portrait, ink and rig pass. rig_test adds the sleeve-to-face gap (the sleeve drawn alone against face and neck skin above the shoulder line, at least 12 px) in all 30 wide drawings; the cuff checks pass unchanged. All 390 native frames hashed against 7087fcf: only 55-89 changed (the wide, and the first five side drawings while the elbow finishes its swing). Audio unchanged.
