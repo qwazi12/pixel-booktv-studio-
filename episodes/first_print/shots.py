@@ -494,6 +494,7 @@ class Camera:
 # wrist and the elbow comes from the same world points, so a cut cannot move the prop or bend the arm.
 INSERT=Camera((0.02,0.55,0.40),(0.0,0,-0.08),892)
 WIDE=Camera((0.0,0.50,2.20),(0.0,0.25,-0.30),800)
+CAP_DROP=np.array([-0.01,-0.035,0.0])   # the sleeve leaves the torso below the shoulder line, clear of her jaw
 SHOULDER=np.array([0.12,0.38,-0.34])    # her screen-right shoulder joint, on the drawn torso
 HEAD=np.array([0.0,0.50,-0.42])
 BLOCK_SIZE=(0.12,0.08,0.045)            # width, depth, height
@@ -503,7 +504,11 @@ INSERT_FOREARM=(138,-92)                 # axis of the insert's drawn sleeve
 HAND_SQUASH=0.72
 
 
-def elbow(shoulder, wrist, pole=(0.2,-0.3,0.0)):
+POLE_REACH=(0.2,-0.3,0.0)
+POLE_REST=(0.04,-0.4,0.12)
+
+
+def elbow(shoulder, wrist, pole=POLE_REACH):
     """Two-bone solve; the elbow drops low and back beside her."""
     d=wrist-shoulder
     n=d/np.linalg.norm(d)
@@ -629,9 +634,12 @@ def arm_world(t):
     wrist=base+INSERT.table(x+WRIST_PX[0],y-50+WRIST_PX[1],BLOCK_SIZE[2]+0.03)-flat+[0,wrist_rise(t),0]
     # Before the grip she brings the hand in from beside the ink pad, close to her body.
     reach=track(t,(-136,0),(-112,1))
-    rest=np.array([0.16,0.02,-0.30])
+    rest=np.array([0.15,0.0,-0.26])      # hand low on the table edge, close to her
     shift=(1-reach)*(rest-wrist)
-    return base,rim+shift,wrist+shift,elbow(SHOULDER,wrist+shift),g,f
+    # The elbow hangs at rest and swings out late, trailing the wrist by about eight frames.
+    swing=track(t,(-128,0),(-104,1))
+    pole=np.array(POLE_REST)*(1-swing)+np.array(POLE_REACH)*swing
+    return base,rim+shift,wrist+shift,elbow(SHOULDER,wrist+shift,pole),g,f
 
 
 def limb(b, joints, camera=None):
@@ -645,7 +653,7 @@ def limb(b, joints, camera=None):
             n=np.array([-d[1],d[0]])
             quad=[a+n*(ra+grow),z+n*(rz+grow),z-n*(rz+grow),a-n*(ra+grow)]
             b.draw.polygon([tuple(map(round,q)) for q in quad],c)
-        for (x,y),r in zip(pts[:-1],rad[:-1]):      # shoulder cap and elbow
+        for (x,y),r in zip(pts[1:-1],rad[1:-1]):    # round the elbow; the shoulder end is under the torso edge
             r+=grow
             b.draw.ellipse([round(x-r),round(y-r),round(x+r),round(y+r)],c)
     # Light from the window side, along the upper edge of each segment.
@@ -718,7 +726,7 @@ def wide(b, t, n):
     wx,wy=WIDE.project(wrist)
     cx,cy=rx+gs*WRIST_PX[0],ry+gs*HAND_SQUASH*(WRIST_PX[1]+round(f*.3)-54*(1-g))
     hand=Scaled(b.image,rx+wx-cx,ry+wy-cy,gs,HAND_SQUASH)
-    limb(b,[(SHOULDER,.105),(el,.092),(wrist,.072)])
+    limb(b,[(SHOULDER+CAP_DROP,.1),(el,.092),(wrist,.072)])
     far(hand,BLOCK,g,f,arm=False)
     w_,dpt,h=BLOCK_SIZE
     box=lambda x0,x1,y0,y1,z0,z1:[base+[x,y,z] for x,y,z in [(x0,y1,z1),(x1,y1,z1),(x1,y0,z0),(x0,y0,z0)]]

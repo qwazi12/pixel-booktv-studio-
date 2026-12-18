@@ -49,6 +49,7 @@ def main():
     x,y,*_=pose(-78)
     assert at(-78).getpixel((x-60,y-5))==26
     cuff=cuffs()
+    clear=face_gap()
     held=lifts()
     ink_test()
     # The pre-cut stare yields ten frames to the reach. Both impacts run on ones.
@@ -65,11 +66,34 @@ def main():
     assert gap<3,gap
     print('PASS shared table: prop round-trip <1 px, insert forearm',round(drawn,1),'vs rig',round(rig,1),
           'deg, shoulder gap',round(gap,1),'px; insert cuff within',round(cuff,2),'px of the rig wrist;',
-          held,'side drawings hold fingertips and thumb on the knob through both lifts')
+          held,'side drawings hold fingertips and thumb on the knob through both lifts; wide sleeve clears her face by',round(clear,1),'px')
 
 
 SLEEVE={39,82,84}
 SKIN={46,48,49,56,57,59,60}
+
+
+def face_gap():
+    """The wide sleeve stays off her cheek and jaw from the first wide drawing to the cut."""
+    from PIL import Image
+    from scipy import ndimage
+    plan=json.loads(Path(shots.__file__).with_name('episode.json').read_text())
+    s=(WIDE.project(HEAD+[0.08,0,0])[0]-WIDE.project(HEAD-[0.08,0,0])[0])/150
+    hx,hy=WIDE.project(HEAD)
+    shoulder_y=int(hy-64*s+174*s)
+    worst=1e9
+    for t in range(-140,-110):
+        frame=np.asarray(shots.paint(plan,SimpleNamespace(n=t+195,dt=t),None,False))
+        base,rim,wrist,el,g,f=arm_world(t)
+        alone=shots.Brush(Image.new('L',(480,270)))
+        shots.limb(alone,[(SHOULDER+shots.CAP_DROP,.1),(el,.092),(wrist,.072)])
+        sleeve=np.asarray(alone.image)>0
+        face=np.isin(frame,list(SKIN))&~sleeve
+        face[shoulder_y:]=False       # face and neck only; the hand is below her shoulder line
+        gap=ndimage.distance_transform_edt(~face)[sleeve].min()
+        assert gap>=12,(t,gap)
+        worst=min(worst,gap)
+    return worst
 
 
 def cuffs():
