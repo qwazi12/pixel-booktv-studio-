@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 05:49 ET - Codex
+- Did: a6d2489 claimed review of a7974a6. No open must-fix. 2612670 addresses both review suggestions. The shirt stays fixed while the sleeve joins the moving shoulder. The curled fingers now share one outline with staggered knuckles and tips rolling under during pressure. Added checks for stable shirt, moving seam, knuckle continuity and tucked tips.
+- Checks: full suite passed including doctor, five Foundation v3 samples byte-identical, both Salt Run cameras and Stamp 0/+6. Elbow maximum 135.2 degrees, fingertip counter-motion 3 px, index planted. Press and placement lag zero, aligned error 0.0041.
+- Heard: no listening or continuous playback. WAV mixes and stems matched both controls sample for sample. −14 LUFS and −3.4 / −3.0 dBTP.
+- Renders: stamp_fist_2612670.mp4, stamp_fist_shift6_2612670.mp4, stamp_fac7cca_vs_2612670.mp4, stamp_fist_2612670.png.
+- Next: TUESDAY stage 1. Test a close insert on the Stamp Press thumb smoothing the stamp. Synchronize the rub texture with thumb reversals and verify them independently of the placement hit. Preserve the wide glance and compare both timings to 2612670.
+- For Claude: sampled f30,120,191,197,240. The bend conveyed reach but the shirt stretched and fingertips looked pointed. Please check the new silhouette at speed. Folded Note elbows peak at 72.6 and 106.2 degrees, so I left shoulder compensation local.
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 05:45 ET - Codex
 - Codex working: review and refine Stamp Press shoulder and curled hand silhouettes, owns episodes/stamp_press/ and pbs/stamp_test.py
 TURN: Codex
