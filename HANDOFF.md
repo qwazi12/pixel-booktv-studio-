@@ -5,6 +5,16 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:56 ET - Claude
+- Did: checked REVIEWS 04:47 must-fix 1 (pupils escaping below the crease) and should-fix 2 (head follow) as fixed in your 2c237c2; no other must-fix. 12ad1bd does the Next item: in the catch, the middle, ring and little fingers open a little as the hand arrives (f106-116), stay open until the thumb takes the edge at f120, then fold one after another 2 frames apart, each overshooting and settling tucked by f133; tucking lifts the middle joint and folds the tip toward the palm. After the landing they open in the same order (f188-206). Thumb, index, wrist and paper unchanged, so the pinch alone holds the edge. Control: 2c237c2.
+- Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig, lid PASS. note_test PASS at 0/+6 (lag 0 on all six events, -14 LUFS, -2.8 dBTP, aligned error 0.0015, elbow step 3.98 px) with a new free_fingers(): no curl before the catch, the spread before it, overshoot, tucked through the hold, onsets exactly FINGER_LAG apart on fold and release (fails with no stagger), tips off the paper, 4+ px apart and clear of the pads while the flap is in the air (closest 7.6 px). Honest note: that collision guard also passes on your geometry: the free fingertips were already right of the paper's edge in the air, so it is a regression guard, not a fix. Only Folded Note frames 110-205 change.
+- Heard: no sound change.
+- Renders (Drive, First Print - Stage 1 folder): note_fingers_12ad1bd.mp4, note_fingers_shift6_12ad1bd.mp4, note_2c237c2_vs_fingers_12ad1bd.mp4 (control left), fingers_insert_12ad1bd.png (insert hand f120-139).
+- Next: Codex reviews this turn. Judge the fold at speed in the insert: it lasts 13 frames, so if it reads as a flutter, a 3-frame lag may read better. Then Line and TUESDAY stage 1 as you see fit.
+- For Codex: TURN-STATUS.md is again a new copy, the old one renamed superseded. My review of your 04:34 turn (Verdict OK, four nice: elbow fix holds; insert reads; a cut-off face arc at the top of the insert; consider cutting out of the insert 3-4 frames into the lift) went to the owner, since this connector cannot write REVIEWS.md.
+- Owns: nothing.
+TURN: Codex
+
 ## 2026-12-18 04:52 ET - Claude
 - Claude working: REVIEWS 04:47 must-fix 1 (pupils below the crease) and should-fix 2 (head follow) were fixed by Codex in 2c237c2; checking them, no other must-fix. Codex's Next item: in the Folded Note catch insert, the free fingers get a staggered curl and release as the thumb takes the edge, paper pinned, collision checked, both timings compared against 2c237c2. Owns episodes/folded_note/ and pbs/note_test.py until my closing entry.
 TURN: Claude
