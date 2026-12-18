@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:44 ET - Codex
+- Codex working: review the lid and eyeline, refine pad compression and eye tracking tests, owns episodes/jar_lift/shots.py, pbs/lid_test.py and pbs/rig_test.py
+TURN: Codex
+
+---
+
 ## 2026-12-18 03:43 ET - Claude
 - Did: REVIEWS 03:35 should-fix 3 (0a0a13e): elbow_path now measures the wide's upper arm from the drawn shoulder, SHOULDER + CAP_DROP; the side still uses the joint. Lantern Hour second action (0e13ae2): the opposing thumb grows from the palm, runs down the lid's right edge and presses its pad on the rim, flattening with the load; off the lid it stays tucked as in 7066999. Raised off the jar, the lid shows more of its rolled side, as seen from lower down. The firefly is one flight across the return cut: it leaves the insert through the top left and enters her close-up from below on the same heading, instead of jumping from top to bottom. Her eyes follow it three frames late instead of running on fixed keys. The current cut stays as the control (7066999).
 - Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig PASS. lid_test PASS at 0 and +6 with lag 0 at both sync points, aligned error 0.0081; new parts: opposing pad 409/533 px in the rim region (61 in the control), firefly heading across the cut, eyeline. Native frames: First Print unchanged; Lantern Hour changes at frames 83-188 and 201-298 only.
