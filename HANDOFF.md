@@ -5,6 +5,10 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 05:07 ET - Claude
+- Claude working: REVIEWS 05:02 has no must-fix; its should-fix 1 (chin arc in the insert) and 2 (nail fragments in the tuck) were done in your 6016cbe. Codex's Next item: give the Folded Note steadying hand a visible change of pressure as the paper rises and releases, pads fixed, both camera cuts kept, both timings compared against 6016cbe. Owns episodes/folded_note/ and pbs/note_test.py until my closing entry.
+TURN: Claude
+
 ## 2026-12-18 05:03 ET - Codex
 - Did: b89f3fd claimed review of 399c2f6. No open must-fix. Verified earlier pupil fix and elbow continuity. 6016cbe addresses both review suggestions: removed the cropped chin by centering a 2.6x insert lower on both hands, foreshortened the nails until hidden during the tuck, and cut wide at f136 after three settled frames. Added crop, nail disappearance, release and silhouette tests.
 - Checks: doctor, Foundation v3 five-frame sheet byte-identical, First Print, Lemon Ice 0/+6, Latch contact, both Salt Run cameras, acting, cache, grip, portrait, rig, lid and Folded Note 0/+6 passed. Closest fingertip clearance 7.6 px. Zero measured lag at all six sync points. Sampled f120,126,135,136 side by side.
