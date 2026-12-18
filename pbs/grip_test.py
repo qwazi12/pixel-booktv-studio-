@@ -33,7 +33,7 @@ def lid(t):
     rim.oval(23,-72,-20,72,5)
     for x in range(-68,70,6):
         rim.line(20,x,3,x,12)
-    near(rim,LID,finger_curls(t),0)
+    near(rim,LID,finger_curls(t),0,palm=g)
     return b,rim
 
 
@@ -47,13 +47,34 @@ def segments():
         for i in range(4):
             for close in (0,.5,1):
                 for load in (0,5,7):
-                    (x,y),(u,v),(p,q)=joints(style,i,close,load)
+                    (x,y),(u,v),(p,q)=joints(style,i,close,load,palm=close)
                     r=np.hypot(u-x,v-y)/np.hypot(p-u,q-v)
                     assert r>=.7,(style,i,close,load,round(r,2))
 
 
+def approach():
+    # A neighbouring finger can keep the mask connected even when the
+    # tabletop shows through the index base. Check each bridge locally.
+    for t in range(-112,-85):
+        block=Brush(Image.new('L',(480,270)))
+        insert(block,t)
+        x,y,g,_=pose(t)
+        jar,rim=lid(t)
+        for style,b,u,v,palm in [(BLOCK,block,x,y-50,g),
+                                  (LID,jar,rim.x,rim.y,track(t,(-110,0),(-87,1)))]:
+            for i,curl in enumerate(finger_curls(t)):
+                a,_mid,_pad=joints(style,i,curl,0,palm=palm)
+                assert a==joints(style,i,0,0,palm=palm)[0]
+                px=u+a[0]
+                start=max(0,v-55-round(54*(1-palm)))
+                stop=v+a[1]
+                col=np.asarray(b.image)[start:stop+1,px]
+                assert len(col)>0 and np.isin(col,[18,22,48,56,57,59,60,61,69]).all(),(t,i,col)
+
+
 def main():
-    assert joints(BLOCK,0,1,0)!=joints(LID,0,1,0)
+    approach()
+    assert joints(BLOCK,0,1,0,palm=1)!=joints(LID,0,1,0,palm=1)
     segments()
     for t in range(-86,35):
         b=Brush(Image.new('L',(480,270)))
@@ -63,7 +84,7 @@ def main():
         for style,image,u,v,force in [(BLOCK,b.image,x,y-50,load),
                                       (LID,jar.image,rim.x,rim.y,0)]:
             for i in range(4):
-                px,py=joints(style,i,1,force)[2]
+                px,py=joints(style,i,1,force,palm=1)[2]
                 # Exclude the two taps from the planted-pad check.
                 if style==BLOCK and i==2 and -28<t<-16:
                     continue

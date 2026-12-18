@@ -65,10 +65,11 @@ def far(b, style, close, load, arm=True):
         h.line(57,root,-45,root+14,-68,w=19)
 
 
-def joints(style, i, close, load, tap=0):
+def joints(style, i, close, load, tap=0, *, palm):
     """Near knuckle, middle joint and finger pad, in prop space."""
     x=style.roots[i]
-    lift=round(54*(1-close))
+    # All roots ride the same palm. Curl changes reach below the joint only.
+    lift=round(54*(1-palm))
     push=round(load) if i==0 else round(load*.65) if i==1 else 0
     gap=round(tap) if i==2 else 0
     dx=round(style.offsets[i]*close-13*(1-close))
@@ -78,9 +79,9 @@ def joints(style, i, close, load, tap=0):
             (x+dx,round(style.depth[i]*close)-lift+push-gap))
 
 
-def near(b, style, curls, load, tap=0):
+def near(b, style, curls, load, tap=0, *, palm):
     for i in reversed(range(4)):
-        (x,y),(u,v),(p,q)=joints(style,i,curls[i],load,tap)
+        (x,y),(u,v),(p,q)=joints(style,i,curls[i],load,tap,palm=palm)
         radius=(12,13,12,10)[i]
         # The finger tapers: the tip is one pixel narrower than the knuckle each side.
         for c,r in ((48,radius),(57,radius-2)):

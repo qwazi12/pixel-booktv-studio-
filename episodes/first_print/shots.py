@@ -451,7 +451,7 @@ def insert(b,t):
     a.oval(20,-43,-112,44,-51)
     a.oval(22,-26,-108,39,-74)
     taps=track(t,(-28,0),(-26,11),(-22,0),(-20,11),(-16,0))
-    near(rim,BLOCK,finger_curls(t),f,taps)
+    near(rim,BLOCK,finger_curls(t),f,taps,palm=g)
 
 
 class Scaled(Brush):
@@ -609,7 +609,7 @@ def wide(b, t, n):
     kx,ky=WIDE.project(base+[0,h+0.012,-dpt/2])
     b.oval(18,kx-11,ky-7,kx+11,ky+5)
     b.oval(22,kx-8,ky-6,kx+6,ky+1)
-    near(hand,BLOCK,finger_curls(t),f)
+    near(hand,BLOCK,finger_curls(t),f,palm=g)
 
 
 def paint(plan,s,coords,rough):
