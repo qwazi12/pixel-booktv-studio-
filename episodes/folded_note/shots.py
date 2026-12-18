@@ -52,6 +52,7 @@ class Brush:
 
 # Contact clock: the flap lands open at 0.
 PRESS, PINCH, PEEK, GLANCE_END, RELEASE = -120, -60, -40, -16, 8
+HEART_SEEN, SCAN_END = 12, 30          # her eyes reach the heart, and finish reading
 FOLD, BOTTOM, FLAP = .62, .30, .22     # table depth of the fold, bottom-half depth, flap depth
 EDGE_X = 50                             # where the opening hand holds the flap edge
 CAMERA = 30                             # camera elevation (atan 85/150), degrees: outer face shows below 180-CAMERA
@@ -110,13 +111,23 @@ def face_params(t):
     elif t<GLANCE_END:
         look=track(t,(PEEK,4),(-36,0),(-20,0),(GLANCE_END,2))
         down=track(t,(PEEK,4),(-36,-3),(-20,-3),(GLANCE_END,4))
+    elif t<SCAN_END:
+        # She reads before she reacts: short saccades with holds, from the jar to the heart to the writing.
+        look=track(t,(GLANCE_END,2),(-2,-2),(9,-2),(12,3),(22,3),(25,-4),(SCAN_END,-4))
+        down=track(t,(GLANCE_END,4),(-2,4),(22,4),(25,5),(SCAN_END,5))
     else:
-        look,down=track(t,(GLANCE_END,2),(0,1),(40,0),(90,-1)),track(t,(GLANCE_END,4),(0,4),(40,2),(90,0))
+        # Then she looks up from the note, smiling.
+        look,down=track(t,(SCAN_END,-4),(48,0),(90,-1)),track(t,(SCAN_END,5),(48,1),(90,0))
     react=track(t,(0,0),(4,1),(40,.6))
     lift=track(t,(PEEK,0),(-36,-4),(-20,-4),(GLANCE_END,0))
-    smile=track(t,(6,0),(26,1))
-    shut=blink(t,-170,-34,44,96)
-    return dict(look=look,down=down,react=react,lift=lift,smile=smile,shut=shut)
+    # The smile waits until her eyes reach the heart.
+    smile=track(t,(HEART_SEEN,0),(32,1))
+    # One brow climbs higher, and settles as the smile arrives.
+    brows=(4.5*react*(1-.5*smile),1.5*react)
+    # Held breath through the peek and glance; the shoulders let go after the landing.
+    shoulders=track(t,(PEEK,0),(-30,-2),(0,-2),(14,2),(40,1.5))
+    shut=blink(t,-170,-34,48,96)
+    return dict(look=look,down=down,react=react,lift=lift,smile=smile,shut=shut,brows=brows,shoulders=shoulders)
 
 
 EYE_Y = 70
@@ -126,9 +137,10 @@ def girl(b,t):
     f=face_params(t)
     hx,hy=240,74+round(f['lift'])+round(2*f['down']/4)
     # Torso and neck, cut by the table's far edge.
-    b.poly(39,150,152,164,112,204,100,276,100,316,112,330,152)
-    b.poly(82,154,152,167,115,206,104,274,104,313,115,326,152)
-    b.line(84,206,104,240,118,274,104,w=3)
+    d=f['shoulders']
+    b.poly(39,150,152,164,112+d,204,100+d,276,100+d,316,112+d,330,152)
+    b.poly(82,154,152,167,115+d,206,104+d,274,104+d,313,115+d,326,152)
+    b.line(84,206,104+d,240,118+d,274,104+d,w=3)
     b.box(48,227,hy+30,253,108)
     b.box(57,230,hy+30,250,108)
     # Hair behind, head, ears.
@@ -144,10 +156,10 @@ def girl(b,t):
         b.dot(36,hx+x,hy+y,r)
         b.line(30,hx+x-r+5,hy+y+2,hx+x-r+10,hy+y+r-5,w=2)
     # Eyes: the shared eye drawing.
-    for x,inner in [(-22,1),(22,-1)]:
+    for (x,inner),brow in zip([(-22,1),(22,-1)],f['brows']):
         e=Brush(b,hx+x,hy+EYE_Y-74)
         p=dict(open=(1.0+.25*f['react'])*(1-f['shut']),squint=.1+.35*f['smile'],look=f['look'],look_y=f['down'],
-               worry=0,**{'raise':3*f['react']})
+               worry=0,**{'raise':brow})
         eye(e,13,p,inner,dict(line=24,white=69,iris=6,pupil=36,shine=45,brow=18,skin=57,crease=59))
     # Nose, cheeks, mouth.
     b.line(48,hx+1,hy+8,hx-3,hy+20,hx+3,hy+21,w=2)
@@ -261,7 +273,7 @@ def steady(t):
 
 def steady_hand(b,t):
     wrist,tips,thumb,pressed=steady(t)
-    arm(b,(176,124),-1,(wrist[0]-2,wrist[1]-6))
+    arm(b,(176,124+round(face_params(t)['shoulders'])),-1,(wrist[0]-2,wrist[1]-6))
     b.oval(48,wrist[0]-16,wrist[1]-6,wrist[0]+18,wrist[1]+14)
     b.oval(57,wrist[0]-14,wrist[1]-4,wrist[0]+16,wrist[1]+12)
     b.line(48,wrist[0]+10,wrist[1]+4,*thumb,w=8)
@@ -300,7 +312,7 @@ def opener(t):
 def opening_hand(b,t,part):
     wrist,index,thumb,holding=opener(t)
     if part in ('all','body'):
-        arm(b,(304,124),1,(wrist[0]+2,wrist[1]-6))
+        arm(b,(304,124+round(face_params(t)['shoulders'])),1,(wrist[0]+2,wrist[1]-6))
         b.oval(48,wrist[0]-15,wrist[1]-6,wrist[0]+13,wrist[1]+18)
         b.oval(57,wrist[0]-13,wrist[1]-4,wrist[0]+11,wrist[1]+16)
         # Three resting fingers curl in sequence while the thumb and index take the weight.

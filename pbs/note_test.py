@@ -66,11 +66,37 @@ def glance():
     assert len(up)>=10 and angle(up[0])==angle(up[-1])==62,(up[:1],up[-1:])
     assert face_params(-2)['down']>=3
     assert face_params(-1)['react']==0 and face_params(-1)['smile']==0
-    assert face_params(4)['react']==1 and face_params(30)['smile']==1
+    assert face_params(4)['react']==1 and face_params(32)['smile']==1
     # The rendered iris moves: compare the eye patch while reading and while glancing.
     eyes=lambda t: drawn(t)[50:90,200:280]
     assert (eyes(-50)!=eyes(-26)).sum()>=40
     return len(up)
+
+
+def reaction():
+    """After the landing she reads before she reacts: her eyes hold on the jar (left), jump to the heart
+    (right), then to the writing (left), each a short move between holds; the smile starts only once her eyes
+    reach the heart; one brow climbs higher than the other; the shoulders, raised through the held peek and
+    glance, drop after the landing. Rendered too: the irises move between the holds and the brows differ."""
+    f=face_params
+    jar=[f(t)['look'] for t in range(0,10)]
+    heart=[f(t)['look'] for t in range(12,23)]
+    words=[f(t)['look'] for t in range(25,shots.SCAN_END)]
+    assert max(jar)<=-1.5 and min(heart)>=2.5 and max(words)<=-3.5,(jar,heart,words)
+    for a,b in [(9,12),(22,25)]:
+        assert all(abs(f(t+1)['look']-f(t)['look'])>.5 for t in range(a,b)),(a,b)
+    assert all(f(t)['smile']==0 for t in range(-180,shots.HEART_SEEN+1))
+    assert f(32)['smile']==1
+    left,right=f(6)['brows']
+    assert left-right>=2.5,(left,right)
+    assert f(-20)['shoulders']<=-2 and f(14)['shoulders']>=2
+    # Rendered: iris pixels move between the jar and heart holds; the brows sit at different heights.
+    eyes=lambda t: drawn(t)[50:90,200:280]
+    assert (eyes(6)!=eyes(18)).sum()>=40
+    a=drawn(6)[30:70,200:280]
+    rows=[np.flatnonzero((a[:,c0:c1]==18).any(axis=1)).min() for c0,c1 in ((0,40),(40,80))]
+    assert rows[1]-rows[0]>=2,rows
+    return rows
 
 
 def flap_reveal():
@@ -88,7 +114,7 @@ def arm_and_insert():
     peak=0
     for t in sorted({drawing_time(d,PLAN) for d in range(-186,120)}):
         for side,w in [(-1,steady(t)[0]),(1,opener(t)[0])]:
-            shoulder=(240+64*side,124)
+            shoulder=(240+64*side,124+round(face_params(t)['shoulders']))
             wrist=(w[0]+side*2,w[1]-6)
             e=shots.elbow_point(shoulder,side,wrist)
             assert (e[0]-shoulder[0])*side>0,t
@@ -145,6 +171,7 @@ if __name__=='__main__':
     contact_and_occlusion()
     up=glance()
     heart=flap_reveal()
+    brow_rows=reaction()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS steadying pads at the press, thumb over and index under the flap then swapped, both on the edge; eyes up for',up,'frames with the flap held, reaction after landing; ink hidden until the reveal,',heart,'px heart; three sync points at 0 and +6. Aligned error',error)
+    print('PASS steadying pads at the press, thumb over and index under the flap then swapped, both on the edge; eyes up for',up,'frames with the flap held, reaction after landing; she reads jar, heart, writing before the smile, asymmetric brows (top rows',brow_rows,'), shoulders drop; ink hidden until the reveal,',heart,'px heart; three sync points at 0 and +6. Aligned error',error)
