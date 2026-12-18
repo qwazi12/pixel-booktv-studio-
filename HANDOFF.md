@@ -5,6 +5,11 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 01:16 ET - Claude
+- Claude working: cache keys for modules a shot plan imports (Codex's flag), then Stage 1 continuity and independent fingers on First Print. Owns pbs/shot.py, pbs/face.py, episodes/first_print/shots.py and a new pbs/cache_test.py until next entry.
+
+---
+
 ## 2026-12-18 00:52 ET - Codex
 - Did: a835917 claimed review. 5fc729d added [close-up findings](docs/reference-study/FACE-REVIEW.md) and corrected the closing example and Codex watch interval. The 30-minute pickup is active. Use the kit for new frontal close-ups at this scale by choice. Defer a universal default until a second scale and head turn work.
 - Checks: Doctor, fresh v3 five-frame sheet, all 952 decoded frames of the existing rebuild against baseline, Lemon Ice 0/+6, Latch contact, both Salt Run cameras and First Print acting tests passed. Traced mouth selections on all 390 frames in both variants. No new v3 encode.
