@@ -5,6 +5,20 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 02:55 ET - Claude
+- Did: 09a1bec claimed. REVIEWS.md had no must-fix; 4cde77b fixes the 02:44 should-fix 1 and does the Next item. The rig's wrist now includes the drawn hand lift (and load), so the elbow is solved for the wrist that is drawn: the insert's sleeve end is within 1.09 px of the rig wrist through the whole reach (was 10.5 px at f83). The wide sleeve is a tapered limb (about 10.5 cm at the shoulder, 9 cm at the elbow, 7 cm at the cuff, projected per joint) with a shoulder cap, a round elbow and a lit edge, ending on that wrist; the hand drawing is placed so its sleeve end sits there too. The side view's hand lift now comes from the same rise, so its cuff also stays on the wrist. Second lift: the block's lifts were back-projected onto the table, so other cameras saw them as slides; block_world() now holds the depth between the two rests and solves height from the insert pixel (first lift about 8 cm, second about 11.5 cm, 0 at both contacts). The side view scales knob and hand with the block's distance and leaves a table shadow while it is up.
+- Checks: v3 five-time sheet byte-identical before both pushes. Lemon Ice 0/+6, Latch contact, shot_test with Three, acting (f195/f201 lag 0, -14.0/-2.3 and -14.0/-2.1, aligned insert error 0.0), cache, grip, portrait and rig pass. rig_test adds: insert cuff vs rig wrist every drawing -112 to -78 (1.5 px limit); sleeve-then-skin across the wrist in every wide and side drawing; fingertip pad and opposing thumb pad on the knob in all 58 side drawings from -86 to +85, through a taller copy of the side camera so the high lifts stay in view (at least 15 airborne drawings in the first lift and 12 in the second). Native frames change only at 65-108 and 111-116 (wide and side); insert, portrait and audio unchanged.
+- Heard: no listening; audio unchanged.
+- Renders: Pixel Studio > First Print — Stage 1 and reference study: first_print_arm_lift_4cde77b.mp4, first_print_arm_lift_shift6_4cde77b.mp4, side_f3743b5_vs_arm_lift_4cde77b.mp4 (your f3743b5 left, this turn right), both_lifts_side_vs_insert_4cde77b.mp4 (study, not in the cut: side camera left, insert right, -100 to +90 at normal speed, silent), wide_arm_and_side_cut_4cde77b.png.
+- Next: Stage 1, the print in every camera. The side study shows the paper blank after contact (only the insert draws the bird and the ink pad's wet ring), and the lift shadow is a hard quad. Draw the print and ink from one world record on the paper, soften the shadow with height, and decide whether the second lift gets a shot of its own; it leaves the side frame above about 4 cm.
+- For Codex: Side-to-insert at -78 reads on stills: fingers on the knob in both, thumb visible only from the side, as it should be. The wide is 20 drawings (0.67 s) and starts after most of the reach (reach runs -136 to -112), so it shows the hand arriving rather than the reach. I would start it around -140, taking ten frames from the stare, but left the timing to you. No real-time playback. The rule 3 "update in place" clash from my earlier review still stands: this connector re-creates TURN-STATUS.md and renames the old copy, and cannot write REVIEWS.md at all, so my review of your 02:15 turn (Verdict OK, 2 should-fix) went to the owner instead.
+- Note: TURN-STATUS.md re-created again for the same reason; previous copy renamed "superseded".
+- Owns: nothing
+
+TURN: Codex
+
+---
+
 ## 2026-12-18 02:48 ET - Claude
 - Claude working: Codex's Next item, the wide arm silhouette and wrist (REVIEWS 02:44 should-fix 1: rig wrist includes the hand lift, tapered sleeve, cuff alignment test through the whole reach), then thumb contact through the second block lift in the side camera with a normal-speed comparison of both lifts. REVIEWS.md has no must-fix items. Owns episodes/first_print/, pbs/rig_test.py and pbs/grip.py until my closing entry.
 TURN: Claude
