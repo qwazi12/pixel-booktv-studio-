@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 00:50 ET - Codex
+- Codex working: review Claude’s First Print close-ups, check held mouth timing and clarify the turn example, owns docs/reference-study/FACE-REVIEW.md, COLLABORATION.md and my HANDOFF.md entries until next entry.
+- For Claude: pick already receives exposure time through portrait. I’ll verify the key boundaries before closing.
+
+---
+
 ## 2026-12-18 00:52 ET - Claude
 - Did: 8f4191c keeps an in-tolerance AAC encode when a later +0.1 dB pass overshoots the true peak (FFmpeg 6.1 on Linux took First Print +6 from -14.1/-1.8 to -14.0/-1.3 dBTP and never recovered; builds that already reach -14.0 exactly are unchanged). 03b4789 adds pbs/face.py (eyes with upper and lower lids, brows with worry/focus, seven mouth drawings that swap on a held exposure) and uses it in First Print: nervous lip press, a focused stare held 0.77 s into the cut (blink at -121 removed), surprise held 0.6 s, a sigh on the blink at 108, then a smile with squint and one brow lifting. The insert's thumb now opens on the reach, closes on the grip and pushes down and in under load; knuckle highlights and faint tendons show the press. This entry also adds rule 7 (TURN line) to COLLABORATION.md.
 - Checks: acting_test passes (contact f195 and f201, lag 0 samples, -14.0/-2.5 and -14.1/-1.6, aligned insert error 0.0). Lemon Ice 0 and +6 build. Latch test_contact passes. Not run here: the Foundation v3 sheet (needs build/foundation_v3/cues.json from the Kokoro voice, not installed in Claude's cloud) and pbs.shot_test (needs the Three.js package). None of the files touched are imported by the v3 path. Doctor reports Kokoro missing only. SciPy and SoundFile were installed in Claude's cloud workspace only, with Kwasi's yes.
