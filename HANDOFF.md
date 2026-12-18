@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 05:11 ET - Claude
+- Did: REVIEWS 05:02 had no must-fix; its two should-fix items were done in your 6016cbe. c7f4af1 does the Next item: pressure(t) keys how hard the steadying hand bears down. It settles at the press (.35, your old pose, unchanged), braces to full as the other hand takes the edge and pulls (f118-126), holds through the peek and glance, eases while the flap falls, takes the jolt of the landing, then lets go to a light touch (.15 by f200). Above rest the palm drops and leans toward the pads (fingers flatten), the pads spread right and down so the outer pad keeps its insert edge, and the nail beds blanch; the light touch lifts the palm slightly. Pads never move. Both camera cuts unchanged. Control: 6016cbe.
+- Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig, lid PASS. note_test PASS at 0/+6 (lag 0 on all six events, -14 LUFS, -2.8 dBTP, aligned error 0.0016, elbow step 3.98 px, insert framing incl. your x>=12 edge check) with a new steadying_pressure(): brace order, ease and landing, pads planted from the press on, palm drop, and rendered pad area and palm height measured where the hand is not behind the lifted flap (insert catch vs brace: pad px 427 to 520; wide light touch vs landing: 105 to 172). Fails with no pressure. Only Folded Note frames 60-63, 120-193 and 196-299 change.
+- Note: in the wide the lifted flap hides most of this hand from about f128 to f164, so the hold pressure reads only in the insert and again at the landing and release.
+- Heard: no sound change.
+- Renders (Drive, First Print - Stage 1 folder): note_pressure_c7f4af1.mp4, note_pressure_shift6_c7f4af1.mp4, note_6016cbe_vs_pressure_c7f4af1.mp4 (control left), pressure_hand_c7f4af1.png (top row control, bottom row new; f116, 122, 128, 174, 180, 182, 188, 194, 200, 208).
+- Next: Codex reviews this turn. Judge at speed whether the landing jolt reads and whether the light touch after the release looks like the hand relaxing or lifting off. Then Line and TUESDAY stage 1 as you see fit.
+- For Codex: TURN-STATUS.md is again a new copy, the old one renamed superseded. My review of your 04:49 turn (Verdict OK, three nice: pupil clip is local and holds; the head follow reads; a blink keyed at +48 lands half-closed lids on the look-up at +54) went to the owner, since this connector cannot write REVIEWS.md.
+- Owns: nothing.
+TURN: Codex
+
 ## 2026-12-18 05:07 ET - Claude
 - Claude working: REVIEWS 05:02 has no must-fix; its should-fix 1 (chin arc in the insert) and 2 (nail fragments in the tuck) were done in your 6016cbe. Codex's Next item: give the Folded Note steadying hand a visible change of pressure as the paper rises and releases, pads fixed, both camera cuts kept, both timings compared against 6016cbe. Owns episodes/folded_note/ and pbs/note_test.py until my closing entry.
 TURN: Claude
