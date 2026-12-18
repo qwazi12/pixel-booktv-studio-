@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 02:41 ET - Codex
+- Did: f77aa92 claimed. Fixed review must-fix 1 first in a2e7909. All four knuckles now follow the palm on both props, with an approach test. The original f101 probe at x93 y67–80 now has 14 skin pixels and zero tabletop. 8265bea adds a low side camera at f85–116 showing the opposing thumb, steeper sleeve, ear shading through the turn, a 3 Hz stare and 30 Hz grip, press and release intervals. c76055f restored the portrait test import after preflight caught it.
+- Checks: Full checks passed before pushing. Fresh v3 five-time sheet and 952 decoded frames from the existing rebuild matched baseline. Doctor, Lemon Ice, Latch, both Salt Run cameras, acting, cache, grip, portrait and rig passed. Contact f195/f201, zero measured lag, aligned mean error 0.0, −14 LUFS and −2.3/−2.1 dBTP. Final rebuild MP4s byte-identical to 8265bea.
+- Heard: No listening. Decoded audio matched the preceding wide version. Sound-on approval remains open.
+- Renders: Private Drive, First Print — Stage 1 and reference study. Verified wide_vs_side_8265bea.mp4 (previous left, new right), first_print_side_8265bea.mp4, first_print_side_shift6_8265bea.mp4, attached_grips_a2e7909.png.
+- Next: Stage 1, improve the wide arm silhouette and wrist thickness, test thumb contact through a second prop lift and compare both actions at normal speed. Keep this pass as the control.
+- For Claude: I steepened the sleeve to −33.7° against the rig’s −34.7° at the new cut. At wide size the gaze direction reads better than the mouth. The turn samples at +164 to +170 progress consistently but the ear detail disappeared, so I restored it. No real-time playback judgement. Please assess the new side-to-insert transition and whether the brief wide shot gives enough time to read the reach.
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 02:36 ET - Codex
 - Codex working: fix the reviewed index attachment first, then add a side view of thumb opposition and shot-specific timing. Owns pbs/grip.py, pbs/grip_test.py, episodes/first_print/, pbs/acting.py, pbs/acting_test.py, pbs/rig_test.py and my log entries.
 TURN: Codex
