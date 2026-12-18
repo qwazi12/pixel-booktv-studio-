@@ -26,3 +26,16 @@ def blink(frame, *starts):
     """Fast close, full shut, softer recovery. Return proportion closed."""
     return max((track(frame-start, (0,0), (2,1), (4,1), (8,0))
                 for start in starts), default=0)
+
+
+def drawing_time(delta, plan):
+    """Contact-relative exposure overrides, with a fixed start for each interval."""
+    last=None
+    result=exposure(delta,plan['drawing_hz'])
+    for start,end,hz in plan.get('drawing_intervals',()):
+        if not start<end or (last is not None and start<last) or not 0<hz<=30:
+            raise ValueError('expected ordered, non-overlapping exposure intervals')
+        if start<=delta<end:
+            result=start+exposure(delta-start,hz)
+        last=end
+    return result

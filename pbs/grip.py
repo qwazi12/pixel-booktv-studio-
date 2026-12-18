@@ -51,8 +51,8 @@ def far(b, style, close, load, arm=True):
         h.line(59,52,-104,74,-66,101,-31,w=2)
     # arm=False leaves the sleeve to a shot that draws the arm from its own camera.
     if arm:
-        fore.poly(39,62,-121,171,-199,296,-73,129,-17)
-        fore.poly(82,67,-121,178,-195,288,-83,131,-22)
+        fore.poly(39,62,-121,171,-225,296,-97,129,-17)
+        fore.poly(82,67,-121,178,-221,288,-107,131,-22)
         fore.line(84,76,-126,137,-31,w=6)
         fore.line(107,97,-137,159,-39,w=6)
     # Opposing thumb goes behind the handle. Only its outer edge stays visible.

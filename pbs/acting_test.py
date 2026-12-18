@@ -27,7 +27,7 @@ def check(path, contact):
                            'scale=480:270:flags=area,format=gray','-f','rawvideo','-'])
     frames = np.frombuffer(raw,np.uint8).reshape(390,270,480)
     # The inked base touches the paper only on contact. Test encoded pixels too.
-    assert frames[contact-1,210,280]>140 and frames[contact,210,280]<100
+    assert frames[contact-1,211,280]>140 and frames[contact,211,280]<100
     print(path, contact, 'lag samples',lag,verify(path))
     return frames[contact-109:contact+85].astype(float)
 
@@ -39,6 +39,8 @@ def main():
     for t in range(-86,87):
         x,y,g,_=pose(t)
         assert g==1 and y<=211
+        if t<0:
+            assert y<211
         if 0<=t<=34:
             assert (x,y)==(282,211)
         b=Brush(Image.new('L',(480,270)))

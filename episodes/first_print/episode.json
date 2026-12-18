@@ -2,6 +2,7 @@
   "format":"pbs.shot/1", "id":"first_print", "acting":true,
   "intent":"An apprentice pauses before pressing a block. One clean bird. Relief.",
   "subject":"block printer", "fps":30, "bounds":[0,390], "drawing_hz":15, "palette":"candidate",
+  "drawing_intervals":[[-150,-130,3],[-110,-78,30],[-14,12,30],[34,56,30]],
   "camera":{"hz":30,"lens_deg":42,"height":0.9,"distance":2,"orbit":0,"focus":[0.5,0.5]},
   "depth":["rain","window","type drawers","printer","paper","carved block","fingers"],
   "assets":[{"id":"printer","version":1,"rights":"original pixel portrait and hand","crop":"full"},

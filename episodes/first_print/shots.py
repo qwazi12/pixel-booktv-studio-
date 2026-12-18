@@ -3,7 +3,7 @@ import math
 import random
 import numpy as np
 from PIL import Image, ImageDraw
-from pbs.acting import blink, exposure, track
+from pbs.acting import blink, drawing_time, track
 from pbs.grip import BLOCK, far, near, finger_curls, joints
 from pbs.face import eye, mouth, pick, tracks
 
@@ -265,6 +265,8 @@ def turning_head(h, v):
     ex=mix(q['ear'],f['ear'],v)
     h.oval(46,*ex)
     h.oval(57,ex[0]+2,ex[1]+2,ex[2]-2,ex[3]-5)
+    h.oval(49,ex[0]+7,ex[1]+7,ex[2]-6,ex[3]-11)
+    h.line(59,ex[0]+5,ex[1]+12,ex[0]+9,ex[1]+5,ex[0]+15,ex[1]+5,w=2)
     h.oval(23,ex[0]+6,ex[3]-8,ex[0]+13,ex[3])
     for (x,y,r),(u,w,k) in zip(q['hair'],f['hair']):
         x,y,r=mix((x,y,r),(u,w,k),v)
@@ -500,7 +502,7 @@ class Camera:
         return self.pos+(h-self.pos[1])/d[1]*d
 
 
-# One table, two cameras. The insert pose is authored in INSERT pixels; every other view of the block, the
+# One table, three cameras. The insert pose is authored in INSERT pixels; every other view of the block, the
 # wrist and the elbow comes from the same world points, so a cut cannot move the prop or bend the arm.
 INSERT=Camera((0.02,0.55,0.40),(0.0,0,-0.08),892)
 WIDE=Camera((0.0,0.50,2.20),(0.0,0.25,-0.30),800)
@@ -509,7 +511,7 @@ HEAD=np.array([0.0,0.50,-0.42])
 BLOCK_SIZE=(0.12,0.08,0.045)            # width, depth, height
 UPPER,FOREARM=0.29,0.26
 WRIST_PX=(95,-69)                        # wrist end of the drawn hand, relative to the rim, insert pixels
-INSERT_FOREARM=(138,-67)                 # axis of the insert's drawn sleeve
+INSERT_FOREARM=(138,-92)                 # axis of the insert's drawn sleeve
 HAND_SQUASH=0.72
 
 
@@ -612,12 +614,114 @@ def wide(b, t, n):
     near(hand,BLOCK,finger_curls(t),f,palm=g)
 
 
+# Low right-hand view. Preserve the projected front corner, knob and cuff.
+SIDE=Camera((.31,.15,.16),(-.085,.047,-.06),645)
+
+
+def side(b,t):
+    base,rim,wrist,el,g,_=arm_world(t)
+    def plane(col,points):
+        b.draw.polygon([tuple(round(v) for v in SIDE.project(p)) for p in points],col)
+
+    # Cabinet rails and the bright edge of the window over the bench.
+    b.box(12,0,0,479,269)
+    for x in range(-36,372,99):
+        b.box(13,x,0,x+92,122)
+        for y in (-19,34,87):
+            b.box(18,x+4,y,x+88,y+48)
+            b.box(20,x+6,y,x+86,y+43)
+            b.line(14,x+6,y+41,x+6,y,x+86,y,w=2)
+            b.box(12,x+28,y+9,x+64,y+29)
+            b.box(15,x+31,y+11,x+61,y+20)
+            b.box(21,x+40,y+25,x+52,y+31)
+    b.box(40,361,0,479,137)
+    b.box(5,378,0,479,115)
+    b.box(4,378,65,479,115)
+    b.box(40,427,0,438,115)
+    b.box(48,0,118,479,269)
+    b.box(20,0,124,479,269)
+    rng=random.Random(71)
+    for y in range(126,270,3):
+        x=rng.randrange(-70,450)
+        b.line(rng.choice((13,14,21)),x,y,x+95,y+2)
+    pad=INSERT.table(90,176)
+    for rad,h,col in [(.105,0,24),(.102,.004,13),(.091,.006,26),(.081,.006,27)]:
+        plane(col,[pad+[rad*math.cos(a),h,rad*.55*math.sin(a)]
+                   for a in np.linspace(0,2*math.pi,48)])
+    plane(69,[INSERT.table(*q,.002) for q in [(143,151),(411,151),(470,240),(109,240)]])
+    w,d,h=BLOCK_SIZE
+    def corners(y):
+        return [base+[x,y,z] for x,z in ((-w/2,0),(w/2,0),(w/2,-d),(-w/2,-d))]
+    bottom,strip,top=map(corners,(0,.009,h))
+    for i,col in enumerate((21,14)):
+        def band(lo,hi):
+            return [lo[i],lo[i+1],hi[i+1],hi[i]]
+        plane(24,band(bottom,strip))
+        plane(col,band(strip,top))
+        plane(22,band(corners(h-.003),top))
+        for j in range(4):
+            line=corners(.014+j*.006)
+            p,q=line[i],line[i+1]
+            b.line(20,*SIDE.project(p+.12*(q-p)),*SIDE.project(q-.18*(q-p)))
+    plane(23,top)
+    # Knob and fingers use the same physical centre, on opposite sides of it.
+    kx,ky=SIDE.project(base+[0,h+.046,-d/2])
+    a=b.move(kx,ky)
+    a.oval(20,-44,43,47,74)
+    a.box(18,-26,6,27,58)
+    a.box(21,12,9,23,55)
+    a.oval(18,-51,-24,52,41)
+    a.oval(20,-48,-22,49,34)
+    a.oval(22,-33,-21,45,20)
+    a.oval(23,-9,-17,33,-6)
+    lift=round(58*(1-g))
+    hand=a.move(0,-lift)
+    wx,wy=SIDE.project(wrist)
+    wx,wy=round(wx-kx),round(wy-ky)
+    # The forearm continues toward the projected elbow. Lift fades at the cuff.
+    ex,ey=SIDE.project(el)
+    for col,width in [(39,84),(82,76)]:
+        hand.line(col,wx,wy-14,ex-kx,ey-ky+lift,w=width)
+    hand.poly(48,-74,-19,-42,-46,4,-56,wx+23,wy-60,wx+2,wy+17,38,20,-3,-9,-48,5)
+    hand.poly(57,-70,-18,-40,-42,4,-52,wx+17,wy-57,wx-1,wy+12,37,14,-3,-14,-47,1)
+    hand.poly(59,-42,-42,3,-52,wx+17,wy-57,wx+11,wy-39,10,-34)
+    hand.line(40,wx+28,wy+21,wx+100,wy+14,w=3)
+    hand.line(84,wx+20,wy-56,wx+1,wy+19,w=7)
+    hand.line(107,wx+32,wy-54,wx+14,wy+19,w=5)
+    for i,curl in enumerate(finger_curls(t)):
+        # The front pads fold beneath the left lip of the knob.
+        x=-74+17*i
+        y=-12-i*5
+        end=x-23+round(28*curl)
+        tip=round(26+20*curl-i*4)
+        for c,r in ((48,13),(57,11)):
+            hand.line(c,x,y,x-11,14-i*4,end,tip,w=2*r)
+            for u,v in [(x,y),(x-11,14-i*4),(end,tip)]:
+                hand.oval(c,u-r,v-r,u+r,v+r)
+        hand.line(59,x-6,y-6,x+1,y-9,x+5,y-7,w=3)
+        hand.line(56,x-19,14-i*4,x-12,17-i*4,x-5,16-i*4,w=2)
+        hand.oval(60,end-7,tip-7,end+5,tip+6)
+        hand.line(69,end-4,tip-4,end,tip-5,w=2)
+    # Oppose from the right. Stop at contact, then flatten the pad.
+    u=round(79-34*g)
+    v=round(8+19*g)
+    for c,r in ((48,19),(57,16)):
+        hand.line(c,77,-8,69,10,u,v,w=r*2)
+        hand.oval(c,u-r,v-r,u+r,v+r)
+    hand.line(59,81,-10,74,6,u+4,v-9,w=6)
+    hand.line(56,62,4,69,9,75,10,w=2)
+    hand.oval(60,u-11,v-10,u+5,v+6)
+    hand.line(69,u-8,v-6,u-3,v-8,w=2)
+
+
 def paint(plan,s,coords,rough):
     b=Brush(Image.new('L',(480,270)))
-    t=exposure(s.dt,plan['drawing_hz'])
-    if -130<=s.dt<-87:
+    t=drawing_time(s.dt,plan)
+    if -130<=s.dt<-110:
         wide(b,t,s.n)
-    elif -87<=s.dt<87:
+    elif -110<=s.dt<-78:
+        side(b,t)
+    elif -78<=s.dt<87:
         insert(b,t)
     else:
         studio(b,s.n)
