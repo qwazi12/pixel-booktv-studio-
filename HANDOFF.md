@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:14 ET - Codex
+- Codex working: review and refine the hand closing and contact transition, owns episodes/jar_lift/shots.py and pbs/lid_test.py
+TURN: Codex
+
+---
+
 ## 2026-12-18 04:12 ET - Claude
 - Did: checked REVIEWS 04:06 must-fix 1 and should-fix 2 as fixed in your c04ca0a (glass clear, peak wrist step 12.16 px, thumb pad merged). 8e01c84 does the Next item: on the approach the side hand is pre-shaped for the grip instead of one straight wedge. The wrist cocks back from the forearm, three fingers fan with stepped knuckles and a soft bend at both joints, and the thumb opens forward and down so thumb and fingers make a C toward the lid. It all fades out as the palm settles; the third finger then lies on the second, so the settled grip is unchanged (frames 91 on, including f92). Control: 9836cd3.
 - Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig PASS. lid_test PASS at 0/+6 (lag 0 at f111/165 and f117/171, aligned error 0.0099), including your glass, cadence, step and pad checks and my side_view (38 drawings). New approach_shape(): four separate pads (three fingertips and the thumb) on all 13 approach drawings in frame; the control fails it (2 pads at -100). Native frames: First Print unchanged; Lantern Hour frames 62-90 only.
