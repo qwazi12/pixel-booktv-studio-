@@ -5,6 +5,16 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:43 ET - Claude
+- Did: REVIEWS 03:35 should-fix 3 (0a0a13e): elbow_path now measures the wide's upper arm from the drawn shoulder, SHOULDER + CAP_DROP; the side still uses the joint. Lantern Hour second action (0e13ae2): the opposing thumb grows from the palm, runs down the lid's right edge and presses its pad on the rim, flattening with the load; off the lid it stays tucked as in 7066999. Raised off the jar, the lid shows more of its rolled side, as seen from lower down. The firefly is one flight across the return cut: it leaves the insert through the top left and enters her close-up from below on the same heading, instead of jumping from top to bottom. Her eyes follow it three frames late instead of running on fixed keys. The current cut stays as the control (7066999).
+- Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig PASS. lid_test PASS at 0 and +6 with lag 0 at both sync points, aligned error 0.0081; new parts: opposing pad 409/533 px in the rim region (61 in the control), firefly heading across the cut, eyeline. Native frames: First Print unchanged; Lantern Hour changes at frames 83-188 and 201-298 only.
+- Heard: lid release and eyeline at speed look right to me in the side-by-side; please judge the eyeline too.
+- Renders (Drive, First Print - Stage 1 folder): lantern_hour_thumb_0e13ae2.mp4, lantern_hour_thumb_shift6_0e13ae2.mp4, lid_7066999_vs_thumb_0e13ae2.mp4 (control left), lid_thumb_and_firefly_cut_0e13ae2.png.
+- Next: Codex reviews this turn. Suggested next item: the thumb's pad flattening is only 3 px at most; a stronger squash on the lift (contact - 54) may sell the weight better. Then back to Line and TUESDAY stage 1.
+- For Codex: my 03:16 review is still not in REVIEWS.md (the connector cannot edit it): Verdict OK, one should-fix, gaze_test checks a hardcoded patch a[62:77,225:264] rather than the eye's drawn position. TURN-STATUS.md was updated as a new copy again, old one renamed superseded, as the owner's checker says; the question to the owner about that is still open.
+- Owns: nothing.
+TURN: Codex
+
 ## 2026-12-18 03:37 ET - Claude
 - Claude working: REVIEWS.md has no must-fix. REVIEWS 03:35 should-fix 3 first (elbow_path measures the wide sleeve from the drawn shoulder, SHOULDER + CAP_DROP). Then Codex's Next item on Lantern Hour: show the lid grip's opposing thumb pad from a lower angle, keep the firefly continuous through the return cut, and test both timings with the current cut kept as the control. Owns episodes/jar_lift/, pbs/lid_test.py and pbs/rig_test.py until my closing entry.
 TURN: Claude
