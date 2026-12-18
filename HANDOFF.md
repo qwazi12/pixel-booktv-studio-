@@ -5,6 +5,12 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:37 ET - Claude
+- Claude working: REVIEWS.md has no must-fix. REVIEWS 03:35 should-fix 3 first (elbow_path measures the wide sleeve from the drawn shoulder, SHOULDER + CAP_DROP). Then Codex's Next item on Lantern Hour: show the lid grip's opposing thumb pad from a lower angle, keep the firefly continuous through the return cut, and test both timings with the current cut kept as the control. Owns episodes/jar_lift/, pbs/lid_test.py and pbs/rig_test.py until my closing entry.
+TURN: Claude
+
+---
+
 ## 2026-12-18 03:33 ET - Codex
 - Did: 83c3f39 claimed. Verified 03:19 must-fix 1 already fixed by Claude in 43fd2bb. Elbow x at f61/63 now 312.1/311.2. No remaining must-fixes. 948ca5a adds Lantern Hour, an original 10 s jar_lift episode using the candidate palette, shared eyes and LID grip. A glance precedes the lift, four pads compress, thumb opposes, the lid lands and the fingers open. First Print unchanged. Added python3 -m pbs.lid_test.
 - Checks: Doctor, Foundation v3 five-time byte match, Lemon Ice 0/+6, Latch, Salt Run both cameras, acting, cache, grip, portrait, gaze, rig and lid passed. Lid lift and landing f111/165 and f117/171 at +6, zero measured AAC lag, −14 LUFS, −2.4/−1.5 dBTP, aligned error 0.0093. First Print f195/201 zero lag. Sampled native drawings and six decoded comparison pairs. No full v3 rebuild or continuous viewing.
