@@ -37,8 +37,24 @@ def lid(t):
     return b,rim
 
 
+def segments():
+    """Proximal/distal length ratio for every finger, open and planted, light and full load.
+
+    The guard is against long straight bars (distal much longer than proximal, as at 02ac166, about 0.45).
+    No ceiling: mid-curl and the lid's curl over the rim foreshorten the distal segment on purpose.
+    """
+    for style in (BLOCK,LID):
+        for i in range(4):
+            for close in (0,.5,1):
+                for load in (0,5,7):
+                    (x,y),(u,v),(p,q)=joints(style,i,close,load)
+                    r=np.hypot(u-x,v-y)/np.hypot(p-u,q-v)
+                    assert r>=.7,(style,i,close,load,round(r,2))
+
+
 def main():
     assert joints(BLOCK,0,1,0)!=joints(LID,0,1,0)
+    segments()
     for t in range(-86,35):
         b=Brush(Image.new('L',(480,270)))
         insert(b,t)
@@ -64,7 +80,7 @@ def main():
             sheet.paste(Image.fromarray(np.array(CANDIDATE,dtype=np.uint8)[np.asarray(a)]),(320*j,240*row))
     Path('build').mkdir(exist_ok=True)
     sheet.save('build/grip-proof.png')
-    print('PASS: four visible pads and far thumb occlusion on block and lid')
+    print('PASS: four visible pads, far thumb occlusion and finger segment ratios on block and lid')
 
 
 if __name__=='__main__':

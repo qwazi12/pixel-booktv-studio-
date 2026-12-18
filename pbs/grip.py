@@ -19,19 +19,42 @@ BLOCK = Grip((-43,-18,7,31), (-8,-5,0,4), (24,28,22,12), 52)
 LID = Grip((-50,-20,11,40), (-13,-6,6,14), (6,13,13,4), 64)
 
 
-def far(b, style, close, load):
+CUFF=((62,-121),(129,-17))
+
+
+def cuff(xy):
+    """Clip a polygon to the hand side of the cuff line (Sutherland-Hodgman, one edge)."""
+    (ax,ay),(bx,by)=CUFF
+    side=lambda x,y: (bx-ax)*(y-ay)-(by-ay)*(x-ax)
+    pts=list(zip(xy[::2],xy[1::2]))
+    out=[]
+    for (px,py),(qx,qy) in zip(pts,pts[1:]+pts[:1]):
+        sp,sq=side(px,py),side(qx,qy)
+        if sp>=0:
+            out.append((px,py))
+        if (sp>=0)!=(sq>=0):
+            k=sp/(sp-sq)
+            out.append((round(px+k*(qx-px)),round(py+k*(qy-py))))
+    return [c for p in out for c in p]
+
+
+def far(b, style, close, load, arm=True):
     h=b.move(0,load-54*(1-close))
     # Under load the hand sinks further than the forearm, so the wrist extends.
-    arm=b.move(0,round(load*.3)-54*(1-close))
-    h.poly(48,-45,-51,-26,-95,117,-161,186,-129,172,-63,80,-18,39,-4,-19,-13)
-    h.poly(57,-39,-51,-21,-91,121,-153,153,-66,81,-25,43,-13,-22,-20)
-    h.poly(59,-24,-87,123,-156,140,-116,52,-70,8,-57)
+    fore=b.move(0,round(load*.3)-54*(1-close))
+    # Without the sleeve, stop the skin at the cuff line so no bare forearm shows past it.
+    cut=(lambda xy: xy) if arm else (lambda xy: cuff(xy))
+    h.poly(48,*cut((-45,-51,-26,-95,117,-161,186,-129,172,-63,80,-18,39,-4,-19,-13)))
+    h.poly(57,*cut((-39,-51,-21,-91,121,-153,153,-66,81,-25,43,-13,-22,-20)))
+    h.poly(59,*cut((-24,-87,123,-156,140,-116,52,-70,8,-57)))
     if load>=3:
         h.line(59,52,-104,74,-66,101,-31,w=2)
-    arm.poly(39,62,-121,171,-199,296,-73,129,-17)
-    arm.poly(82,67,-121,178,-195,288,-83,131,-22)
-    arm.line(84,76,-126,137,-31,w=6)
-    arm.line(107,97,-137,159,-39,w=6)
+    # arm=False leaves the sleeve to a shot that draws the arm from its own camera.
+    if arm:
+        fore.poly(39,62,-121,171,-199,296,-73,129,-17)
+        fore.poly(82,67,-121,178,-195,288,-83,131,-22)
+        fore.line(84,76,-126,137,-31,w=6)
+        fore.line(107,97,-137,159,-39,w=6)
     # Opposing thumb goes behind the handle. Only its outer edge stays visible.
     thumb=h.move(style.thumb+14*(1-close)-load*.5,0)
     thumb.poly(48,-22,-37,19,-38,22,-12,15,4,1,9,-14,3,-26,-9)
