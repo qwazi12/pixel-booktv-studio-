@@ -137,7 +137,7 @@ def s2(t):
     pose['uaf'] = 6 + (128 - 6) * g; pose['elf'] = 16 - 10 * clamp(g)
     pose['lean'] = 1 + 4 * clamp(g)
     blink = 1.45 < tt < 1.55
-    put_char(act, side_char('seldon', pose, s=1.25, blink=blink, light=L('#5ad8f0', 'right', 0.6)), 262, 238)
+    put_char(act, side_char('seldon', pose, s=1.25, blink=blink, light=L('#5ad8f0', 'right', 0.32)), 262, 238)
     # equations emitted from the projector once the hand is up
     eqs = ['P=S(x)', '9.8x+3', '1/S', '(x^2)', '300', 'S=1-P']
     for i, e in enumerate(eqs):
@@ -443,7 +443,7 @@ def s7(t):
         put_char(act, im, x, 192)
     act.alpha_composite(bench, (110, 168))
     # Seldon answers the verdict: hand to his chest as the centre commissioner points (spring timing, shared rig)
-    sel = side_char('seldon', gesture_pose('hand_on_chest', lin(tt, 2.2, 2.9), tt, base=idle_pose(tt)), s=1.5, blink=abs(tt - 1.2) < 0.06, light=L('#ffe6b0', 'right', 0.55))
+    sel = side_char('seldon', gesture_pose('hand_on_chest', lin(tt, 2.2, 2.9), tt, base=idle_pose(tt)), s=1.5, blink=abs(tt - 1.2) < 0.06, light=L('#ffe6b0', 'right', 0.25))
     fg = canvas(620, 320); put_char(fg, sel, 190, 318)
     kk = ease_io(lin(t, 0, 3.6))
     cam = (260 + 10 * kk, 176 - 10 * kk, 1.0 + 0.08 * kk) if 'framing' not in TRY else (232 + 10 * kk, 196 - 6 * kk, 1.4 + 0.08 * kk)

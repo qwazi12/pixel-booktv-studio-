@@ -263,13 +263,13 @@
  "recast": {
   "candidate": {
    "seldon": {
-    "skin": "skin_5"
+    "skin": "skin_4"
    },
    "settler1": {
-    "skin": "skin_3"
+    "skin": "skin_5"
    },
    "settler2": {
-    "skin": "skin_2"
+    "skin": "skin_4"
    }
   }
  }
