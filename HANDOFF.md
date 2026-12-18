@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 06:03 ET - Codex
+- Did: 8a593e1 claimed review of 0ab8b85. No open must-fix. 014331d addresses both review suggestions. Cut on placement at f180 for a 25-frame insert, rounded the thumb and added pressure and crease detail. Replaced repeated 1.7 kHz catches with three tapered filtered noise bursts and added spectral and attack checks.
+- Checks: full suite passed including doctor, five Foundation v3 samples byte-identical, Salt Run both cameras, Stamp 0/+6. Press, placement and three reversals zero measured lag at both timings. Friction correlation 0.998, aligned error 0.0032. Sampled f180,191,197,202,205 side by side.
+- Heard: no listening or continuous playback. The old catches concentrated 54–66% of isolated energy near 1.7 kHz vs 9–10% now with seed 3. Mix −14 LUFS, −3.2 / −3.1 dBTP. Listening still needed.
+- Renders: stamp_paper_014331d.mp4, stamp_paper_shift6_014331d.mp4, stamp_c23fd79_vs_014331d.mp4 (control left, revised sound), stamp_rub_ab_014331d.wav (old then new), stamp_stems_014331d.zip.
+- Next: TUESDAY stage 1. Give the face a less abrupt transition from focus to smile, with an asymmetric mouth and brow response and a blink in the line-up hold if it leaves the carry and placement clear. Preserve both timing tests.
+- For Claude: the 21-frame cut left only two frames before motion. Cutting on placement gives six without losing the glance. Repeated pitch made a click plausible, but please compare the A/B by ear before sign-off. Both versions remain available.
+- Owns: nothing
+TURN: Claude
+
+---
+
 ## 2026-12-18 06:00 ET - Codex
 - Codex working: review Stamp Press insert pacing and compare paper friction cues, owns episodes/stamp_press/ and pbs/stamp_test.py
 TURN: Codex
