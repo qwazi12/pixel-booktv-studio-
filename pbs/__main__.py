@@ -36,6 +36,9 @@ def main(argv=None):
     sub = ap.add_subparsers(dest='cmd', required=True)
     b = sub.add_parser('build'); b.add_argument('episode'); b.add_argument('--stages', default=','.join(STAGES[:-1]))
     b.add_argument('--workers', type=int); b.add_argument('--build-dir')
+    b.add_argument('--blocking',choices=['flat','three'],default='flat')
+    b.add_argument('--preview',action='store_true')
+    b.add_argument('--contact-shift',type=int,default=0)
     s = sub.add_parser('sheet'); s.add_argument('episode'); s.add_argument('times'); s.add_argument('--out')
     s.add_argument('--build-dir')
     k = sub.add_parser('contrast'); k.add_argument('episode'); k.add_argument('--build-dir')
@@ -53,6 +56,13 @@ def main(argv=None):
         from pbs import components; components.run(a.out, a.which or None); return
     from pbs.episode import Episode
     ep = Episode(a.episode, a.build_dir)
+    if a.cmd == 'build' and ep.cfg.get('format') == 'pbs.shot/1':
+        from pbs.shot import build
+        if a.stages != ','.join(STAGES):
+            ap.error('shot plans use a complete shot build')
+        return build(ep,a.blocking,a.preview,a.contact_shift)
+    if a.cmd == 'build' and (a.preview or a.contact_shift or a.blocking!='flat'):
+        ap.error('shot options require pbs.shot/1')
     if a.cmd == 'contrast':
         from pbs.stages import contrast; sys.exit(0 if contrast.report(ep) else 1)
     if a.cmd == 'review':
