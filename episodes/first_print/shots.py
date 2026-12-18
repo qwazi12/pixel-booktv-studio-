@@ -301,6 +301,28 @@ def turning_features(h, p, shape, ink, asym, v):
     mouth(m,shape,dict(line=24,lip=60,inside=46,teeth=69,tongue=59,crease=59))
 
 
+def reach_eye(e, inner, t):
+    """Small socket drawn directly on the wide grid. Clip the iris at the lower lid."""
+    x,y=map(round,(e.x,e.y))
+    w=5 if inner==1 else 4
+    # The block sits below and left. One fast saccade, then fixation as the head catches up.
+    dx,dy=pick(t,(-140,(1,0)),(-138,(-2,2)),(-126,(-1,2)))
+    lid=round(track(t,(-140,0),(-136,1),(-130,2),(-122,2),(-116,1)))
+    brow=round(track(t,(-140,1),(-132,-1),(-118,0)))
+    b=Brush(e.image,x,y)
+    b.line(48,-inner*w,-5, -inner,-6, inner*w,-5-brow)
+    for row in range(-2+lid,3):
+        half=w-int(abs(row)==2)-int(row==-2)
+        b.line(69,-half,row,half,row)
+        if abs(row-dy)<=2:
+            width=1 if abs(row-dy)==2 else 2
+            b.line(24,max(-half,dx-width),row,min(half,dx+width),row)
+    b.box(49,dx-1,dy,dx+1,2)
+    b.box(45,dx,dy-1,dx,dy-1)
+    b.line(24,-w-1,-1+lid,-w+2,-3+lid,w-2,-3+lid,w+1,-1+lid)
+    b.line(48,-w+2,3,w-2,3)
+
+
 def portrait(b, t, quarter=True, foreground=True):
     # The gaze settles before the chin. The shoulders lag the smile.
     relief=track(t,(91,0),(110,0),(132,1))
@@ -327,6 +349,12 @@ def portrait(b, t, quarter=True, foreground=True):
     a.line(41,-46,177,-46,150,38,150,38,176)
     h=a.b.move(lean*.45,lean+math.sin(t*.06)*2)
     h.tilt=track(t,(122,0),(148,.075),(171,.054))
+    reaching=not foreground and -140<=t<-110
+    if reaching:
+        # Pivot about the neck. The chin follows the eyes, then eases back without losing the target.
+        dip=track(t,(-136,0),(-124,1),(-120,1),(-116,.36))
+        h=a.b.move(2-9*dip,9+9*dip-breath)
+        h.tilt=-.105*dip
     turn=track(t,*TURN) if quarter and t>0 else 1
     if 0<turn<1:
         turning_head(h,turn)
@@ -374,10 +402,16 @@ def portrait(b, t, quarter=True, foreground=True):
     if turn==0:
         quarter_features(h,p,shape,ink,asym)
         return
+    if reaching:
+        # Pitch the features down inside the skull, keeping the hairline attached.
+        h=h.move(-3*dip,5*dip)
     for x,w,inner,extra in [(-19,16,1,0),(36,12,-1,asym)]:
         e=h.move(x,2)
         e.oval(58,-w,14,w,19)
-        eye(e,w,dict(p,**{'raise':p['raise']+extra}),inner,ink)
+        if reaching:
+            reach_eye(e,inner,t)
+        else:
+            eye(e,w,dict(p,**{'raise':p['raise']+extra}),inner,ink)
         for dx in (-7,-1,5):
             e.box(49,dx,20+dx%3,dx+1,20+dx%3)
     h.poly(56,13,3,23,23,10,26)

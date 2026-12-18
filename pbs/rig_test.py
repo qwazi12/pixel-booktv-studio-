@@ -52,6 +52,7 @@ def main():
     clear=face_gap()
     held=lifts()
     ink_test()
+    gaze_test(at)
     # The pre-cut stare yields ten frames to the reach. Both impacts run on ones.
     time=lambda t: shots.drawing_time(t,plan)
     assert {time(t) for t in range(-150,-130)}=={-150,-140,-138,-136,-134,-132}
@@ -71,6 +72,31 @@ def main():
 
 SLEEVE={39,82,84}
 SKIN={46,48,49,56,57,59,60}
+
+
+def gaze_test(at):
+    """Measure highlights and mouth on the final native grid, including the +6 cut."""
+    eyes={}
+    mouth={}
+    for t in range(-140,-110):
+        a=np.asarray(at(t))
+        patch=a[62:77,225:264]
+        assert np.array_equal(patch,np.asarray(at(t,201))[62:77,225:264]),t
+        dots=np.argwhere(patch==45)
+        assert len(dots)==2,t
+        eyes[t]=dots[dots[:,1].argsort()]
+        assert 16<=np.diff(eyes[t][:,1])[0]<=19,t
+        mouth[t]=np.argwhere(a[77:89,234:255]==24).mean(axis=0)
+    # Down and left before the wrist leaves rest, without dragging the whole face.
+    assert np.all(eyes[-138]-eyes[-140]==[2,-3])
+    assert np.array_equal(mouth[-136],mouth[-140])
+    assert np.allclose(arm_world(-136)[2],arm_world(-140)[2])
+    assert not np.allclose(arm_world(-134)[2],arm_world(-140)[2])
+    assert mouth[-124][0]>mouth[-116][0]+2>mouth[-140][0]+2
+    assert eyes[-124][0,0]-eyes[-124][1,0]>=2
+    for t in range(-116,-110):
+        assert np.array_equal(eyes[t],eyes[-116]) and np.array_equal(mouth[t],mouth[-116])
+    print('PASS eye lead at -138, head dip, six-frame settle and +6 fixation')
 
 
 def face_gap():
