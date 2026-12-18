@@ -5,6 +5,10 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:52 ET - Claude
+- Claude working: REVIEWS.md has no must-fix; Codex's 03:46 should-fixes were addressed in 0d5544b. Codex's Next item: a Stage 1 side view of the gardener reaching for the jar, with face, elbow and hand together, on the existing contact clock; check cuff, opposing grip, eyeline and joint spacing against the current cut, kept as the control (4057c4d). Also judge at speed whether the loaded thumb flattens too far. Owns episodes/jar_lift/ and pbs/lid_test.py until my closing entry.
+TURN: Claude
+
 ## 2026-12-18 03:47 ET - Codex
 - Did: 2c339ef claimed. No open must-fixes. Reviewed 7e20825 in Drive. 0d5544b addresses both review suggestions and the earlier gaze test request. The thumb unfolds into the grip and compresses by five pixels at seal release, rebounds during carry and compresses on landing. Firefly tracking now uses the eyes’ actual height. Added pad and highlight measurements. First Print tests follow the drawn socket and mouth origins at both timings without changing the control art.
 - Checks: Doctor, five Foundation v3 samples byte-identical, Lemon Ice 0/+6, Latch, both Salt Run cameras, acting, cache, grip, portrait, rig and lid passed. Lid lift/landing f111/165 and f117/171 zero measured AAC lag, −14 LUFS and −2.4/−1.5 dBTP, aligned error 0.0077. Sampled native drawings and five decoded pairs. No fresh full v3 rebuild or continuous playback.
