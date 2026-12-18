@@ -54,7 +54,8 @@ def _set(key):
 def get_set(show, name):
     import json
     spec = show['sets'][name]; scene.state['rim'] = spec.get('rim')
-    kit = {k: v for k, v in spec.items() if k != 'rim'}
+    scene.state['light'] = spec.get('key_light')
+    kit = {k: v for k, v in spec.items() if k not in ('rim', 'key_light')}
     return _set(json.dumps(kit, sort_keys=True))
 
 _chars = {}
@@ -63,7 +64,8 @@ FIG = 2.0   # figure scale shared by every template: about 100 px tall in the 48
 def figure(show, who, pose, s=FIG, blink=False):
     """A cast member's frame. Honours the episode mood and the check stage's 'hide characters' switch."""
     spec = show['cast'][who]
-    key = (who, s)
+    import json
+    key = (PAL.ACTIVE, who, s, json.dumps(spec, sort_keys=True))
     if key not in _chars: _chars[key] = Character(spec, s=s)
     img, anchor = _chars[key].frame(pose, blink=blink)
     img = PAL.apply_mood(img, scene.state.get('mood', 'day'))
@@ -82,6 +84,9 @@ def figure(show, who, pose, s=FIG, blink=False):
 def put(cv, img_anchor, x, ground_y, flip=False):
     img, (ax, ay) = img_anchor
     if flip: img = img.transpose(Image.FLIP_LEFT_RIGHT); ax = img.width - ax
+    if scene.state.get('light') and not scene.state.get('hide_chars'):
+        from pbs.library.doll_compat import lit
+        img = lit(img, scene.state['light'])
     cv.alpha_composite(img, (int(round(x - ax)), int(round(ground_y - ay))))
 
 def pose_for(f, t):
@@ -92,14 +97,14 @@ def pose_for(f, t):
     if kind == 'talk': return gesture_pose('talk', 1.0, tt)
     return gesture_pose(kind, (tt - f.get('at', 0.3)) / 0.5, tt)
 
-def camera(set_, move, t, dur, focus=None):
+def camera(set_, move, t, dur, focus=None, zoom=1.0):
     cx, cy = focus if focus else set_.cam0
     k = ease_io(lin(t, 0, dur))
-    if move == 'push': return (cx, cy, 1.0 + 0.12 * k)
-    if move == 'pull': return (cx, cy, 1.12 - 0.12 * k)
-    if move == 'pan_left': return (cx + 40 - 80 * k, cy, 1.05)
-    if move == 'pan_right': return (cx - 40 + 80 * k, cy, 1.05)
-    return (cx, cy, 1.0)
+    if move == 'push': return (cx, cy, zoom * (1.0 + 0.12 * k))
+    if move == 'pull': return (cx, cy, zoom * (1.12 - 0.12 * k))
+    if move == 'pan_left': return (cx + 40 - 80 * k, cy, zoom * 1.05)
+    if move == 'pan_right': return (cx - 40 + 80 * k, cy, zoom * 1.05)
+    return (cx, cy, zoom)
 
 def _ground_index(set_):
     """Index of the layer the cast stands on (parallax 1.0); layers after it are foreground (parallax over 1)."""
@@ -123,6 +128,7 @@ GRADE = {'day': dict(gain=(1.0, 1.0, 1.0), lift=(0, 0, 0), bloom=0.35), 'dusk': 
 
 def finish(shot, set_spec, **kw):
     scene.state['rim'] = None
+    scene.state['light'] = None
     g = GRADE.get(set_spec.get('time', 'day'), GRADE['day'])
     return dict(shot, **{k: v for k, v in g.items() if k not in shot}, **kw)
 
@@ -158,7 +164,7 @@ def establish(t, dur, p, show):
         img = worm(t, 400, wp.get('body', 'stone'), wp.get('mouth', 'robe_red'), rise)
         par = wp.get('parallax', 0.6); wl = (img, par, img.width / 2 - st.cam0[0] * par + wp.get('x', 0), img.height / 2 - st.cam0[1] * par)
         lay_.insert(_ground_index(st), wl)
-    cam = camera(st, p.get('move', 'push'), t, dur, p.get('focus'))
+    cam = camera(st, p.get('move', 'push'), t, dur, p.get('focus'), p.get('zoom', 1.0))
     if p.get('worm') and p['worm'].get('shake', True):
         k = lin(t, p['worm'].get('at', 0.4), p['worm'].get('at', 0.4) + 0.5)
         if 0 < k < 1: cam = (cam[0] + 2 * math.sin(t * 60), cam[1] + 1.5 * math.sin(t * 47), cam[2])   # 1-2 px rumble
@@ -183,7 +189,7 @@ def stand(t, dur, p, show):
     for f in p['figures']:
         put(act, figure(show, f['who'], pose_for(f, t), s=FIG * f.get('scale', 1.0), blink=0 < (t - f.get('blink', 1.3)) < 0.08), f['x'], st.ground, f.get('flip', False))
     focus = p.get('focus'); focus = (focus, st.cam0[1]) if isinstance(focus, (int, float)) else focus
-    return finish(dict(layers=layers(st, act), cam=camera(st, p.get('move', 'push'), t, dur, focus), ui=ui_tag(p, t)), show['sets'][p['set']])
+    return finish(dict(layers=layers(st, act), cam=camera(st, p.get('move', 'push'), t, dur, focus, p.get('zoom', 1.0)), ui=ui_tag(p, t)), show['sets'][p['set']])
 
 def talk(t, dur, p, show):
     figs = [dict(who=p['a'], x=p.get('ax', st_x(p, -40)), flip=False), dict(who=p['b'], x=p.get('bx', st_x(p, 40)), flip=True)]
@@ -200,7 +206,7 @@ def closeup(t, dur, p, show):
     from pbs.library import rig
     st = get_set(show, p['set'])
     who = p['who']; key = f'_front_{who}'
-    if key not in rig.FRONT_SPECS: rig.register_front(key, show['cast'][who])
+    rig.register_front(key, show['cast'][who])
     tt = step12(t)
     im, _ = rig.front_char(key, scale=p.get('scale', 4.0), breath=math.sin(tt * 2) * 1.0, blink=0 < (t - p.get('blink', 1.0)) < 0.08)
     im = PAL.apply_mood(np.asarray(im), scene.state.get('mood', 'day'))
@@ -210,6 +216,9 @@ def closeup(t, dur, p, show):
         a[edge & top_part, :3] = PAL.MATERIALS[p.get('rim_mat', 'shirt_white')][-1]
     if scene.state.get('hide_chars'): a[..., 3] = 0
     img = Image.fromarray(PAL.enforce(a))
+    if scene.state.get('light'):
+        from pbs.library.doll_compat import lit
+        img = lit(img, scene.state['light'])
     bb = img.getbbox() or (0, 0, img.width, img.height)
     k = ease_io(lin(t, 0, dur))
     x = p.get('x', st.cam0[0]); cy = st.cam0[1]

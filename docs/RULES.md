@@ -51,3 +51,9 @@ Each rule names where it came from. Full notes from PixelLab's documentation (ab
 29. Figures stand about 100 px tall in the 480x270 frame (the v3 size). Closeups are head-and-shoulders busts from the front rig, eyes on the upper third.
 30. Dark sets light their cast: a key light behind centre stage, light pools on the floor, and a rim light on the figures' lit edge.
 31. Default outfit is a tunic over trousers so legs always read; a show pack gets a robe only by asking for it (outfit: robe, or top_kind/bottom_kind robe).
+
+## Dec 17 candidate palette and v3 preview update
+
+For the selected candidate work, rule 6 uses the 134-color palette in pbs/engine/palette_candidate.py. The existing 68-color historical baseline remains available for comparison. New candidate episodes explicitly select the palette and use its ramps. Legacy hex-based layers may opt into exact-color-preserving palette snapping. The compositor's intentional final grade, glow, camera interpolation and encoded YUV are evaluated separately from native art palette membership.
+
+Use directional light motivated by visible sources, frame the subject at the required scale, and build props and textures through reusable kits. Review the combined Foundation candidate against the approved v3 render before changing the studio baseline. The pre-AAC mix now reserves an additional 0.5 dB of headroom.

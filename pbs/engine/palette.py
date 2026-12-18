@@ -157,19 +157,23 @@ def stats(pal):
 
 # ------------------------------------------------------------------ switching palettes per show
 ACTIVE = 'live'
+_LIVE_MASTER = tuple(MASTER)
+_LIVE_MATERIALS = {name: tuple(ramp) for name, ramp in MATERIALS.items()}
 
 def use_palette(name, extra_materials=None):
     """Make a named palette the master for this process (a show pack picks it). Every material ramp is moved to its
     nearest colours in the new palette, skins are replaced by that palette's own skin ramps, and a show's own
     materials (hex lists) are added after checking that every colour is in the palette."""
     global MASTER, _M, ACTIVE
-    if name in (None, 'live'): pal, skins = MASTER, {}
+    if name in (None, 'live'): name, pal, skins = 'live', _LIVE_MASTER, {}
     elif name == 'candidate':
         from pbs.engine import palette_candidate as C
         pal, skins = list(C.CANDIDATE), C.SKINS
     else: raise SystemExit(f'unknown palette {name!r}')
     MASTER = list(pal); _M = np.array(MASTER, np.int32); ACTIVE = name
-    for k, r in list(MATERIALS.items()):
+    MATERIALS.clear()
+    for k, r in _LIVE_MATERIALS.items():
+        if name == 'live': MATERIALS[k] = list(r); continue
         if k in skins: MATERIALS[k] = [tuple(c) for c in skins[k]]; continue
         out = []
         for c in r:
@@ -183,3 +187,24 @@ def use_palette(name, extra_materials=None):
         bad = [h for h, c in zip(hexes, r) if c not in keys]
         if bad: raise SystemExit(f'material {k!r} uses colours outside the {name} palette: {bad}')
         MATERIALS[k] = r
+
+_LUT = {}
+def snap(img):
+    """Fast snap of a whole RGBA image to the active master palette (5-bit lookup table, built once per palette).
+    Lets sets drawn with hex colours follow a palette switch without being redrawn."""
+    key = (ACTIVE, len(MASTER))
+    if key not in _LUT:
+        g = (np.arange(32) * 8 + 4).astype(np.int32)
+        cube = np.stack(np.meshgrid(g, g, g, indexing='ij'), -1).reshape(-1, 3)
+        idx = np.empty(len(cube), np.int64)
+        for i in range(0, len(cube), 4096):
+            d = ((cube[i:i + 4096, None, :] - _M[None]) ** 2).sum(-1); idx[i:i + 4096] = d.argmin(1)
+        _LUT[key] = _M[idx].astype(np.uint8).reshape(32, 32, 32, 3)
+    a = np.array(img); m = a[..., 3] > 0; q = (a[..., :3] >> 3).astype(np.int64)
+    out = _LUT[key][q[..., 0], q[..., 1], q[..., 2]]
+    # Preserve exact palette pixels, including close colours that share a 5-bit bin.
+    packed = (a[..., 0].astype(np.int32) << 16) | (a[..., 1].astype(np.int32) << 8) | a[..., 2]
+    legal = np.array([(r << 16) | (g << 8) | b for r, g, b in MASTER], dtype=np.int32)
+    change = m & ~np.isin(packed, legal)
+    a[change, :3] = out[change]
+    return a

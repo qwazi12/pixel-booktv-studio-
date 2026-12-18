@@ -4,7 +4,7 @@ import json, re, subprocess
 def run(ep, out=None):
     raw, video = ep.build / 'mix_raw.wav', ep.build / 'video.mp4'
     out = out or ep.build / f'{ep.dir.name}.mp4'
-    f = 'loudnorm=I=-14:TP=-1.5:LRA=11'
+    f = 'loudnorm=I=-14:TP=-2.0:LRA=11'
     r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(raw), '-af', f + ':print_format=json', '-f', 'null', '-'],
                        capture_output=True, text=True)
     m = json.loads(re.findall(r'\{[^{}]*\}', r.stderr)[-1])

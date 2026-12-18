@@ -1,0 +1,16 @@
+[mux]
+  final file -> /private/tmp/pbs-boah-1217/production/build/delivery/delivery.mp4
+  (8 s)
+[check]
+  PASS  picture_and_sound_match: picture 120.00 s, sound 120.00 s
+  PASS  no_frozen_picture: 0 frozen stretches over 1.5 s
+  PASS  no_black_frames: 0 black stretches over 0.5 s
+  PASS  loudness: -14.6 LUFS, peak -1.8 dBFS (target -14, peak at most -1)
+  PASS  shot_length: average 3.33 s, longest 3.66 s (limit 5 s)
+  PASS  every_shot_has_a_purpose: each shot names the line it serves and why
+  PASS  every_shot_has_a_mood: all shots name a mood
+  PASS  every_character_has_a_cast_entry: 2 characters found; missing: none; unknown materials: none
+  PASS  character_parts_contrast: skin, clothes and hair at least 15 L* apart
+  PASS  figures_stand_out: figures at least 18 L* from the background in 14 shots (lowest 27)
+  ALL CHECKS PASS
+  (33 s)

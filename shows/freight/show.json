@@ -1,0 +1,26 @@
+{
+  "palette": "candidate",
+  "cast": {
+    "clerk": {
+      "skin": "skin_5",
+      "hair": "hair_black",
+      "hair_style": "long",
+      "top": "robe_blue",
+      "top_kind": "tunic",
+      "bottom": "denim",
+      "belt": "gold",
+      "shoes": "jacket_leather"
+    },
+    "traveller": {
+      "skin": "skin_3",
+      "hair": "hair_black",
+      "hair_style": "hood",
+      "top": "gold",
+      "top_kind": "tunic",
+      "bottom": "coat_tan",
+      "belt": "wood",
+      "shoes": "jacket_leather"
+    }
+  },
+  "name": "Trantor freight terminal"
+}

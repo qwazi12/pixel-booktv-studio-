@@ -40,3 +40,10 @@ A general pixel-art video maker for any topic (explainers, stories, recaps, hist
 5. No thumbnail, title or captions stage.
 6. No review and scheduled publishing (dry run), no learning loop from views.
 - Production plan (Dec 17): 30 days turn v3 into templates; 60 days shared engine and launch the pixel channel with 2 episodes; 90 days one episode a week.
+
+## Later Dec 17 collaboration update
+
+- Boah selected the 134-color candidate for the new production work and asked to bring the palette, renderer and mux changes into the main repository alongside the five previewed v3 improvements.
+- The combined candidate is `episodes/foundation_v3_improved`. It enables candidate/recast, closer framing, scene light, throne props and stronger texture, and a larger lit emperor. The shared palette, lighting, camera and props are reusable across packs.
+- Approved v3 stays as the visual comparator. The combined candidate has a rendered comparison copy and awaits Boah's visual approval. The Dune/Reacher shared-template proof remains outstanding. The Delivery episode's archived master predates the combined v3 improvement pass.
+- Source and media are indexed together in [the common Codex/Claude handoff](../../docs/PRODUCTION_HANDOFF.md).

@@ -50,3 +50,8 @@ Everything about Boah's pixel-art video studio: a pixel video maker for any topi
 - The original copies stay at `/mnt/project-files/videos/pixel-studio/` and `/mnt/project-files/videos/room42-pixel-test/` so earlier chat attachments keep opening. This shared folder doesn't support shortcuts (symlinks), so these are copies.
 - Uploads also remain in `/mnt/project-files/uploads/hearth/` under their file ids.
 - Videos over 100 MB can't go into a normal GitHub push; they live only here.
+
+## Production record and shared media
+
+- [Complete Dec 17 production record](production-record-2026-12-17/README.md) includes inputs, source snapshots, timecoded audits, comparison previews, verification logs and the 352-file register.
+- [Codex and Claude Code handoff](../docs/PRODUCTION_HANDOFF.md) links the Drive master, all available full-resolution references, two-minute cuts, source packages, revised lid reveal and combined five-improvement candidate.

@@ -32,3 +32,5 @@ Rules: original art, scripts and music only (no frames or text taken from other 
 
 First reply: in 5 lines, say where the studio stands and what you'd do next, then ask him the open question that blocks you.
 ```
+
+**Later handoff update.** Boah selected the 134-color candidate for this work. The five proposed visual improvements are combined in `episodes/foundation_v3_improved`, backed by shared engine changes. The archived standard remains the review reference until the new candidate is approved. Read [the common handoff](../docs/PRODUCTION_HANDOFF.md) and [the production record](production-record-2026-12-17/README.md). Both agents use the same Drive handoff and GitHub repository. Verify what was actually played and what was sampled.

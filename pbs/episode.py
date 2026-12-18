@@ -1,5 +1,5 @@
 # An episode is a folder: episode.json (lines, voice, cues, shot list), shots.py (shot functions), sound.py (score), assets/.
-import json, importlib.util, sys
+import json, importlib.util, sys, os
 from pathlib import Path
 
 class Episode:
@@ -15,9 +15,16 @@ class Episode:
             if not sp.exists(): sp = self.dir / self.cfg['show']
             self.show = json.loads((sp / 'show.json').read_text())
             self.cfg.setdefault('cast', self.show.get('cast', {}))
-            if self.show.get('palette') or self.show.get('materials'):
-                from pbs.engine import palette as PAL
-                PAL.use_palette(self.show.get('palette', 'live'), self.show.get('materials'))
+        self.palette = os.environ.get('PBS_PALETTE') or self.cfg.get('palette') or (self.show or {}).get('palette', 'live')
+        self.materials = (self.show or {}).get('materials', self.cfg.get('materials'))
+        cast = self.cfg.get('cast', {})
+        for who, overrides in self.cfg.get('recast', {}).get(self.palette, {}).items():
+            cast[who].update(overrides)
+        self.activate_palette()
+
+    def activate_palette(self):
+        from pbs.engine import palette as PAL
+        PAL.use_palette(self.palette, self.materials)
 
     def templated(self): return all('template' in s for s in self.cfg['shots'])
 

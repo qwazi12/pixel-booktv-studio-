@@ -84,3 +84,12 @@ Fast preview of single frames: `python -m pbs sheet episodes/foundation_v2 1.0,5
 - Version 3 renders with `python -m pbs build episodes/foundation_v3` and passes all eight checks. New in v3: side-view
   characters are paper dolls on the v3 engine, drawn only in the master palette, with per-shot moods and an episode cast.
 - Still on v2 drawing: the sets, the front-view emperors and the commissioners (old colours, not palette-locked yet).
+
+## Shared production and review
+
+- [Codex and Claude Code handoff](docs/PRODUCTION_HANDOFF.md) is the common index for the Drive videos, production source and comparison evidence.
+- Build the five-improvement Foundation candidate with `python -m pbs build episodes/foundation_v3_improved`. It uses the approved 134-color candidate and enables all five previews. [Episode notes](episodes/foundation_v3_improved/README.md).
+- Build the separate freight-clerk episode with `python -m pbs build episodes/delivery`. [Episode notes](episodes/delivery/README.md).
+- Shared palette activation and exact-color layer snapping support legacy sets. A show's set may specify `key_light: ["#ffe6b0", "right", 0.35]`, and stand/establish shots may set `zoom` with `focus` for closer compositions. `kits.ceremonial_props` supplies reusable banners and braziers. The larger lit emperor is achieved through the existing front-rig scale and shared scene-light helper.
+- The compositor initializes episode/palette state in every worker; mux targets -2.0 dBTP before AAC to reserve headroom.
+- The original Foundation v3 episode, archived standard MP4, and studio.json baseline remain available. Approval of the combined candidate and the shared Dune/Reacher proof are pending.

@@ -375,3 +375,18 @@ def build(spec):
     """spec: {'kit': name, ...options} from a show pack."""
     spec = dict(spec); kit = spec.pop('kit')
     return KITS[kit](**spec)
+
+
+def ceremonial_props(wall, banner_x, brazier_x):
+    """Decorate an interior with banners and lit braziers at authored positions."""
+    from pbs.engine.pix import hexc, glow_disc
+    d = ImageDraw.Draw(wall)
+    for bx in banner_x:                    # imperial banners
+        d.rectangle((bx, 30, bx + 40, 150), fill=hexc('#5a2f7a')); d.rectangle((bx + 30, 30, bx + 40, 150), fill=hexc('#341650'))
+        d.polygon([(bx, 150), (bx + 40, 150), (bx + 20, 166)], fill=hexc('#5a2f7a')); d.line((bx - 4, 30, bx + 44, 30), fill=hexc('#d8a640'), width=2)
+        d.ellipse((bx + 10, 70, bx + 30, 90), outline=hexc('#d8a640'), width=2); d.line((bx + 20, 74, bx + 20, 86), fill=hexc('#d8a640'))
+    for fx in brazier_x:                    # braziers either side of the carpet, with their glow
+        wall = glow_disc(wall, fx, 168, 46, hexc('#ff9a3a'), 0.55); d = ImageDraw.Draw(wall)
+        d.rectangle((fx - 4, 172, fx + 4, 196), fill=hexc('#2c3654')); d.polygon([(fx - 12, 164), (fx + 12, 164), (fx + 7, 174), (fx - 7, 174)], fill=hexc('#d8a640'))
+        d.polygon([(fx - 6, 164), (fx, 148), (fx + 6, 164)], fill=hexc('#ffd27a')); d.polygon([(fx - 3, 164), (fx, 154), (fx + 3, 164)], fill=hexc('#fff2b0'))
+    return wall

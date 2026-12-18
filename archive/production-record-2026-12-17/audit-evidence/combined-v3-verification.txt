@@ -1,0 +1,5 @@
+Baseline exact sample before and after integration SHA-256 4e6e05a0edf888ca24a00dcf4f7f5eace4cbafaa1804c6d2e7d597bd78dc4ad9.
+Palette round trip restored all live ramps; every candidate entry survived exact snap.
+7 combined candidate and 3 Delivery sample frames rendered.
+4-worker build completed 952 frames at 1920x1080/30 fps in 84s.
+Audio stream copied from the approved reference: 31.722 s. Picture 31.733333 s. Both streams decoded successfully. No listening pass claimed.

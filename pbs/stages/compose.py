@@ -7,10 +7,20 @@ from PIL import Image, ImageFilter, ImageDraw
 from pbs.engine.pix import clamp, BAYER4
 
 OW, OH, FPS = 1920, 1080, 30
+SNAP_LAYERS = False
 SHOTS = []   # [(start, end, fn, args)], set by setup() before workers fork
 
 def setup(ep):
-    global SHOTS
+    global SHOTS, SNAP_LAYERS
+    ep.activate_palette()
+    SNAP_LAYERS = ep.cfg.get('snap_layers', False)
+    _SNAPPED.clear()
+    from pbs import templates
+    from pbs.library import doll_compat
+    templates._chars.clear()
+    templates._set.cache_clear()
+    doll_compat._dolls.clear()
+    doll_compat._frames.clear()
     ep.apply_cast()
     SHOTS = ep.shot_table()
 
@@ -18,8 +28,24 @@ yy, xx = np.mgrid[0:OH, 0:OW].astype(np.float32)
 VIG = (1 - 0.38 * np.clip(((xx - OW / 2) / (OW / 2)) ** 2 + ((yy - OH / 2) / (OH / 2)) ** 2 - 0.25, 0, 1) ** 1.3)[..., None]
 SCAN = np.ones((OH, 1, 1), np.float32); SCAN[::4] = 0.86; SCAN[1::4] = 0.93
 
+_SNAPPED = {}
+
+def _snap(img):
+    from pbs.engine import palette as PAL
+    if not SNAP_LAYERS:
+        return img
+    key = id(img)
+    hit = _SNAPPED.get(key)
+    if hit is not None and hit[0] is img:
+        return hit[1]
+    out = Image.fromarray(PAL.snap(img))
+    if len(_SNAPPED) < 48:
+        _SNAPPED[key] = (img, out)
+    return out
+
 def place(layer, cam):
     img, p, ox, oy = layer
+    img = _snap(img)
     cx, cy, z = cam
     sx, sy = cx * p + ox, cy * p + oy
     hw, hh = 240 / z, 135 / z
@@ -99,7 +125,7 @@ def run(ep, workers=None):
            '-c:v', 'libx264', '-crf', '20', '-tune', 'grain', '-preset', 'medium', '-pix_fmt', 'yuv420p', out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     workers = workers or os.cpu_count() or 2
-    with Pool(workers) as pool:
+    with Pool(workers, initializer=setup, initargs=(ep,)) as pool:
         for i, b in enumerate(pool.imap(_frame_bytes, range(n), chunksize=4)):
             p.stdin.write(b)
             if i % 120 == 0: print(f'  frame {i}/{n}', flush=True)

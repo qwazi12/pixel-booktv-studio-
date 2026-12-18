@@ -1,0 +1,10 @@
+source	bytes	sha256	coverage
+archive/videos/foundation-v1/foundation_pixel_test.mp4	1952547	bb9bd5492991a12d3ad032046af6fcaeee42a0962ce86ff8244ef10915f10879	full player run; picture sampled; audio measured
+archive/videos/foundation-v2/foundation_pixel_v2.mp4	62822048	24664cf5535bdfddf7005888ad2231cd783dfd7480e364808579c589134159bf	full player run; picture sampled; audio measured
+archive/videos/foundation-v3/foundation_pixel_v3.mp4	68900598	039ad999e8985cfccc711da717bc9b602924b418fc8c811e4e3c9a4f6e55d405	full player run; picture sampled; audio measured
+archive/videos/foundation-v3/foundation_pixel_v3_contrast_fix.mp4	69517397	2dab5a558fabfffedbae2b246cd093f0da79fde6cc533770dbc27db16f50d602	full player run; picture sampled; audio measured
+archive/videos/foundation-v3/foundation_pixel_v3_fixed.mp4	72391888	41c24136fdf9a5932d7649b39c8355ea0d353684ab28e6361b0f1f93ecd21223	full player run; picture sampled; audio measured
+archive/videos/foundation-v3/foundation_pixel_v3_standard.mp4	72455092	e4323870f1da5f0d17368ceeb70fcf49a4a346f15dc96a48378ed52495bb1be1	full player run; picture sampled; audio measured
+archive/videos/reacher-test/reacher_test.mp4	45449492	16ec119dfaca682991c3ca36ae0a26e9a2cdd30766269e01e561f9fc3d8616f4	full player run; picture sampled; audio measured
+dune_test.mp4 (master)			unavailable; separate first-cut proxy reviewed
+dune_test_cut2_draft.mp4 (master)			unavailable
