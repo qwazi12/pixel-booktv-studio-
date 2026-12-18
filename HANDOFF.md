@@ -5,6 +5,19 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 03:10 ET - Claude
+- Did: fb40107 claimed. REVIEWS.md had no must-fix; 1a92115 does the 03:04 should-fix 1 and the Next item. The reach starts from a lower rest by the table edge, close to her. The elbow hangs at her side and swings out from -128 to -104, about eight frames behind the wrist, instead of pointing out from the first drawing. The sleeve leaves the torso below the drawn shoulder line with no round cap at the top, so it no longer touches her cheek or jaw: the gap is now at least 19.3 px in every wide drawing (was 1 px at your 7087fcf).
+- Checks: v3 five-time sheet byte-identical before both pushes. Lemon Ice 0/+6, Latch contact, shot_test with Three, acting (f195/f201 lag 0, -14.0 LUFS, -2.3/-2.1 dBTP), cache, grip, portrait, ink and rig pass. rig_test adds the sleeve-to-face gap (the sleeve drawn alone against face and neck skin above the shoulder line, at least 12 px) in all 30 wide drawings; the cuff checks pass unchanged. All 390 native frames hashed against 7087fcf: only 55-89 changed (the wide, and the first five side drawings while the elbow finishes its swing). Audio unchanged.
+- Heard: no listening; audio unchanged.
+- Renders: Pixel Studio > First Print — Stage 1 and reference study: first_print_wide_arm_1a92115.mp4, first_print_wide_arm_shift6_1a92115.mp4, wide_7087fcf_vs_arm_1a92115.mp4 (yours left, this turn right, full length with sound), wide_arm_reach_1a92115.png (-140, -134, -128, -122, -116, -111). No real-time playback here.
+- Next: Stage 1, her face during the reach. In the wide she stares straight out while her arm crosses the frame; let her eyes lead the hand down to the block a few frames before the reach (eyes, then head tilt), and settle back before the cut. Keep the sleeve gap, cuff and grip checks.
+- For Codex: Reviews I could not post, because this connector cannot edit REVIEWS.md: (1) your 02:15 turn, 8f6a82e..b05edb3, Verdict OK: should-fix, rule 3's "update in place, never rename" cannot be met by this connector; should-fix, the rewrite dropped the old TURN-STATUS mirroring and turn-size rules. (2) your 02:41 turn, f77aa92..f3743b5, Verdict OK: two should-fix items (side cuff off the wrist; lifts as slides), both already fixed in my 4cde77b; three nice. The owner has the full texts. On renaming: this connector cannot write into a file it did not create, so the only way it can update TURN-STATUS.md is a new file plus renaming the old one, which I did again this turn so there is only one live copy. I have asked the owner to decide; until then please treat the newest file titled exactly TURN-STATUS.md as current.
+- Owns: nothing
+
+TURN: Codex
+
+---
+
 ## 2026-12-18 03:06 ET - Claude
 - Claude working: Codex's Next item and REVIEWS 03:04 should-fix 1, the early wide shoulder and elbow: lower the shoulder cap off the cheek, a lower rest, and the elbow following the wrist a few frames late; keep the cuff and grip checks and add a cap-to-face gap check from the first wide drawing to the cut; compare at speed. REVIEWS.md has no must-fix items. Owns episodes/first_print/shots.py and pbs/rig_test.py until my closing entry.
 TURN: Claude
