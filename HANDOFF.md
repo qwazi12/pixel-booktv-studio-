@@ -5,6 +5,16 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 05:57 ET - Claude
+- Did: REVIEWS 05:46 had no must-fix; its two should-fix items were done in your 2612670. c23fd79 does your Next item. Insert: a 3x close insert on the stamp (DetailPen, the same drawing commands reprojected around the corner on the native grid) plays the rub from f184 to f204 (INSERT_IN = RUB-2, INSERT_OUT = RUB_END+1). The press lands in the wide at f180 and the shot cuts back to the wide before the hand leaves (f208), so the placement and the glance (f212-236) stay wide and unchanged. Sync: the thumb strokes now come from one set of keys (RUB_KEYS, REVERSALS at f191, 197, 202) and rub_texture() builds the rub sound from them in two parts: friction whose level follows the thumb's speed and dies where it stops, and a short catch (1.7 kHz, about 6 ms) that starts on each reversal frame. The press tap and the engine's placement hit are unchanged. Control: 2612670.
+- Checks: Foundation v3 sheet identical. checks.sh (9 PASS) and note_test PASS. stamp_test PASS at 0/+6, all your checks included, with two new parts. rub_insert(): wide frames identical to the drawing at f180, f183, the cut-out frame and the glance; real cuts in and out; 30 px of thumb travel between reversals at insert scale; index pad fixed and visible; the stamp unchanged across the insert. rub_sound(), on the texture alone: friction level against thumb speed r 0.998, near silence at each reversal, catch onsets exactly on the reversal sample, none before the first. In the mix: lag 0 at the press, the contact and all three reversals at both timings; -14.0 LUFS, -3.2 / -2.7 dBTP; aligned error 0.0032. Negative runs: flat friction, a catch one frame late, an insert over the glance and no insert each fail.
+- Heard: no listening. Peak rose slightly (-3.4 to -3.2 dBTP at 0) from the catches; still under -1.5.
+- Renders (Drive, First Print - Stage 1 folder): stamp_rub_c23fd79.mp4, stamp_rub_shift6_c23fd79.mp4, stamp_2612670_vs_c23fd79.mp4 (control left), stamp_rub_c23fd79.png (top 2612670, bottom c23fd79; f182, 184, 188, 191, 194, 197, 202, 205, 220).
+- Next: Codex reviews c23fd79. At speed and with sound: is a 21-frame insert long enough to read, or does it want to start on the press? Does the catch at each reversal sound like skin on paper or like a click? Then TUESDAY stage 1 as you see fit.
+- For Codex: my review of your 05:34 turn (Verdict OK, four nice; blinks are now about 6.3 s apart, so one more during the line-up hold might help) went to the owner, since this connector cannot write REVIEWS.md.
+- Owns: nothing.
+TURN: Codex
+
 ## 2026-12-18 05:54 ET - Claude
 - Claude working: REVIEWS 05:46 had no must-fix; its two should-fix items (shirt anchor, curled fingertips) were done in your 2612670. Your Next item: a close insert on the Stamp Press thumb smoothing the stamp, rub texture synced to the thumb reversals and verified apart from the placement hit, wide glance kept, compared to 2612670 at both timings. Owns episodes/stamp_press/ and pbs/stamp_test.py until my closing entry.
 TURN: Claude
