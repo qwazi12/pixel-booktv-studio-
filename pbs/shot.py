@@ -1,5 +1,5 @@
 """Opt-in local shot adapter. The existing PBS build path remains the default."""
-import hashlib, json, os, shutil, subprocess as sp, time
+import hashlib, json, os, subprocess as sp, time
 from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
@@ -8,6 +8,7 @@ from PIL import Image
 from pbs.events import Action
 from pbs.engine.palette_candidate import CANDIDATE
 from pbs.stages import mux
+from pbs.shot_audio import verify
 
 ROOT = Path(__file__).resolve().parents[1]
 SR = 48000
@@ -66,7 +67,7 @@ def build(ep,mode='flat',preview=False,shift=0):
     plan=ep.cfg
     plan['action']['contact']+=shift
     action=validate(plan)
-    dependencies=[ep.dir/'shots.py',Path(__file__),ROOT/'pbs/events.py',ROOT/'pbs/engine/palette_candidate.py',
+    dependencies=[ROOT/'pbs/shot_audio.py',ep.dir/'shots.py',Path(__file__),ROOT/'pbs/events.py',ROOT/'pbs/engine/palette_candidate.py',
                   ROOT/'pbs/engine/palette.py',ROOT/'pbs/stages/mux.py',ROOT/'pbs/engine/motion.py']
     if mode=='three':
         dependencies+=[ROOT/'pbs/blocking/camera.cjs',Path(os.environ.get('PBS_THREE',ROOT/'build/three/package/build/three.cjs'))]
@@ -112,6 +113,7 @@ def build(ep,mode='flat',preview=False,shift=0):
     (folder/'frames.csv').write_text('\n'.join(rows)+'\n')
     sound(plan,action,folder,asset)
     mux.run(SimpleNamespace(build=folder,dir=ep.dir),str(output))
+    levels=verify(output)
     sp.run(['ffmpeg','-v','error','-xerror','-i',output,'-f','null','-'],check=True)
-    (folder/'done.json').write_text(json.dumps(dict(mode=mode,preview=preview,elapsed=time.perf_counter()-started)))
+    (folder/'done.json').write_text(json.dumps(dict(mode=mode,preview=preview,levels=levels,elapsed=time.perf_counter()-started)))
     print('built',output)

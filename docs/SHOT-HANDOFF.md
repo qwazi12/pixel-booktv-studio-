@@ -17,3 +17,7 @@ Optional `python3 -m pbs.blocking.probe` needs Clang and the Three.js dependency
 ## Independent action
 
 Run `python3 -m pbs build episodes/lemon_ice` and repeat with `--contact-shift 6`. The new episode contains its own geometry, original art and sound behavior. The same adapter that built Salt Run handles the kitchen without a renderer change. The contact moves from 4.000 to 4.200 seconds. First native previews measured 1.331 s, cached 0.095 s and revised 1.677 s. Raw results are local single-machine observations. Two-pass mastering left the first AAC mix 0.3 LU above target, so verify encoded levels before delivery.
+
+## Delivery gate
+
+The shared adapter now measures AAC after mux and adjusts only the audio if needed. Run `python3 -m pbs.shot_test` at the root with Three.js available. It runs the public CLI for both cameras and the kitchen before/after, checks the independent stems, measures the impact against decoded sound and compares decoded hand movement after realignment. All four measured −14.0 LUFS with peaks at or below −1.5 dBTP. The two kitchen encodes matched to 0.008 mean gray levels after a six-frame shift versus 17.248 unshifted. The four decoded contact correlations peaked at zero sample lag. These are technical tests. Audio quality and narrative readability still require human playback.
