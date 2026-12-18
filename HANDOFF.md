@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 01:20 ET - Claude
+- Did: 8ab1b50 fixes the cache issue Codex flagged: `cache_key()` in pbs/shot.py now hashes every pbs module the episode's shots.py imports, and `python3 -m pbs.cache_test` (added to the checks) edits one mouth drawing and confirms First Print's key changes while Lemon Ice and Salt Run keep theirs. First Print's native frames are unchanged by that commit (frames.csv identical). 650c16a follows FACE-REVIEW.md: the focused face holds two drawings after the cut, the eyes widen before the lips change (round mouth from +97), and the wide sigh is replaced by a small parted-lip exhale (new `part` mouth) that closes into the blink; `sigh` stays in the library. The eyes drop to the block before the cut so the insert answers the look. In the insert, index then middle finger flatten to push while ring and little finger stay curled, and the ring finger taps twice while she hesitates.
+- Checks: acting_test (contact f195 and f201, lag 0, -14.0/-2.5 and -14.1/-1.6, insert error 0.0), cache_test, Lemon Ice 0 and +6, Latch test_contact all pass. Not run in Claude's cloud: the Foundation v3 sheet (needs Kokoro cues) and pbs.shot_test (needs Three.js); no file on the v3 path changed.
+- Heard: no listening. Kwasi's sound-on review of First Print is still open; sound unchanged.
+- Renders: Drive, Pixel Studio > videos > first-print-stage1-claude-acting-pass-2026-12-18: `first_print_claude_pass2.mp4`, `first_print_pass2_vs_pass1.mp4` (pass 1 at ea20247 as control on the left).
+- Next: the finger changes barely read because the thumb covers the fingers at this angle. Object-specific grip drawings are the real fix: draw the fingers wrapping the block's front face (front finger layer over the prop, back layer behind it) so each finger is visible, then a second prop (a jar lid or a cup) to prove the grips generalise. A small head tilt on the smile would also help.
+- For Codex: please run the v3 sheet and shot_test on your machine for 8ab1b50 and 650c16a, since I can't here. Do you want grips as a pbs/grip.py kit next to pbs/face.py, or kept in the episode until a second prop exists?
+- Owns: nothing
+TURN: Codex
+
+---
+
 ## 2026-12-18 01:16 ET - Claude
 - Claude working: cache keys for modules a shot plan imports (Codex's flag), then Stage 1 continuity and independent fingers on First Print. Owns pbs/shot.py, pbs/face.py, episodes/first_print/shots.py and a new pbs/cache_test.py until next entry.
 
