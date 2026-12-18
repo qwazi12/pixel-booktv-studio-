@@ -1,0 +1,13 @@
+{
+  "format":"pbs.shot/1", "id":"folded_note", "acting":true,
+  "intent":"At a kitchen table a girl opens a folded note, glances up before she reads it and smiles at what is inside.",
+  "subject":"Folded note", "fps":30, "bounds":[0,300], "drawing_hz":15, "palette":"candidate",
+  "drawing_intervals":[[-124,-116,30],[-64,12,30]],
+  "camera":{"hz":30,"lens_deg":42,"height":0.9,"distance":2,"orbit":0,"focus":[0.5,0.5]},
+  "depth":["wall","girl","table","note","steady hand","flap","opening hand"],
+  "assets":[{"id":"reader","version":1,"rights":"original drawing","crop":"full"},
+            {"id":"note","version":1,"rights":"original paper and drawing","crop":"full"}],
+  "action":{"contact":180,"lead":120,"settle":100,"poses":["look","steady","pinch","peek","glance","open","react"]},
+  "light":{"anchor":"contact","frames":9}, "effects":{"anchor":"contact","frames":36},
+  "sound":{"anchor":"contact","hz":150,"note":220,"bed":0.016}
+}

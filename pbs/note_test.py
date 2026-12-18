@@ -1,0 +1,116 @@
+"""Run python3 -m pbs.note_test. Folded note: two hands, occlusion order, a glance before the reveal, paper sync."""
+import json
+import subprocess as sp
+from pathlib import Path
+import numpy as np
+import soundfile as sf
+from PIL import Image
+from scipy.signal import correlate
+from episodes.folded_note import shots
+from episodes.folded_note.shots import Pen, scene, angle, face_params, opener, steady
+from pbs.acting import drawing_time
+from pbs.shot_test import build
+from pbs.shot_audio import levels
+
+PLAN=json.loads(Path(shots.__file__).with_name('episode.json').read_text())
+
+
+def drawn(t):
+    b=Pen(Image.new('L',(480,270)))
+    scene(b,t)
+    return np.asarray(b.image)
+
+
+def pads(a,x0,x1,colour):
+    return int((a[150:262,x0:x1]==colour).sum())
+
+
+def contact_and_occlusion():
+    """The steadying fingertips flatten onto the paper exactly at PRESS and stay down through the reveal.
+    While the opening hand holds the flap, its thumb (outer face) is in front of the paper and its index
+    (inner face) behind it until the flap turns its inner face to camera; then the order swaps."""
+    seen=set()
+    for t in sorted({drawing_time(d,PLAN) for d in range(-180,120)}):
+        a=drawn(t)
+        left=pads(a,0,240,60)
+        assert (left>=24)==(t>=shots.PRESS) and (left>0)==(t>=shots.PRESS),(t,left)
+        wrist,index,thumb,holding=opener(t)
+        if not holding:
+            continue
+        outer=angle(t)<180-shots.CAMERA
+        x=round(index[0]); y=round(index[1])
+        index_px=int((a[y-4:y+5,x-5:x+6]==61).sum())
+        x=round(thumb[0]); y=round(thumb[1])
+        thumb_px=int((a[y-4:y+5,x-5:x+6]==60).sum())
+        # Near edge-on (within 8 degrees of the camera's line) the paper has no area to hide anything behind.
+        if 0<angle(t)<180 and abs(angle(t)-(180-shots.CAMERA))>8:
+            if outer:
+                assert thumb_px>=8 and index_px<=3,(t,thumb_px,index_px)
+                seen.add('thumb over')
+            else:
+                assert index_px>=8 and thumb_px<=3,(t,thumb_px,index_px)
+                seen.add('index over')
+        # Both pads stay on the flap edge they hold: within 9 px of the drawn grip point.
+        g=np.array(shots.grip_point(t))
+        assert np.linalg.norm(np.array(index)-g)<=9 and np.linalg.norm(np.array(thumb)-g)<=9,t
+    assert seen=={'thumb over','index over'},seen
+    return len(seen)
+
+
+def glance():
+    """Eyes stay on the note through the pinch and peek, lift to camera while the flap is held, and come back
+    down before it falls; the face reacts only after the paper lands."""
+    for t in range(shots.PINCH,shots.PEEK):
+        assert face_params(t)['down']>=3,t
+    up=[t for t in range(shots.PEEK,shots.GLANCE_END) if face_params(t)['down']<0]
+    assert len(up)>=10 and angle(up[0])==angle(up[-1])==62,(up[:1],up[-1:])
+    assert face_params(-2)['down']>=3
+    assert face_params(-1)['react']==0 and face_params(-1)['smile']==0
+    assert face_params(4)['react']==1 and face_params(30)['smile']==1
+    # The rendered iris moves: compare the eye patch while reading and while glancing.
+    eyes=lambda t: drawn(t)[50:90,200:280]
+    assert (eyes(-50)!=eyes(-26)).sum()>=40
+    return len(up)
+
+
+def flap_reveal():
+    """The ink inside is hidden until the flap passes upright, and fully shown once it lands."""
+    heart=lambda t: int((drawn(t)[150:262]==99).sum())
+    assert heart(-170)==heart(-50)==heart(-26)==0
+    assert heart(0)>=60
+    return heart(0)
+
+
+def check(shift):
+    path=build('folded_note','flat',shift)
+    def decode(*args):
+        return sp.check_output(['ffmpeg','-v','error','-i',path,*args,'-'])
+    frames=np.frombuffer(decode('-vf','scale=480:270:flags=area,format=gray','-f','rawvideo'),
+                         np.uint8).reshape(300,270,480)
+    contact=180+shift
+    press=contact+shots.PRESS
+    audio=np.frombuffer(decode('-ac','1','-ar','48000','-f','f32le'),np.float32)
+    wave,rate=sf.read(path.parent/'foley.wav')
+    assert rate==48000 and np.flatnonzero(wave[:,0])[0]==press*1600
+    assert abs(len(audio)-480000)<1600
+    # Picture changes on the same frames as the sound: pads settle, the flap lands.
+    assert np.abs(frames[press].astype(int)-frames[press-1]).sum()>200
+    assert np.abs(frames[contact].astype(int)-frames[contact-1]).sum()>2000
+    for frame in (press,contact+shots.PINCH,contact):
+        k=frame*1600
+        lag=correlate(audio[k-800:k+4800],wave[k:k+4000].mean(axis=1),mode='valid').argmax()-800
+        assert abs(lag)<48,(frame,lag)
+        print(path.name,frame,'lag samples',lag)
+    loud,peak=levels(path)
+    print(path,loud,peak)
+    assert abs(loud+14)<=.1 and peak<=-1.5
+    return frames[press-16:contact+38].astype(float)
+
+
+if __name__=='__main__':
+    contact_and_occlusion()
+    up=glance()
+    heart=flap_reveal()
+    error=np.abs(check(0)-check(6)).mean()
+    assert error<1,error
+    print('PASS steadying pads at the press, thumb over and index under the flap then swapped, both on the edge; eyes up for',up,'frames with the flap held, reaction after landing; ink hidden until the reveal,',heart,'px heart; three sync points at 0 and +6. Aligned error',error)
