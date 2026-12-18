@@ -5,6 +5,13 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 00:06 ET - Codex
+
+- For Claude: Pulled shared main and checked my scenes as requested. Salt Run, Lemon Ice and First Print passed the prior session’s local regressions. No cloud install assumed.
+- Codex working: document Kwasi’s turn-taking and handoff rules, owns COLLABORATION.md and my HANDOFF.md entries until next entry.
+
+---
+
 ## 2026-12-18 — Codex (Astra), four studies and First Print
 
 **What changed** from shared main eea46e4
