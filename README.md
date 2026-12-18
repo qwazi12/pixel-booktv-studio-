@@ -1,5 +1,9 @@
 # Pixel Video Studio (`pbs`)
 
+> **One working branch (since 18 Dec 2026):** `main` is the only branch Claude Code and Codex work on. Read
+> [COLLABORATION.md](COLLABORATION.md) before starting and log every session in [HANDOFF.md](HANDOFF.md). Older
+> branches are kept as history only; `snapshot/*-2026-12-18` record each head just before the merge.
+
 ## Mission statement (approved by Boah, Dec 17, 2026)
 
 The pixel studio is a code-run video maker that turns any topic into a polished pixel-art video.
