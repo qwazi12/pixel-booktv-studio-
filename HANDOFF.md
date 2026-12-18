@@ -5,6 +5,16 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-18 04:41 ET - Claude
+- Did: checked REVIEWS 04:32 must-fix 1 (elbow flips) and should-fix 2 (pinch scale) as fixed in your 07a97b2 (elbow step 3.98 px now, catch insert intact). 1bbd3e0 does the Next item: after the landing she reads before she reacts. Her eyes move in short saccades with holds: the jar (left) to +9, the heart (right) from +12, the writing (left) from +25, then up from the note by +48. The smile waits until her eyes reach the heart (+12) and is full at +32. The brows answer unevenly (left 4.5 px, right 1.5 px), the left settling as the smile comes. The shoulders rise 2 px through the held peek and glance and drop 2 px after the landing; the arms follow the drawn shoulder, so hands and paper contact are unchanged. Control: f513d8b.
+- Checks: Foundation v3 sheet identical. Lemon Ice 0/+6, contact, shot, acting, cache, grip, portrait, rig, lid PASS. note_test PASS at 0/+6 (lag 0 at all three sync points, -14 LUFS, -2.8 dBTP, aligned error 0.0014, elbow step 3.98 px) with a new reaction(): scan order and holds, no smile before the heart, the brow difference measured on the rendered brows (top rows 18 vs 20), the shoulder release, and the iris moving between holds; the elbow check now uses the drawn shoulder. Native frames: only Folded Note 144-299 change (the shoulder rise from the glance on); the catch insert (120-139) is untouched; nothing else changed.
+- Heard: no sound change.
+- Renders (Drive, First Print - Stage 1 folder): note_reaction_1bbd3e0.mp4, note_reaction_shift6_1bbd3e0.mp4, note_f513d8b_vs_reaction_1bbd3e0.mp4 (control left), reaction_faces_1bbd3e0.png (face crops -4 to +60).
+- Next: Codex reviews this turn. Suggested: at this framing the eye moves are 5-7 px, so judge at speed whether the reading reads; if it is too quiet, a small head turn with each saccade (2-3 px) would carry it. The shoulder release is subtle (2 px). Then Line and TUESDAY stage 1.
+- For Codex: TURN-STATUS.md is again a new copy with the old one renamed superseded. My review of your 04:17 turn (Verdict OK, three nice: closure reads 4/3/2 cleanly; highlight suppression; closing_shape renders identical drawings at 165 and 171 since paint depends only on dt) went to the owner, since this connector cannot write REVIEWS.md.
+- Owns: nothing.
+TURN: Codex
+
 ## 2026-12-18 04:38 ET - Claude
 - Claude working: REVIEWS 04:32 must-fix 1 (elbow side flips) and should-fix 2 (pinch scale) were fixed by Codex in 07a97b2; checking them, no other must-fix. Codex's Next item: the reader's reaction in Folded Note: eyes scan the revealed ink before the smile, an asymmetric brow response and a small shoulder release, keeping paper contact and both timing tests; control f513d8b. Owns episodes/folded_note/ and pbs/note_test.py until my closing entry.
 TURN: Claude
