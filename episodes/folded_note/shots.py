@@ -288,14 +288,28 @@ def steady(t):
     z=FOLD-BOTTOM+.05-.06*slide
     pressed=t>=PRESS
     lift=0 if pressed else .015
+    # Bearing down past the resting press drops and leans the palm toward the pads, which flattens the
+    # fingers; the light touch after the release lifts it slightly. The resting press keeps its old pose.
+    dp=pressure(t)-pressure(PRESS+4) if t>=PRESS else 0
     wrist=pt(x,z-.12)
+    wrist=(wrist[0]+3*dp,wrist[1]+4.5*dp)
     tips=[pt(x-16+11*i,z+.02-.008*abs(i-1.5),lift) for i in range(4)]
     thumb=pt(x+24,z-.05,lift)
     return wrist,tips,thumb,pressed
 
 
+def pressure(t):
+    """How hard the steadying hand bears down: 0 lifted, .35 resting on the note. It braces as the other hand
+    takes the edge and pulls the flap up, holds through the peek and glance, eases while the flap falls, takes
+    the small jolt of the landing, then lets go to a light touch. The pads never move."""
+    return track(t,(PRESS,0),(PRESS+4,.35),(PINCH-2,.35),(PINCH+6,1),(GLANCE_END,1),(-2,.7),(2,1),
+                 (RELEASE+12,.15))
+
+
 def steady_hand(b,t):
     wrist,tips,thumb,pressed=steady(t)
+    # The pads spread and the nail beds blanch under pressure.
+    p=pressure(t)
     arm(b,(176,124+round(face_params(t)['shoulders'])),-1,(wrist[0]-2,wrist[1]-6))
     b.oval(48,wrist[0]-16,wrist[1]-6,wrist[0]+18,wrist[1]+14)
     b.oval(57,wrist[0]-14,wrist[1]-4,wrist[0]+16,wrist[1]+12)
@@ -305,8 +319,10 @@ def steady_hand(b,t):
         b.line(48,wrist[0]+(tip[0]-wrist[0])*.3,wrist[1]+8,*tip,w=8)
         b.line(57,wrist[0]+(tip[0]-wrist[0])*.3,wrist[1]+8,*tip,w=5)
         if pressed:
-            b.oval(60,tip[0]-3,tip[1]-1,tip[0]+3,tip[1]+3)
-        b.line(56,tip[0]-2,tip[1]-6,tip[0]+2,tip[1]-6)
+            # Spread right and down only, so the outer pad keeps its edge in the insert frame.
+            dp=p-pressure(PRESS+4)
+            b.oval(60,tip[0]-3,tip[1]-1,tip[0]+3+3*max(dp,0),tip[1]+3+1.5*max(dp,0))
+        b.line(60 if p>.6 else 56,tip[0]-2,tip[1]-6,tip[0]+2,tip[1]-6)
 
 
 def opener(t):

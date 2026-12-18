@@ -168,6 +168,36 @@ def arm_and_insert():
     print('PASS projected elbow step',round(peak,2),'px, pinch visible through curl at both timings')
 
 
+def steadying_pressure():
+    """The steadying hand bears down harder while the other hand lifts and holds the flap, eases as it falls,
+    takes the landing, then lets go to a light touch. The planted pads never move after PRESS. Rendered: the
+    palm drops and the pads spread at full pressure (and the nail beds blanch), against the resting press just
+    before the catch and the light touch after the release."""
+    p=shots.pressure
+    P,R=shots.PRESS,shots.PINCH
+    rest,peak,light=R-4,shots.PEEK,shots.RELEASE+20
+    assert abs(p(rest)-.35)<1e-9 and p(peak)==1 and p(light)<.2
+    assert all(p(t)<=p(t+1) for t in range(R-2,shots.PINCH+6)),'braces as the flap is pulled'
+    assert p(-2)<.8 and p(2)==1,'eases in the fall and takes the landing'
+    tips=[steady(t)[1] for t in range(P,300-180)]
+    assert all(t==tips[0] for t in tips),'pads planted'
+    wrist=lambda t: steady(t)[0]
+    assert wrist(peak)[1]-wrist(rest)[1]>=1.9 and wrist(peak)[1]-wrist(light)[1]>=1.9
+    # Rendered where the hand is not behind the lifted flap: in the insert, the press as the thumb takes the
+    # edge against the brace eight frames later; in the wide, the landing against the light touch after.
+    def measure(a):
+        return int((a==60).sum()),int(np.flatnonzero((a==57).any(axis=1)).min())
+    insert=lambda t: np.asarray(_insert(t))[:,:240]
+    wide=lambda t: drawn(t)[150:200,140:215]
+    pairs=[(insert,shots.PINCH,shots.PINCH+8),(wide,shots.RELEASE+20,4)]
+    out=[]
+    for view,soft,hard in pairs:
+        (ps,ts),(ph,th)=measure(view(soft)),measure(view(hard))
+        assert ph>ps and th-ts>=2,(soft,hard,ps,ph,ts,th)
+        out.append((ps,ph))
+    return out
+
+
 def free_fingers():
     """The middle, ring and little fingers open a little as the hand arrives, stay open until the thumb takes
     the edge, then fold one after another (FINGER_LAG frames apart) with an overshoot, and are tucked before
@@ -261,6 +291,7 @@ if __name__=='__main__':
     eye_contact()
     brow_rows=reaction()
     fingers=free_fingers()
+    press=steadying_pressure()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS steadying pads at the press, thumb over and index under the flap then swapped, both on the edge; eyes up for',up,'frames with the flap held, reaction after landing; she reads jar, heart, writing before the smile, asymmetric brows (top rows',brow_rows,'), shoulders drop; ink hidden until the reveal,',heart,'px heart; free fingers fold in turn',shots.FINGER_LAG,'frames apart and stay off the paper over',fingers[0],'held drawings (closest tip',fingers[1],'px); three sync points at 0 and +6. Aligned error',error)
+    print('PASS steadying pads at the press, thumb over and index under the flap then swapped, both on the edge; eyes up for',up,'frames with the flap held, reaction after landing; she reads jar, heart, writing before the smile, asymmetric brows (top rows',brow_rows,'), shoulders drop; ink hidden until the reveal,',heart,'px heart; free fingers fold in turn',shots.FINGER_LAG,'frames apart and stay off the paper over',fingers[0],'held drawings (closest tip',fingers[1],'px); steadying hand bears down while the flap is up and lets go after the landing (pad px rest/peak/light',press,'); three sync points at 0 and +6. Aligned error',error)
