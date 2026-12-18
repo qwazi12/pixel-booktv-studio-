@@ -81,6 +81,39 @@ def flap_reveal():
     return heart(0)
 
 
+def arm_and_insert():
+    """Check elbow continuity, actual grip visibility and cut boundaries on both clocks."""
+    from types import SimpleNamespace
+    last={}
+    peak=0
+    for t in sorted({drawing_time(d,PLAN) for d in range(-186,120)}):
+        for side,w in [(-1,steady(t)[0]),(1,opener(t)[0])]:
+            shoulder=(240+64*side,124)
+            wrist=(w[0]+side*2,w[1]-6)
+            e=shots.elbow_point(shoulder,side,wrist)
+            assert (e[0]-shoulder[0])*side>0,t
+            assert abs(np.linalg.norm(e-[*shoulder,0])-56)<1e-6
+            assert abs(np.linalg.norm(e-[*wrist,52])-64)<1e-6
+            if side in last:
+                peak=max(peak,np.linalg.norm(e[:2]-last[side]))
+            last[side]=e[:2]
+    assert peak<7,peak
+    for t in range(shots.CATCH_IN-1,shots.CATCH_OUT+1):
+        frames=[np.asarray(shots.paint(PLAN,SimpleNamespace(dt=t,n=t+c),None,False))
+                for c in (180,186)]
+        assert np.array_equal(*frames)
+        a=frames[0]
+        if t in (shots.CATCH_IN-1,shots.CATCH_OUT):
+            assert np.array_equal(a,drawn(drawing_time(t,PLAN)))
+            continue
+        pen=shots.DetailPen(Image.new('L',(480,270)))
+        x,y=pen.pts(opener(t)[2])[0]
+        pinch=a[y-10:y+11,x-10:x+11]
+        assert (pinch==60).sum()>70 and (pinch==61).sum()<15,t
+        assert not (a==99).any(),t
+    print('PASS projected elbow step',round(peak,2),'px, pinch visible until glance at both timings')
+
+
 def check(shift):
     path=build('folded_note','flat',shift)
     def decode(*args):
@@ -108,6 +141,7 @@ def check(shift):
 
 
 if __name__=='__main__':
+    arm_and_insert()
     contact_and_occlusion()
     up=glance()
     heart=flap_reveal()

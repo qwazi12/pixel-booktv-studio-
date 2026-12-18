@@ -59,6 +59,8 @@ python3 -m pbs.cache_test
 python3 -m pbs.grip_test
 python3 -m pbs.portrait_test
 python3 -m pbs.rig_test
+python3 -m pbs.lid_test
+python3 -m pbs.note_test
 ```
 
 `style-tests/render.py` makes its voice with the macOS `say` command, so The Latch only re-renders on a Mac;

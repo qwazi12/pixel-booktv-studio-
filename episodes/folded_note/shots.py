@@ -206,6 +206,12 @@ def flap(b,t):
     x0,y0=pt(-62,edge_z,edge_h)
     x1,y1=pt(62,edge_z,edge_h)
     b.line(65 if outer else 64,x0,y0,x1,y1,w=1)
+    if outer:
+        # The two diagonal creases travel with the paper, including the close view.
+        def surface(x,r):
+            return pt(x,FOLD-r*FLAP*math.cos(a),r*FLAP*math.sin(a))
+        b.line(16,*surface(-60,.94),*surface(0,.23),*surface(60,.94))
+        b.line(70,*surface(-60,.9),*surface(0,.19),*surface(60,.9))
     if not outer:
         for i in range(3):
             d=FLAP*(.3+.2*i)
@@ -215,16 +221,25 @@ def flap(b,t):
         b.line(64,*pt(-62,FOLD),*pt(62,FOLD),w=1)
 
 
+def elbow_point(shoulder,side,wrist):
+    """Solve in depth with a fixed outward bend. A folded arm foreshortens on screen."""
+    s=np.array([*shoulder,0.])
+    w=np.array([*wrist,52.])
+    d=w-s
+    length=np.linalg.norm(d)
+    u=d/length
+    along=(56**2-64**2+length**2)/(2*length)
+    pole=np.array([side,.74,-.25])
+    normal=pole-u*np.dot(pole,u)
+    return s+along*u+math.sqrt(56**2-along**2)*normal/np.linalg.norm(normal)
+
+
 def arm(b,shoulder,side,wrist):
-    """Two-bone arm: upper 56, forearm 64 px. side is the outward direction on screen (-1 left, +1 right):
-    of the two elbow solutions, the one further out and lower is used, so the elbow drops beside the body."""
-    s=np.array(shoulder,float); w=np.array(wrist,float)
-    d=w-s; l=min(np.linalg.norm(d),119.9); u=d/np.linalg.norm(d)
-    a=(56**2-64**2+l*l)/(2*l); h=math.sqrt(max(0,56**2-a*a))
-    n=np.array([-u[1],u[0]])
-    elbow=max((s+u*a+n*h,s+u*a-n*h),key=lambda e:e[0]*side+3*e[1])
+    elbow=elbow_point(shoulder,side,wrist)[:2]
     b.line(39,*shoulder,*elbow,*wrist,w=19)
     b.line(82,*shoulder,*elbow,*wrist,w=15)
+    b.dot(82,*elbow,7)
+    b.line(84,shoulder[0],shoulder[1]-5,elbow[0],elbow[1]-5,w=2)
     w=np.array(wrist,float); e=np.array(elbow,float)
     d=(w-e)/np.linalg.norm(w-e); n=np.array([-d[1],d[0]])
     b.line(107,*(w-d*3+n*8),*(w-d*3-n*8),w=3)
@@ -275,7 +290,9 @@ def opener(t):
     holding=PINCH<=t<RELEASE
     index=(ox+ix,oy+iy) if holding else (ox-2,oy+4)
     thumb=(ox+ix*.9+3,oy+iy*.9) if holding else (ox+8,oy+2)
-    wrist=(ox+22,oy-16)
+    # Relax the wrist out and down as the paper rises. Keep both pads pinned to the edge.
+    relax=track(t,(PINCH,0),(PEEK,1),(GLANCE_END,1),(-3,0))
+    wrist=(ox+22+7*relax,oy-16+12*relax)
     return wrist,index,thumb,holding
 
 
@@ -285,19 +302,36 @@ def opening_hand(b,t,part):
         arm(b,(304,124),1,(wrist[0]+2,wrist[1]-6))
         b.oval(48,wrist[0]-15,wrist[1]-6,wrist[0]+13,wrist[1]+18)
         b.oval(57,wrist[0]-13,wrist[1]-4,wrist[0]+11,wrist[1]+16)
-        for i,dx in enumerate((6,12,16)):
-            tip=(wrist[0]+dx-2,wrist[1]+24+2*i)
-            b.line(48,wrist[0]+dx-8,wrist[1]+8,*tip,w=7)
-            b.line(57,wrist[0]+dx-8,wrist[1]+8,*tip,w=4)
+        # Three resting fingers curl in sequence while the thumb and index take the weight.
+        x,y=wrist
+        b.line(59,x-10,y-1,x-5,y-3,x+4,y-3,w=2)
+        for i in (2,1,0):
+            curl=track(t,(PINCH-5+i,0),(PEEK-4+i,1),(0,1),(RELEASE+16+i,0))
+            root=(x-4+i*6,y+9)
+            joint=(x-2+7*i,y+18-i*2)
+            tip=(joint[0]+1-4*curl,joint[1]+8-i-2*curl)
+            for col,r in ((48,4),(57,3)):
+                b.line(col,*root,*joint,*tip,w=2*r)
+                b.dot(col,*joint,r)
+                b.dot(col,*tip,r-1)
+            b.line(59,joint[0]-2,joint[1]-1,joint[0]+1,joint[1]-1)
+            b.oval(58,tip[0]-1.6,tip[1]-3,tip[0]+1.5,tip[1])
     if part in ('all','index'):
         b.line(48,wrist[0]-6,wrist[1]+10,*index,w=8)
         b.line(57,wrist[0]-6,wrist[1]+10,*index,w=5)
         b.oval(61,index[0]-3,index[1]-2,index[0]+3,index[1]+3)
     if part in ('all','thumb'):
-        b.line(48,wrist[0]-12,wrist[1]+2,*thumb,w=8)
-        b.line(57,wrist[0]-12,wrist[1]+2,*thumb,w=5)
+        base=(wrist[0]-10,wrist[1]+2)
+        joint=((base[0]+thumb[0])/2-2,(base[1]+thumb[1])/2-2)
+        for col,r in ((48,5),(57,4)):
+            b.line(col,*base,*joint,*thumb,w=2*r)
+            b.dot(col,*joint,r)
+            b.dot(col,*thumb,r-1)
+        b.line(59,joint[0]-1,joint[1]-2,joint[0]+2,joint[1])
         if holding:
             b.oval(60,thumb[0]-3,thumb[1]-2,thumb[0]+3,thumb[1]+3)
+            if isinstance(b,DetailPen):
+                b.line(61,thumb[0]-2,thumb[1],thumb[0],thumb[1]-1,w=.7)
 
 
 def scene(b,t):
@@ -319,9 +353,28 @@ def scene(b,t):
         flap(b,t); opening_hand(b,t,'all')
 
 
+CATCH_IN, CATCH_OUT = PINCH, PEEK
+
+
+class DetailPen(Pen):
+    """Reproject the original drawing commands at the insert scale on the native grid."""
+    scale=2.25
+
+    def pts(self,xy):
+        return [(round(240+(x-248)*self.scale),round(135+(y-175)*self.scale))
+                for x,y in zip(xy[::2],xy[1::2])]
+
+    def line(self,c,*xy,w=1):
+        super().line(c,*xy,w=round(w*self.scale))
+
+    def dot(self,c,x,y,r):
+        self.oval(c,x-r,y-r,x+r,y+r)
+
+
 def paint(plan,s,coords,rough):
     t=drawing_time(s.dt,plan)
-    b=Pen(Image.new('L',(480,270)))
+    pen=DetailPen if CATCH_IN<=s.dt<CATCH_OUT else Pen
+    b=pen(Image.new('L',(480,270)))
     scene(b,t)
     return b.image
 
