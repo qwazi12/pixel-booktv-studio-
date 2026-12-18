@@ -1,3 +1,4 @@
+from scene import B
 """Locate authored events in decoded AAC with matched filters. Times are signal alignment, not a listening test."""
 from pathlib import Path
 import numpy as np,soundfile as sf,subprocess
@@ -8,7 +9,7 @@ for p in sorted(Path('out').glob('*/metrics.json')):
  def wav(k):return sf.read(root/(k+'.wav'))[0].mean(axis=1)
  for k in ['film','narrated','retimed']:
   signal=np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i',root/(k+'.mp4'),'-vn','-ac','1','-ar','48000','-f','f32le','-']),np.float32)
-  events=[('contact',108,wav('foley')),('swell',306,wav('music'))]
+  events=[('contact',B['contact'],wav('foley')),('swell',B['reveal'],wav('music'))]
   if k!='film':events.extend([('first',75,wav(k+'-dialogue')),('second',375,wav(k+'-dialogue'))])
   for name,frame,stem in events:
    t=frame*1600;size=4000 if name=='contact' else 21000

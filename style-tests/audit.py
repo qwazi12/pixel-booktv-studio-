@@ -30,7 +30,7 @@ def audit(f):
  first,slow=[sf.read(p/(k+'-dialogue.wav'))[0] for k in ['narrated','retimed']]
  assert np.array_equal(first[600000:],slow[600000:]) and not np.array_equal(first[:600000],slow[:600000])
  assert np.max(abs(first[:120000]))==0 and np.max(abs(first[600000:602400]))>0
- assert np.flatnonzero(sf.read(p/'foley.wav')[0][:,0])[0]==172800
+ assert np.flatnonzero(sf.read(p/'foley.wav')[0][:,0])[0]==B['contact']*1600
  tracks={}
  for k in ['film','silent','narrated','retimed']:
   fn=p/(k+'.mp4')

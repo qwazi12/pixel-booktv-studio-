@@ -7,7 +7,17 @@ from PIL import Image,ImageDraw
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from pbs.engine.palette_candidate import CANDIDATE
 from pbs.engine.motion import spring
-B=json.loads(Path('beats.json').read_text())
+from pbs.events import Action
+B=json.loads(Path(__file__).with_name('beats.json').read_text())
+
+def latch_action():
+ up=B['latch_up']
+ if isinstance(up,dict) and up['after']!='contact':raise ValueError('invalid latch anchor')
+ duration=up['frames'] if isinstance(up,dict) else up-B['contact']
+ a=Action(B['contact'],B['reach_frames'],duration,B['fps'])
+ if a.contact-a.lead<B['beats'][1] or a.contact+a.settle>=B['beats'][2]:
+  raise ValueError('latch action outside insert')
+ return a
 def ease(a):
  a=max(0,min(1,a));return a*a*(3-2*a)
 def lerp(x,y,a):return x+(y-x)*a
@@ -216,14 +226,18 @@ def insert(sparks=True):
   box(x,85,55,108,0);box(x+3,88,49,101,29);box(x+3,88,48,3,31)
   for y in (99,177):
    oval(x+24,y,6,6,0);oval(x+24,y-1,4,4,30);line(x+21,y+2,x+27,y-3,29)
- rise=ease((q-3.6)/.49);dy=-60*rise
+ action=latch_action()
+ elapsed=n-action.contact
+ local=action.tick(n,s['draw'])
+ rise=1 if elapsed>=action.settle else ease(local*action.fps/action.settle)
+ dy=-60*rise
  line(139,139,348,139+dy,0,24);line(139,137,348,137+dy,29,19);line(140,129,348,129+dy,31,3)
  oval(140,139,12,12,0);oval(140,139,8,8,30);oval(139,137,4,4,31)
  box(337,144,23,17,0);box(339,144,18,12,30)
- reach=ease((q-2.5-s['wait'])/(1.1-s['wait']))
- if q<3.6:reach*=.90
+ reach=ease(1+local/(action.lead/action.fps-s['wait']))
+ if elapsed<0:reach*=.90
  x=round(lerp(-83,249,reach));y=round(lerp(239,139,reach)-28*sin(reach*pi)+dy*110/209)
- grip=ease((q-3.33)/.27)
+ grip=ease(1+local/.27)
  shape(0,x-260,y+124,x-80,y-1,x-20,y+61,x-178,y+187)
  shape(22,x-260,y+130,x-81,y+4,x-26,y+60,x-182,y+185)
  shape(23,x-260,y+131,x-82,y+5,x-72,y+19,x-242,y+151)
@@ -235,9 +249,9 @@ def insert(sparks=True):
   tip=u+round((1-grip)*24);ty=v+round(19*grip-26*(1-grip))
   line(u,v,tip,ty,25,17);line(u,v,tip,ty,27,13);oval(tip,ty,6,6,27);line(tip-3,ty,tip+2,ty,28,2)
  line(x-45,y+7,x+4,y+8,25,22);line(x-46,y+4,x+4,y+5,27,18);oval(x+5,y+5,9,9,27);box(x,y,10,6,28)
- if sparks and 108<=n<113:
+ if sparks and 0<=elapsed<5:
   for j in range(4):
-   angle=-.55-j*.45;u=303+cos(angle)*(28+n-108);v=116+sin(angle)*(28+n-108)
+   angle=-.55-j*.45;u=303+cos(angle)*(28+elapsed);v=116+sin(angle)*(28+elapsed)
    line(u,v,u+cos(angle)*12,v+sin(angle)*12,35,2)
 def draw(preset,frame):
  global s,n,t,q,w,m,lit,day,cam,d,Z,X,Y
@@ -245,7 +259,7 @@ def draw(preset,frame):
  beat=max(i for i,v in enumerate(B['beats']) if v<=n)
  def tick(rate):return (n*rate//30)/rate
  q,w,m=[tick(s[k]) for k in ['draw','wind','flight']]
- if 108<=n<135:q=max(q,3.6)
+ if beat==1:q=B['contact']/30+latch_action().tick(n,s['draw'])
  cam=round(s['pan']*ease((t-B['beats'][beat]/30)/2.3)) if beat not in [4,5] else 0
  im=Image.new('L',(480,270),1);d=ImageDraw.Draw(im)
  sky();grass()

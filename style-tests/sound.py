@@ -65,7 +65,7 @@ def design(s,p):
  for name,v in stems.items():
   v*=fade[:,None];assert abs(v).max()<.99
   sf.write(p/(name+'.wav'),v,R,subtype='PCM_24')
- assert np.flatnonzero(abs(stems['foley'][:,0])>1e-7)[0]==108*1600
+ assert np.flatnonzero(abs(stems['foley'][:,0])>1e-7)[0]==B['contact']*1600
  base=sum(stems.values())
  yield 'film',base
  for name,v in zip(['narrated','retimed'],voices()):

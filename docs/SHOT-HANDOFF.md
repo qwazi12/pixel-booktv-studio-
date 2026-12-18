@@ -1,0 +1,5 @@
+# Shot workflow • 2026-12-17
+
+The former latch insert embedded the reach, grip, lift and spark times in scene.py. The sound and audit guards separately assumed frame 108. The contact now anchors integer exposures, a relative settle marker, spark age, Foley and verification. Earlier exports are unchanged.
+
+Run `cd style-tests && python3 test_contact.py`. The test moves only contact from frame 108 to 114. Two decoded 450-frame lossless timelines must match outside the insert. With the camera locked, the hand, metal and effect regions must match at +6 for 23 consecutive frames. The PCM contact moves from sample 172800 to 182400. Music, air and moth stems stay identical. Normal-speed listening remains a separate human check.
