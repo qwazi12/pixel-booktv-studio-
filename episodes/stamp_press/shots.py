@@ -1,0 +1,348 @@
+"""Stamp press. A transfer test for Folded Note's planted contact and eye timing.
+
+One hand pins an envelope, the other carries a stamp to its corner and presses it down. The framing is closer
+and off-centre: the reader sits on the left third, the action on the right. The acting reuses the shared tools
+only (pbs.acting.track/blink/drawing_time, pbs.face.eye/mouth); nothing here changes shared drawing code.
+"""
+import math
+import numpy as np
+from PIL import Image, ImageDraw
+from pbs.acting import blink, drawing_time, track
+from pbs.face import eye, mouth
+
+
+class Pen:
+    def __init__(self, image):
+        self.image, self.d = image, ImageDraw.Draw(image)
+
+    def pts(self, xy):
+        return [(round(x), round(y)) for x,y in zip(xy[::2],xy[1::2])]
+
+    def line(self, c, *xy, w=1):
+        self.d.line(self.pts(xy), c, width=w, joint='curve')
+
+    def poly(self, c, *xy):
+        self.d.polygon(self.pts(xy), c)
+
+    def oval(self, c, *xy):
+        self.d.ellipse(self.pts(xy), c)
+
+    def box(self, c, *xy):
+        self.d.rectangle(self.pts(xy), c)
+
+    def dot(self, c, x, y, r):
+        self.d.ellipse([round(x-r),round(y-r),round(x+r),round(y+r)], c)
+
+
+class Brush:
+    """Offset view of a Pen, as pbs.face expects. Iris, pupil and shine are clipped to the eye white, as in
+    Folded Note, so a deep downward look cannot paint onto the cheek."""
+    def __init__(self, pen, x, y):
+        self.p, self.x, self.y = pen, x, y
+
+    def move(self, x, y):
+        return Brush(self.p, self.x+x, self.y+y)
+
+    def _xy(self, xy):
+        return [v+(self.x if i%2==0 else self.y) for i,v in enumerate(xy)]
+
+    def line(self, c, *xy, w=1):
+        self.p.line(c, *self._xy(xy), w=w)
+
+    def poly(self, c, *xy):
+        self.p.poly(c, *self._xy(xy))
+
+    def oval(self, c, *xy):
+        bounds=self.p.pts(self._xy(xy))
+        if c==69:
+            (x,y),(r,b)=bounds
+            self.bounds=(x,y,r+1,b+1)
+            self.aperture=Image.new('1',(r-x+1,b-y+1))
+            ImageDraw.Draw(self.aperture).ellipse((0,0,r-x,b-y),1)
+            self.p.oval(c,*self._xy(xy))
+        elif c in (6,36,45) and hasattr(self,'bounds'):
+            patch=self.p.image.crop(self.bounds)
+            x,y=self.bounds[:2]
+            ImageDraw.Draw(patch).ellipse([(u-x,v-y) for u,v in bounds],c)
+            self.p.image.paste(patch,(x,y),self.aperture)
+        else:
+            self.p.oval(c,*self._xy(xy))
+
+    def box(self, c, *xy):
+        self.p.box(c, *self._xy(xy))
+
+
+def block(plan, s):
+    """Fixed camera; the picture is drawn in native pixels by paint()."""
+    c=plan['camera']
+    return dict(height=c['height'], distance=c['distance'], yaw=0, points=[[0,c['height'],0]])
+
+
+# Contact clock: the stamp is pressed down at 0.
+PRESS = -110                  # the steadying pads land on the envelope
+LIFT, CARRY_END = -86, -34    # the stamp hand lifts off the table and arrives over the corner
+DOWN = -8                     # it starts down onto the corner
+RUB, RUB_END = 6, 24          # the thumb smooths the stamp
+AWAY = 28                     # the hand leaves
+GLANCE, GLANCE_END = 32, 56   # she looks up at us, then back to the stamp
+LEAD = 4                      # the eyes arrive this many frames before the hand
+
+HEAD = (186, 92)              # reader on the left third (Folded Note: centred at 240)
+HEAD_R = 58                   # closer framing (Folded Note: 44)
+SHOULDERS = {-1: (118,152), 1: (256,150)}
+UPPER, FORE, DEPTH = 78, 90, 60
+CORNER = (340, 219)           # where the stamp lands, top right of the envelope
+REST = (386, 236)             # the stamp hand's start on the table
+SKIN = [48,56,57,59,60,61]
+SLEEVE = [39,82,84,107]
+
+
+def pressure(t):
+    """The steadying hand settles at the press, braces as the stamp goes down and through the rub, then lets
+    go to a light touch. Same shape as Folded Note's, keyed to this action."""
+    return track(t,(PRESS,0),(PRESS+4,.35),(DOWN-2,.35),(0,1),(RUB_END,1),(AWAY+20,.15))
+
+
+def steady(t):
+    """Wrist and pads of the steadying hand (screen left). It slides in and plants at PRESS; the pads never
+    move after that. Pressure above rest drops and leans the palm toward the pads."""
+    slide=track(t,(-160,1),(PRESS-2,0))
+    x0,y0=212-40*slide,214+6*slide
+    tips=[(x0-14+10*i,y0+8-abs(i-1.5)) for i in range(4)]
+    lift=0 if t>=PRESS else 4
+    tips=[(x,y-lift) for x,y in tips]
+    dp=pressure(t)-.35 if t>=PRESS else 0
+    wrist=(x0-6+3*dp,y0-14+4*dp)
+    thumb=(x0+18,y0-2-lift)
+    return wrist,tips,thumb,t>=PRESS
+
+
+def stamp_path(t):
+    """Centre of the stamp. Picked up at REST, carried in a rising arc, held over the corner while she lines it
+    up, lowered and pressed at 0; from contact on it stays exactly on the corner."""
+    if t>=0:
+        return CORNER
+    u=track(t,(LIFT,0),(CARRY_END,1))
+    x=REST[0]+(CORNER[0]+6-REST[0])*u
+    y=REST[1]+(CORNER[1]-14-REST[1])*u-26*math.sin(math.pi*u)
+    # Line it up: a small correction left and down, then the press.
+    x-=track(t,(CARRY_END,0),(-20,4),(-14,6))
+    y+=track(t,(-20,0),(-14,2),(DOWN,2),(0,14))
+    return (x,y)
+
+
+def stamp_hand(t):
+    """Wrist, thumb pad and index pad of the stamp hand. It pinches the stamp through the carry, presses with
+    the thumb at contact, rubs left-right and leaves to the right."""
+    sx,sy=stamp_path(t)
+    rub=track(t,(RUB,0),(RUB+5,-5),(RUB+11,5),(RUB+16,-3),(RUB_END,0)) if RUB<=t<RUB_END else 0
+    away=track(t,(AWAY,0),(AWAY+22,1))
+    thumb=(sx+rub,sy-1)
+    index=(sx+9,sy+5)
+    wrist=(sx+26,sy-16)
+    if t>=AWAY:
+        ax,ay=400,190
+        wrist=(wrist[0]+(ax-wrist[0])*away,wrist[1]+(ay-wrist[1])*away)
+        thumb=(thumb[0]+(ax-24-thumb[0])*away,thumb[1]+(ay+14-thumb[1])*away)
+        index=(index[0]+(ax-14-index[0])*away,index[1]+(ay+18-index[1])*away)
+    return wrist,thumb,index
+
+
+def gaze_target(t):
+    """Where her eyes point on screen. They lead the stamp by LEAD frames while it travels, sit on the corner
+    while she lines it up and presses, come up to the lens for the glance, and go back to the stamp."""
+    if t<LIFT-6:
+        return steady(t)[1][1] if t<PRESS+10 else REST
+    if t<GLANCE:
+        return stamp_path(min(t+LEAD,0))
+    return None
+
+
+def aim(target):
+    """Iris offset for a point on the table. Her eyes sit well above the table, so the useful range is the
+    table's right half; anything further left pins the eyes left."""
+    x,y=target
+    return max(-5,min(5,(x-330)/10)),max(0,min(5,(y-150)/12))
+
+
+def face_params(t):
+    target=gaze_target(t)
+    if target is None or GLANCE<=t<GLANCE_END:
+        look=track(t,(GLANCE,2),(GLANCE+5,0),(GLANCE_END-6,0),(GLANCE_END,4))
+        down=track(t,(GLANCE,5),(GLANCE+5,-1),(GLANCE_END-6,-1),(GLANCE_END,5))
+    else:
+        look,down=aim(target)
+    if t>=GLANCE_END:
+        look,down=aim(CORNER)
+    focus=track(t,(CARRY_END,0),(-20,1),(0,1),(RUB_END,0))
+    lift=track(t,(GLANCE,0),(GLANCE+5,-3),(GLANCE_END-6,-3),(GLANCE_END,0))
+    smile=track(t,(GLANCE+2,0),(GLANCE+14,1))
+    # Blink on the turn back down, never while she is looking up.
+    shut=blink(t,-150,-60,GLANCE_END-2)
+    return dict(look=look,down=down,focus=focus,lift=lift,smile=smile,shut=shut)
+
+
+def room(b):
+    b.box(80,0,0,479,168)
+    b.box(79,0,0,479,6)
+    # A picture frame on the right of the wall, a shelf edge on the left.
+    b.box(52,330,26,452,112)
+    b.box(36,338,34,444,104)
+    b.line(121,350,90,380,60,410,80,432,52,w=2)
+    b.box(52,0,40,70,46)
+
+
+def table(b):
+    b.box(88,0,168,479,269)
+    for y in (186,212,244):
+        b.line(87,0,y,479,y)
+    b.line(51,0,168,479,168,w=2)
+
+
+def envelope(b):
+    b.poly(64,196,200,366,200,380,252,182,252)
+    b.poly(70,198,202,364,202,377,250,185,250)
+    # Flap seam and address lines.
+    b.line(17,198,202,280,226,364,202)
+    for y,x0,x1 in [(232,236,306),(238,236,296),(244,236,286)]:
+        b.line(115,x0,y,x1,y)
+
+
+def stamp(b,t):
+    x,y=stamp_path(t)
+    pressed=t>=0
+    b.box(70,x-12,y-14,x+12,y+14)
+    for i in range(-10,11,5):
+        b.dot(88,x+i,y-14,1); b.dot(88,x+i,y+14,1)
+    b.box(99,x-8,y-10,x+8,y+10)
+    b.line(115,x-8,y-10,x+8,y-10,x+8,y+10,x-8,y+10,x-8,y-10)
+    b.oval(69,x-4,y-5,x+4,y+3)
+    if not pressed:
+        # A shadow under the stamp while it is in the air, shrinking as it comes down.
+        h=max(0,CORNER[1]-y)
+        if 0<h<60:
+            b.oval(87,x-8+h/10,CORNER[1]+8,x+8-h/10,CORNER[1]+11)
+
+
+def elbow_point(shoulder,side,wrist):
+    s=np.array([*shoulder,0.])
+    w=np.array([*wrist,float(DEPTH)])
+    d=w-s
+    length=min(np.linalg.norm(d),UPPER+FORE-.5)
+    u=d/np.linalg.norm(d)
+    along=(UPPER**2-FORE**2+length**2)/(2*length)
+    pole=np.array([side,.74,-.25])
+    normal=pole-u*np.dot(pole,u)
+    return s+along*u+math.sqrt(max(0,UPPER**2-along**2))*normal/np.linalg.norm(normal)
+
+
+def arm(b,side,wrist,t):
+    shoulder=SHOULDERS[side]
+    elbow=elbow_point(shoulder,side,wrist)[:2]
+    b.line(39,*shoulder,*elbow,*wrist,w=23)
+    b.line(82,*shoulder,*elbow,*wrist,w=19)
+    b.dot(82,*elbow,9)
+    w=np.array(wrist,float); e=np.array(elbow,float)
+    d=(w-e)/np.linalg.norm(w-e); n=np.array([-d[1],d[0]])
+    b.line(107,*(w-d*3+n*10),*(w-d*3-n*10),w=3)
+
+
+def girl(b,t):
+    f=face_params(t)
+    hx,hy=HEAD[0],HEAD[1]+round(f['lift'])+round(f['down']/2)
+    b.poly(39,70,200,92,152,140,134,236,134,282,152,300,200)
+    b.poly(82,74,200,95,155,142,138,234,138,279,155,296,200)
+    b.box(48,hx-16,hy+40,hx+16,140)
+    b.box(57,hx-13,hy+40,hx+13,140)
+    b.oval(36,hx-HEAD_R-8,hy-HEAD_R-10,hx+HEAD_R+8,hy+HEAD_R-14)
+    b.oval(48,hx-HEAD_R,hy-HEAD_R,hx+HEAD_R,hy+HEAD_R+4)
+    b.oval(57,hx-HEAD_R+2,hy-HEAD_R+2,hx+HEAD_R-2,hy+HEAD_R+2)
+    for x in (-HEAD_R-2,HEAD_R+2):
+        b.oval(48,hx+x-8,hy-6,hx+x+8,hy+16)
+        b.oval(57,hx+x-6,hy-4,hx+x+6,hy+14)
+    # Hair: a low bun line and a side part.
+    b.poly(36,hx-HEAD_R-4,hy-4,hx-HEAD_R+4,hy-40,hx-20,hy-HEAD_R-8,hx+30,hy-HEAD_R-6,hx+HEAD_R+2,hy-30,
+           hx+HEAD_R+4,hy-2,hx+40,hy-30,hx+6,hy-38,hx-30,hy-32)
+    b.dot(36,hx+34,hy-HEAD_R-6,16)
+    b.line(30,hx-10,hy-46,hx+20,hy-52,w=2)
+    for x,inner in [(-26,1),(26,-1)]:
+        e=Brush(b,hx+x,hy-4)
+        p=dict(open=1.05*(1-f['shut']),squint=.1+.4*f['smile'],look=f['look'],look_y=f['down'],
+               worry=-2*f['focus'],**{'raise':0})
+        eye(e,16,p,inner,dict(line=24,white=69,iris=6,pupil=36,shine=45,brow=18,skin=57,crease=59))
+    b.line(48,hx+2,hy+8,hx-3,hy+24,hx+4,hy+25,w=2)
+    for x in (-33,33):
+        b.oval(59,hx+x-8,hy+22,hx+x+8,hy+30)
+    shape='press' if f['focus']>.5 else ('smile' if f['smile']>.5 else 'flat')
+    mouth(Brush(b,hx-12,hy-4),shape,dict(line=48,lip=59,inside=36,teeth=69,tongue=99,crease=59))
+
+
+def steady_hand(b,t):
+    wrist,tips,thumb,pressed=steady(t)
+    p=pressure(t)
+    arm(b,-1,(wrist[0]-4,wrist[1]-6),t)
+    b.oval(48,wrist[0]-18,wrist[1]-8,wrist[0]+20,wrist[1]+14)
+    b.oval(57,wrist[0]-16,wrist[1]-6,wrist[0]+18,wrist[1]+12)
+    b.line(48,wrist[0]+12,wrist[1]+4,*thumb,w=9)
+    b.line(57,wrist[0]+12,wrist[1]+4,*thumb,w=6)
+    dp=max(0,p-.35)
+    for x,y in tips:
+        b.line(48,wrist[0]+(x-wrist[0])*.3,wrist[1]+8,x,y,w=9)
+        b.line(57,wrist[0]+(x-wrist[0])*.3,wrist[1]+8,x,y,w=6)
+        if pressed:
+            b.oval(59,x-4,y+2,x+4+2*dp,y+5)
+            b.oval(60,x-3,y-1,x+3+3*dp,y+3+1.5*dp)
+        b.line(60 if p>.6 else 56,x-2,y-6,x+2,y-6)
+
+
+def stamp_hand_draw(b,t,part):
+    wrist,thumb,index=stamp_hand(t)
+    if part=='under':
+        arm(b,1,(wrist[0]+4,wrist[1]-6),t)
+        b.oval(48,wrist[0]-16,wrist[1]-8,wrist[0]+18,wrist[1]+16)
+        b.oval(57,wrist[0]-14,wrist[1]-6,wrist[0]+16,wrist[1]+14)
+        # Three curled fingers behind the index.
+        for i in range(3):
+            b.line(48,wrist[0]-2+6*i,wrist[1]+12,wrist[0]-4+6*i,wrist[1]+22,w=8)
+            b.line(57,wrist[0]-2+6*i,wrist[1]+12,wrist[0]-4+6*i,wrist[1]+22,w=5)
+        b.line(48,wrist[0]-8,wrist[1]+10,*index,w=8)
+        b.line(57,wrist[0]-8,wrist[1]+10,*index,w=5)
+    else:
+        b.line(48,wrist[0]-12,wrist[1]+2,*thumb,w=10)
+        b.line(57,wrist[0]-12,wrist[1]+2,*thumb,w=7)
+        b.oval(60,thumb[0]-4,thumb[1]-3,thumb[0]+4,thumb[1]+3)
+
+
+def scene(b,t):
+    room(b)
+    girl(b,t)
+    table(b)
+    envelope(b)
+    steady_hand(b,t)
+    stamp_hand_draw(b,t,'under')
+    stamp(b,t)
+    stamp_hand_draw(b,t,'thumb')
+
+
+def paint(plan,s,coords,rough):
+    t=drawing_time(s.dt,plan)
+    b=Pen(Image.new('L',(480,270)))
+    scene(b,t)
+    return b.image
+
+
+def sound(stems,t,x,k,rng):
+    """Fingertips settle on paper; the engine's contact hit is the stamp going down; a dry rub as the thumb
+    smooths it."""
+    stems['foley']*=.45
+    start=k+PRESS*1600
+    u=t[:len(t)-start]
+    tap=.07*np.exp(-55*u)*(np.sin(2*np.pi*210*u)+.6*rng.normal(size=len(u)))
+    stems['foley'][start:]+=tap[:,None]*[1,.8]
+    start,end=k+RUB*1600,k+RUB_END*1600
+    n=end-start
+    v=np.arange(n)/n
+    env=np.sin(np.pi*v)**2*(1+.5*np.sin(2*np.pi*3*v))
+    noise=rng.normal(size=n)
+    rub=noise-np.concatenate([[0],noise[:-1]])
+    stems['foley'][start:end]+=.016*(env*rub)[:,None]*[.8,1]
