@@ -338,13 +338,21 @@ def side_hand(b,wrist,fore_dir,palm,curls):
     f=fore_dir*(1-palm)+flat*palm
     f=f/np.linalg.norm(f)
     n=np.array([f[1],-f[0]]) if f[0]<0 else np.array([-f[1],f[0]])
+    # Pre-shape for the grip while the hand travels: it fades out as the palm settles on the lid, so the
+    # settled grip is drawn exactly as before.
+    pre=track(palm,(0,1),(.85,0))
+    # The wrist cocks back, so hand and forearm no longer make one straight wedge.
+    cock=.42*pre
+    f=f*math.cos(cock)-n*math.sin(cock)
+    n=np.array([f[1],-f[0]]) if f[0]<0 else np.array([-f[1],f[0]])
     def at(x,y):
         return wrist+f*x+n*y
     def flat_pts(*xy):
         return [v for a,c in zip(xy[::2],xy[1::2]) for v in at(a,c)]
-    # Thumb first, so the palm overlaps its root.
+    # Thumb first, so the palm overlaps its root. On the approach it opens forward and down, away from
+    # the fingers, so the hand reads as a C ready to take the lid between thumb and fingers.
     thumb_in=track(palm,(0,0),(.7,1))
-    tip=at(4+2*thumb_in,10+12*thumb_in)
+    tip=at(4+2*thumb_in+20*pre,10+12*thumb_in+8*pre)
     root=at(10,4)
     b.line(48,*root,*tip,w=11)
     b.line(57,*root,*tip,w=8)
@@ -352,11 +360,19 @@ def side_hand(b,wrist,fore_dir,palm,curls):
     b.poly(48,*flat_pts(-2,-9,30,-9,36,-5,36,7,26,10,-2,9))
     b.poly(57,*flat_pts(0,-7,29,-7,34,-4,34,5,25,8,0,7))
     b.line(59,*at(4,-6),*at(28,-6),w=2)
-    for i,c in enumerate(curls[:2]):
-        k=at(32-3*i,-1+3*i)
-        bend=c*1.55
-        mid=k+f*17
-        tip=mid+(f*math.cos(bend)+n*math.sin(bend))*17
+    # Fingers far to near. On the approach the knuckles step back and down and each finger fans a little
+    # further and bends softly at both joints, so three fingers read instead of one; settled, the third
+    # finger lies exactly on the second.
+    for i,c in enumerate(curls[:3]):
+        j=min(i,1)
+        k=at(32-3*j-5*pre*(i==2),-1+3*j+4*pre*(i==2))
+        spread=.12*pre*i
+        base=f*math.cos(spread)+n*math.sin(spread)
+        soft=.32*pre*(1+.3*i)
+        bend=c*1.55+soft
+        mid=k+(base*math.cos(soft)+np.array([base[1],-base[0]])*0+n*math.sin(soft))*17
+        d=base*math.cos(bend)+n*math.sin(bend)
+        tip=mid+d/np.linalg.norm(d)*(17-2*pre*(i==2))
         for col,w in ((48,10),(57,7)):
             b.line(col,*k,*mid,*tip,w=w)
         b.oval(60,tip[0]-3,tip[1]-3,tip[0]+3,tip[1]+3)

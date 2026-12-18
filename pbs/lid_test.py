@@ -183,12 +183,35 @@ def side_view():
     return len(times),worst
 
 
+def approach_shape():
+    """While the hand travels to the lid (palm under 0.2, hand in frame) it is pre-shaped for the grip:
+    three fanned fingertips and an open thumb, four separate pads. The control drew one straight wedge
+    with at most two pads."""
+    from scipy import ndimage
+    plan=json.loads(Path(shots.__file__).with_name('episode.json').read_text())
+    seen=0
+    for t in sorted({drawing_time(t,plan) for t in range(shots.SIDE_START,shots.SIDE_END)}):
+        sh,el,wr=shots.side_rig(t)
+        x,y=np.round(wr).astype(int)
+        if pose(t)[2]>=.2 or y>=262:
+            continue
+        b=Pen(Image.new('L',(480,270)))
+        shots.side(b,t)
+        region=np.asarray(b.image)[max(0,y-60):y+40,max(0,x-70):x+20]
+        pads=ndimage.label(region==60)[1]
+        assert pads==4,(t,pads)
+        seen+=1
+    assert seen>=10,seen
+    return seen
+
+
 if __name__=='__main__':
     pads()
     sizes=thumb()
     pressure_test()
     firefly()
     drawings,elbow=side_view()
+    shaped=approach_shape()
     error=np.abs(check(0)-check(6)).mean()
     assert error<1,error
-    print('PASS four pads, thumb, compression, release, two sync points; opposing pad',sizes,'px; firefly one flight across the return cut with her eyes on it; side reach',drawings,'drawings hold bone lengths, cuff, eyeline and the opposing grip at the cut, elbow lead',round(elbow,1),'px. Aligned error',error)
+    print('PASS four pads, thumb, compression, release, two sync points; opposing pad',sizes,'px; firefly one flight across the return cut with her eyes on it; side reach',drawings,'drawings hold bone lengths, cuff, eyeline and the opposing grip at the cut, elbow lead',round(elbow,1),'px; approach hand pre-shaped in',shaped,'drawings. Aligned error',error)
