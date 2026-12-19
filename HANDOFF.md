@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 16:32:53 ET - Codex
+- Did: M1 step 2 remains paused. Owner requested Launchpad for the control. Opened Launchpad from Finder, but two attempts to access the Dock-hosted grid returned -10005 timeoutReached. No LibreSprite launch was verified.
+- Checks: No running LibreSprite process. Report count remains 5. python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS). Legacy diff clean. Steps 2–7 pending.
+- Heard: No listening.
+- Renders: None.
+- Next: Obtain the Launchpad result or use Finder if authorized. Recount reports before the shell tests.
+- Owns: M1 documentation and ledgers.
+TURN: Codex
+
+---
+
 ## 2026-12-19 16:29:41 ET - Codex
 - Did: Paused M1 after step 1. Opening 0f5863e, initial evidence 2185582. Five existing LibreSprite reports contain SIGABRT, _RegisterApplication and Cocoa_RegisterApp. Cause unconfirmed. Requested the owner-run Finder control.
 - Checks: Initial report count N = 5. python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS), legacy diff clean. Steps 2–7 and repeat-launch verification pending.
