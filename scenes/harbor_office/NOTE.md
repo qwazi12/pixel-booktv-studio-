@@ -15,11 +15,12 @@ Canvas 384x216, upscaled x5 to 1920x1080, nearest neighbour. (400x225 does not r
 6. `effects.py`: dust in the lamp, bloom under the shade, a receipt lifted by the draft.
 
 ## Palette
-`palette.json`, "harbor-office-night": 64 colours, 45 used in this still. Every colour is a dominant colour measured from
-TUESDAY or Line in the reference study tables (286 measured values; the 64 are a farthest-point spread across them, so the
-set covers their darks, warm creams, rusts, olive, indigo and Line's signal red). Colour values only were taken: no pixels,
-shapes, characters or shots. Limit: the study recorded three dominant colours per shot, so small accent colours in the films
-are not represented.
+`palette.json`, "harbor-office-night": 64 colours, sampled from frames of the two reference films: TUESDAY at 2 frames a
+second (182 frames) and Line at 1 frame a second (273 frames). Pixel colours were binned, reduced to 64 by weighted
+clustering, and each of the 64 snapped to a colour actually measured in the films. The palette file records what share of
+each film falls in each colour. Colour values only were taken: no pixels, shapes, characters or shots.
+Limits: the films are compressed video, so each measured colour is close to, not exactly, the artists' original; and very
+rare accents (under 0.005% of a film's pixels) were dropped before clustering.
 Materials are ramps of indexes into those 64: 12 lit materials, each with a shadow, warm and cold ramp of 5 tones, plus 4
 fixed ones (night, glow, coldglow, ink). A layer stores (material, tone), never RGB.
 

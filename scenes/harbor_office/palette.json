@@ -2,145 +2,145 @@
  "name": "harbor-office-night",
  "max_colours": 64,
  "tones": 5,
- "notes": "64 colours, each one a dominant colour measured from TUESDAY or Line in the reference study tables (colour values only, no pixels or drawings). Chosen by farthest-point spread from 286 measured values. Ramps are lists of indexes into 'colours', dark to light: shadow (unlit), warm (pendant lamp), cold (night through the door). 'fixed' materials ignore the light pass.",
+ "notes": "64 colours sampled from frames of TUESDAY (2 frames a second) and Line (1 frame a second): pixel colours binned, then reduced to 64 by weighted clustering, each snapped to a colour actually measured in the films. 'share_of_*' is the fraction of sampled pixels that fall in that colour's cluster. Colour values only were taken, no pixels or drawings. Ramps are lists of indexes into 'colours', dark to light: shadow (unlit), warm (pendant lamp), cold (night through the door). 'fixed' materials ignore the light pass.",
  "colours": [
-  {"index": 0, "hex": "#000000", "measured_from": "Line"},
-  {"index": 1, "hex": "#212121", "measured_from": "Line"},
-  {"index": 2, "hex": "#323438", "measured_from": "Line"},
-  {"index": 3, "hex": "#4c5352", "measured_from": "TUESDAY"},
-  {"index": 4, "hex": "#625b50", "measured_from": "Line"},
-  {"index": 5, "hex": "#715b66", "measured_from": "Line"},
-  {"index": 6, "hex": "#7c7c7c", "measured_from": "Line"},
-  {"index": 7, "hex": "#a5a0a8", "measured_from": "TUESDAY"},
-  {"index": 8, "hex": "#c3c3c3", "measured_from": "Line"},
-  {"index": 9, "hex": "#e0e0e0", "measured_from": "Line"},
-  {"index": 10, "hex": "#fdfdfd", "measured_from": "Line"},
-  {"index": 11, "hex": "#21140d", "measured_from": "Line"},
-  {"index": 12, "hex": "#521706", "measured_from": "Line"},
-  {"index": 13, "hex": "#3b2923", "measured_from": "Line"},
-  {"index": 14, "hex": "#48211a", "measured_from": "Line"},
-  {"index": 15, "hex": "#623b0e", "measured_from": "Line"},
-  {"index": 16, "hex": "#741f0b", "measured_from": "Line"},
-  {"index": 17, "hex": "#5a453e", "measured_from": "Line"},
-  {"index": 18, "hex": "#865813", "measured_from": "Line"},
-  {"index": 19, "hex": "#734031", "measured_from": "TUESDAY"},
-  {"index": 20, "hex": "#9f300a", "measured_from": "Line"},
-  {"index": 21, "hex": "#6e6149", "measured_from": "Line"},
-  {"index": 22, "hex": "#ab721a", "measured_from": "Line"},
-  {"index": 23, "hex": "#886448", "measured_from": "TUESDAY"},
-  {"index": 24, "hex": "#bc4118", "measured_from": "Line"},
-  {"index": 25, "hex": "#cd2e14", "measured_from": "Line"},
-  {"index": 26, "hex": "#ba562a", "measured_from": "Line"},
-  {"index": 27, "hex": "#a75f49", "measured_from": "TUESDAY"},
-  {"index": 28, "hex": "#9e8760", "measured_from": "TUESDAY"},
-  {"index": 29, "hex": "#bd6148", "measured_from": "TUESDAY"},
-  {"index": 30, "hex": "#fc500b", "measured_from": "Line"},
-  {"index": 31, "hex": "#e15628", "measured_from": "Line"},
-  {"index": 32, "hex": "#ce5343", "measured_from": "Line"},
-  {"index": 33, "hex": "#ba8159", "measured_from": "TUESDAY"},
-  {"index": 34, "hex": "#a0907d", "measured_from": "TUESDAY"},
-  {"index": 35, "hex": "#d09e67", "measured_from": "TUESDAY"},
-  {"index": 36, "hex": "#fc4f44", "measured_from": "Line"},
-  {"index": 37, "hex": "#df8a62", "measured_from": "TUESDAY"},
-  {"index": 38, "hex": "#dd977b", "measured_from": "TUESDAY"},
-  {"index": 39, "hex": "#ca9b90", "measured_from": "Line"},
-  {"index": 40, "hex": "#fd6c5e", "measured_from": "Line"},
-  {"index": 41, "hex": "#fd826b", "measured_from": "Line"},
-  {"index": 42, "hex": "#fdb46e", "measured_from": "Line"},
-  {"index": 43, "hex": "#e8b288", "measured_from": "TUESDAY"},
-  {"index": 44, "hex": "#fda281", "measured_from": "Line"},
-  {"index": 45, "hex": "#fec486", "measured_from": "Line"},
-  {"index": 46, "hex": "#fcd288", "measured_from": "Line"},
-  {"index": 47, "hex": "#ebcba9", "measured_from": "Line"},
-  {"index": 48, "hex": "#fcd09f", "measured_from": "Line"},
-  {"index": 49, "hex": "#fbe5a4", "measured_from": "Line"},
-  {"index": 50, "hex": "#fdbdb6", "measured_from": "Line"},
-  {"index": 51, "hex": "#eee1cd", "measured_from": "Line"},
-  {"index": 52, "hex": "#fdd5d1", "measured_from": "Line"},
-  {"index": 53, "hex": "#7b7552", "measured_from": "TUESDAY"},
-  {"index": 54, "hex": "#cbd29d", "measured_from": "TUESDAY"},
-  {"index": 55, "hex": "#ebf6e4", "measured_from": "TUESDAY"},
-  {"index": 56, "hex": "#08498b", "measured_from": "Line"},
-  {"index": 57, "hex": "#8daecf", "measured_from": "TUESDAY"},
-  {"index": 58, "hex": "#1f193d", "measured_from": "Line"},
-  {"index": 59, "hex": "#383452", "measured_from": "TUESDAY"},
-  {"index": 60, "hex": "#c7c7da", "measured_from": "TUESDAY"},
-  {"index": 61, "hex": "#bc93b4", "measured_from": "Line"},
-  {"index": 62, "hex": "#290a11", "measured_from": "Line"},
-  {"index": 63, "hex": "#d2aec6", "measured_from": "Line"}
+  {"index": 0, "hex": "#292925", "share_of_tuesday": 0.0499, "share_of_line": 0.0605},
+  {"index": 1, "hex": "#3f3b34", "share_of_tuesday": 0.0791, "share_of_line": 0.0247},
+  {"index": 2, "hex": "#4d4d4d", "share_of_tuesday": 0.0254, "share_of_line": 0.0293},
+  {"index": 3, "hex": "#616161", "share_of_tuesday": 0.0096, "share_of_line": 0.0261},
+  {"index": 4, "hex": "#69715e", "share_of_tuesday": 0.0219, "share_of_line": 0.0001},
+  {"index": 5, "hex": "#726578", "share_of_tuesday": 0.0095, "share_of_line": 0.0002},
+  {"index": 6, "hex": "#857d7e", "share_of_tuesday": 0.0147, "share_of_line": 0.0366},
+  {"index": 7, "hex": "#9e9e9e", "share_of_tuesday": 0.0085, "share_of_line": 0.0287},
+  {"index": 8, "hex": "#c2c2c2", "share_of_tuesday": 0.005, "share_of_line": 0.032},
+  {"index": 9, "hex": "#dedede", "share_of_tuesday": 0.0019, "share_of_line": 0.0501},
+  {"index": 10, "hex": "#f5f5f5", "share_of_tuesday": 0.0001, "share_of_line": 0.0324},
+  {"index": 11, "hex": "#110d0d", "share_of_tuesday": 0.0278, "share_of_line": 0.1891},
+  {"index": 12, "hex": "#571906", "share_of_tuesday": 0.0, "share_of_line": 0.0042},
+  {"index": 13, "hex": "#5a3b0b", "share_of_tuesday": 0.0, "share_of_line": 0.0016},
+  {"index": 14, "hex": "#493328", "share_of_tuesday": 0.0186, "share_of_line": 0.0038},
+  {"index": 15, "hex": "#573835", "share_of_tuesday": 0.0029, "share_of_line": 0.001},
+  {"index": 16, "hex": "#595145", "share_of_tuesday": 0.0112, "share_of_line": 0.0035},
+  {"index": 17, "hex": "#93290d", "share_of_tuesday": 0.0, "share_of_line": 0.007},
+  {"index": 18, "hex": "#694c3d", "share_of_tuesday": 0.014, "share_of_line": 0.001},
+  {"index": 19, "hex": "#7d5e42", "share_of_tuesday": 0.0208, "share_of_line": 0.0},
+  {"index": 20, "hex": "#964936", "share_of_tuesday": 0.0069, "share_of_line": 0.0011},
+  {"index": 21, "hex": "#ba7d22", "share_of_tuesday": 0.0, "share_of_line": 0.0041},
+  {"index": 22, "hex": "#c24e29", "share_of_tuesday": 0.002, "share_of_line": 0.0086},
+  {"index": 23, "hex": "#a66649", "share_of_tuesday": 0.0137, "share_of_line": 0.001},
+  {"index": 24, "hex": "#d93f18", "share_of_tuesday": 0.0, "share_of_line": 0.0053},
+  {"index": 25, "hex": "#968560", "share_of_tuesday": 0.0199, "share_of_line": 0.002},
+  {"index": 26, "hex": "#967a61", "share_of_tuesday": 0.0129, "share_of_line": 0.0011},
+  {"index": 27, "hex": "#bc623c", "share_of_tuesday": 0.0049, "share_of_line": 0.001},
+  {"index": 28, "hex": "#fd501c", "share_of_tuesday": 0.0, "share_of_line": 0.007},
+  {"index": 29, "hex": "#c5895b", "share_of_tuesday": 0.0101, "share_of_line": 0.0001},
+  {"index": 30, "hex": "#f55245", "share_of_tuesday": 0.0, "share_of_line": 0.0237},
+  {"index": 31, "hex": "#df8a62", "share_of_tuesday": 0.2195, "share_of_line": 0.0008},
+  {"index": 32, "hex": "#d9a773", "share_of_tuesday": 0.009, "share_of_line": 0.0003},
+  {"index": 33, "hex": "#f9af53", "share_of_tuesday": 0.0001, "share_of_line": 0.0017},
+  {"index": 34, "hex": "#eec85f", "share_of_tuesday": 0.0022, "share_of_line": 0.0002},
+  {"index": 35, "hex": "#d6827d", "share_of_tuesday": 0.0, "share_of_line": 0.0031},
+  {"index": 36, "hex": "#ca9b90", "share_of_tuesday": 0.0008, "share_of_line": 0.0049},
+  {"index": 37, "hex": "#fe7161", "share_of_tuesday": 0.0, "share_of_line": 0.0297},
+  {"index": 38, "hex": "#c1baa6", "share_of_tuesday": 0.0087, "share_of_line": 0.001},
+  {"index": 39, "hex": "#fa896e", "share_of_tuesday": 0.0, "share_of_line": 0.0226},
+  {"index": 40, "hex": "#ddc4a1", "share_of_tuesday": 0.0126, "share_of_line": 0.0356},
+  {"index": 41, "hex": "#fda582", "share_of_tuesday": 0.0165, "share_of_line": 0.0118},
+  {"index": 42, "hex": "#fdbc91", "share_of_tuesday": 0.0003, "share_of_line": 0.0125},
+  {"index": 43, "hex": "#eecba4", "share_of_tuesday": 0.0171, "share_of_line": 0.0224},
+  {"index": 44, "hex": "#fdd297", "share_of_tuesday": 0.0003, "share_of_line": 0.0152},
+  {"index": 45, "hex": "#fddd9f", "share_of_tuesday": 0.0, "share_of_line": 0.0285},
+  {"index": 46, "hex": "#efd9b5", "share_of_tuesday": 0.0042, "share_of_line": 0.0312},
+  {"index": 47, "hex": "#fdccc8", "share_of_tuesday": 0.0, "share_of_line": 0.0024},
+  {"index": 48, "hex": "#77714d", "share_of_tuesday": 0.0601, "share_of_line": 0.0032},
+  {"index": 49, "hex": "#dee65a", "share_of_tuesday": 0.0004, "share_of_line": 0.0},
+  {"index": 50, "hex": "#d3daab", "share_of_tuesday": 0.0408, "share_of_line": 0.0001},
+  {"index": 51, "hex": "#d6d5c1", "share_of_tuesday": 0.0438, "share_of_line": 0.0},
+  {"index": 52, "hex": "#f2f4e0", "share_of_tuesday": 0.0316, "share_of_line": 0.0026},
+  {"index": 53, "hex": "#02467d", "share_of_tuesday": 0.0001, "share_of_line": 0.0008},
+  {"index": 54, "hex": "#094fa4", "share_of_tuesday": 0.0, "share_of_line": 0.0002},
+  {"index": 55, "hex": "#0c70c0", "share_of_tuesday": 0.0, "share_of_line": 0.0003},
+  {"index": 56, "hex": "#85a6ce", "share_of_tuesday": 0.0109, "share_of_line": 0.0001},
+  {"index": 57, "hex": "#1f193d", "share_of_tuesday": 0.0, "share_of_line": 0.004},
+  {"index": 58, "hex": "#39344e", "share_of_tuesday": 0.0111, "share_of_line": 0.0013},
+  {"index": 59, "hex": "#918ad2", "share_of_tuesday": 0.0002, "share_of_line": 0.0},
+  {"index": 60, "hex": "#95549f", "share_of_tuesday": 0.0005, "share_of_line": 0.0},
+  {"index": 61, "hex": "#2d1619", "share_of_tuesday": 0.0002, "share_of_line": 0.0357},
+  {"index": 62, "hex": "#d1adc4", "share_of_tuesday": 0.0, "share_of_line": 0.0011},
+  {"index": 63, "hex": "#fdc2e6", "share_of_tuesday": 0.0, "share_of_line": 0.0009}
  ],
  "materials": {
   "wall": {
-   "shadow": [1, 58, 59, 3, 5],
-   "warm": [17, 23, 28, 35, 47],
-   "cold": [58, 59, 57, 60, 10]
+   "shadow": [57, 57, 58, 58, 5],
+   "warm": [15, 19, 25, 32, 43],
+   "cold": [57, 58, 56, 8, 10]
   },
   "wood": {
-   "shadow": [0, 11, 62, 13, 17],
-   "warm": [14, 19, 23, 33, 35],
-   "cold": [58, 59, 5, 57, 60]
+   "shadow": [11, 61, 61, 14, 15],
+   "warm": [14, 18, 19, 29, 32],
+   "cold": [57, 58, 5, 56, 8]
   },
   "floor": {
-   "shadow": [0, 1, 2, 3, 4],
-   "warm": [13, 17, 21, 28, 34],
-   "cold": [58, 59, 56, 57, 60]
+   "shadow": [11, 0, 1, 1, 16],
+   "warm": [14, 15, 48, 25, 25],
+   "cold": [57, 58, 53, 56, 8]
   },
   "kraft": {
-   "shadow": [11, 13, 17, 4, 34],
-   "warm": [19, 23, 33, 35, 46],
-   "cold": [59, 5, 7, 57, 60]
+   "shadow": [61, 14, 15, 16, 26],
+   "warm": [18, 19, 29, 32, 44],
+   "cold": [58, 5, 7, 56, 8]
   },
   "paper": {
-   "shadow": [3, 5, 7, 8, 9],
-   "warm": [28, 43, 47, 51, 10],
-   "cold": [5, 57, 60, 9, 10]
+   "shadow": [2, 5, 7, 8, 9],
+   "warm": [25, 42, 43, 51, 10],
+   "cold": [5, 56, 8, 9, 10]
   },
   "brass": {
-   "shadow": [11, 15, 18, 21, 28],
-   "warm": [15, 18, 22, 46, 49],
-   "cold": [2, 3, 53, 54, 55]
+   "shadow": [61, 13, 13, 48, 25],
+   "warm": [13, 13, 21, 44, 45],
+   "cold": [0, 2, 48, 50, 52]
   },
   "skin": {
-   "shadow": [62, 13, 14, 17, 5],
-   "warm": [14, 19, 27, 33, 38],
-   "cold": [58, 59, 5, 61, 63]
+   "shadow": [61, 14, 14, 15, 5],
+   "warm": [14, 18, 23, 29, 41],
+   "cold": [57, 58, 5, 62, 62]
   },
   "hair": {
-   "shadow": [0, 0, 1, 2, 3],
-   "warm": [0, 11, 13, 17, 23],
-   "cold": [0, 58, 59, 5, 57]
+   "shadow": [11, 11, 0, 0, 2],
+   "warm": [11, 61, 14, 15, 19],
+   "cold": [11, 57, 58, 5, 56]
   },
   "coat": {
-   "shadow": [0, 1, 3, 4, 53],
-   "warm": [3, 21, 53, 28, 54],
-   "cold": [58, 59, 3, 57, 60]
+   "shadow": [11, 0, 2, 16, 48],
+   "warm": [2, 48, 48, 25, 50],
+   "cold": [57, 58, 2, 56, 8]
   },
   "cloth": {
-   "shadow": [0, 1, 58, 59, 5],
-   "warm": [62, 13, 17, 5, 34],
-   "cold": [58, 59, 5, 61, 63]
+   "shadow": [11, 0, 0, 58, 5],
+   "warm": [61, 14, 15, 5, 26],
+   "cold": [57, 58, 5, 62, 62]
   },
   "metal": {
-   "shadow": [0, 1, 2, 3, 6],
-   "warm": [1, 2, 4, 34, 8],
-   "cold": [1, 59, 6, 57, 60]
+   "shadow": [11, 0, 0, 2, 6],
+   "warm": [0, 0, 16, 26, 8],
+   "cold": [0, 58, 6, 56, 8]
   },
   "signal": {
-   "shadow": [62, 12, 16, 20, 25],
-   "warm": [16, 20, 25, 36, 40],
-   "cold": [62, 12, 16, 25, 36]
+   "shadow": [61, 12, 17, 17, 24],
+   "warm": [17, 17, 24, 30, 37],
+   "cold": [61, 12, 17, 24, 30]
   },
   "night": {
-   "fixed": [0, 58, 59, 56, 57]
+   "fixed": [11, 57, 58, 53, 56]
   },
   "glow": {
-   "fixed": [22, 42, 46, 49, 10]
+   "fixed": [21, 33, 44, 45, 10]
   },
   "coldglow": {
-   "fixed": [56, 56, 57, 60, 10]
+   "fixed": [53, 53, 56, 8, 10]
   },
   "ink": {
-   "fixed": [0, 0, 0, 0, 0]
+   "fixed": [11, 11, 11, 11, 11]
   }
  }
 }
