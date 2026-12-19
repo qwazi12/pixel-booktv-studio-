@@ -227,6 +227,10 @@ If the owner chooses D1 = A, these numbers govern and the gates in `docs/referen
 
 **[USER DECISION] — Codex does not start until the owner has answered D1 to D5 in HANDOFF.md or in chat.**
 
+**Owner's answers, 2026-12-19:** D1 = A (cel numbers: 384x216 x5, 24 fps, 128 colours). D2 = A (merge now).
+D4 = A: the owner reports the sounds are good; no timestamped objection. D5 = A (checker stays off).
+D3 is not answered yet. It is needed only by M6, so M0 to M5 may proceed; Codex must have D3 before starting M6.
+
 | ID | Options | Recommendation and reason |
 |---|---|---|
 | D1 | A: cel standard (section 3). B: roadmap gates (480x270 x4, 30 fps, 134 colours). | **A.** The owner directed the cel route; the cel numbers match what was measured in TUESDAY (24 fps, about 5 screen px per art px); every existing cel file is built to them. |

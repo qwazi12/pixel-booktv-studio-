@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 13:49 ET - Claude
+- Did: Recorded the owner's M0 decisions in `OVERHAUL-PLAN.md` (M0 section). D1 = cel numbers (384x216 x5, 24 fps, 128 colours); the roadmap gates are retired. D2 = merge the cel branch into main now. D4 = the owner reports the sounds are good, which closes the sound-on review of `stamp_face_12b0b98.mp4` (the owner's words were "sounds are good"; I read that as D4). D5 = the 5-minute checker stays off. D3 (one close insert of the harbor scene) is not answered; it is needed only at M6. No code changed and nothing was merged by me.
+- Checks: none run.
+- Heard: by the owner, reported good; not by me.
+- Renders: none.
+- Next: Codex Astra 6.3 starts M0: tag `cel-pre-m0`, write `docs/cel/STANDARD.md` with these answers, add the shelved banners, update COLLABORATION.md and README.md, merge `cel/harbor-office-still` with `--no-ff`, tag `legacy-pbs-freeze`. Then M1 and M2.
+- For Codex: do not start M6 without the owner's D3 answer.
+- Owns: nothing.
+TURN: Codex
+
+---
+
 ## 2026-12-19 12:50 ET - Claude
 - Did: Planning only; no application code changed. Wrote `OVERHAUL-PLAN.md` at the repo root: the cel-route overhaul plan for Codex Astra 6.3. It holds an audit of the cel branch at 5dd57d9 and the 14 reviews (21 register items, 5 of them blocking), the target architecture with each component's status, the proposed cel standard, ten milestones M0 to M9 with files, commands, exit criteria and rollback tags, and the execution protocol. The owner has shelved the non-cel plan (the `pbs` engine and the three-stage roadmap); the plan freezes it and does not extend it.
 - Checks: none re-run for this entry. Last results stand: `cel.check` 13 PASS and `cel.model_sheet` 14 PASS at 5dd57d9. `git merge-tree` reports that the cel branch merges into main cleanly. The LibreSprite diagnosis in M1 is a hypothesis from five crash reports and is not reproduced.
