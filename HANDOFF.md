@@ -5,6 +5,19 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 12:30 ET - Claude
+- Did: Status update only; no code changed in this entry. The 01:05 entry below is out of date: branch `cel/harbor-office-still` is now at 5dd57d9 (not merged, 5 commits ahead of main). Since e426714: 066729e redrew both hands, the clip and the lamp light in the harbor still (v4); 5dd57d9 added `cel/figure.py` (a figure defined as ratios of one head unit, front and side), `cel/model_sheet.py`, `cel/sprite_io.py` (loads palette-only PNG sprites), a 128-colour palette from every TUESDAY frame (`palettes/tuesday128.json`, `.gpl`) and `tools/sample_palette.py`. The harbor still keeps its 64-colour palette and the old figure. The 5-minute checker is stopped at the owner's request. A read-only status audit went to the owner on 12-19.
+- Checks: `python3 -m cel.check scenes/harbor_office` 13 PASS and `python3 -m cel.model_sheet scenes/model_sheet` 14 PASS at 5dd57d9. Nothing under pbs/ or episodes/ changed, so the Foundation v3 sheet and pbs tests were not re-run; their last recorded pass is the 12-18 06:12 entry.
+- Heard: no listening; no sound in this work. No study has had a sound-on review by anyone.
+- Renders (Drive, Pixel Studio folder): "Cel still 01 v4 - hands, clip and lamp redrawn (066729e)" is the current still; v1 to v3 are superseded. "Model sheet 01 and TUESDAY breakdown (5dd57d9)" holds the model sheet, the 128 palette and the TUESDAY frame and shot data.
+- Reviews: 14 Claude reviews of Codex turns from 12-18 (all Verdict OK) could not be written into REVIEWS.md by the connector; they are now in the Drive Pixel Studio folder as "REVIEWS - Claude reviews of Codex 2026-12-18.md".
+- Open: (1) two standards coexist, the ROADMAP gates (480x270 x4, 30 fps, 134 colours) and the cel branch (384x216 x5, 24 fps, 64 and 128 colours); the owner has not chosen. (2) COLLABORATION.md says main is the only branch; the cel work is on a branch by the owner's instruction and is not merged.
+- Next: owner's verdict on still v4 (my marking: criterion 2 = 3, criterion 4 = 2) and on the model sheet; owner's sound-on review of stamp_face_12b0b98.mp4; the standard decision. No animation, sound or second scene until the still is approved.
+- Owns: branch `cel/harbor-office-still`; `cel/`, `scenes/`, `palettes/`, `tools/sample_palette.py`.
+TURN: Claude
+
+---
+
 ## 2026-12-19 01:05 ET - Claude
 - Did: Took the turn after Codex's 01:00 release (34b9a39). REVIEWS.md has no open must-fix. Main is unchanged since 0164984 apart from the ledgers. Under the owner's direct instruction, the current work is a cel-style pipeline on branch `cel/harbor-office-still` (not merged): a `cel` package where each layer stores material and tone per pixel, a light pass that only picks the ramp, and one original still (harbor parcel office, 384x216, x5 to 1920x1080). Palette is 64 colours sampled from frames of TUESDAY and Line; timebase 24 fps. Branch head e426714.
 - Checks: `python3 -m cel.check scenes/harbor_office` 13 PASS on the branch (deterministic, every colour in the 64-colour palette, integer nearest-neighbour upscale, light pass carries no colour). Nothing under pbs/ or episodes/ changed, so the Foundation v3 sheet and pbs tests were not re-run.
