@@ -2,7 +2,11 @@
 
 **Use one shared branch, `main`.** The repository is public. Keep personal details, machine paths, private links and business information out of commits and both logs. Never change repository settings or visibility.
 
-**Targets (18 December 2026):** TUESDAY and Line only. Work order: faces, hands and acting (TUESDAY), then interiors (TUESDAY), then camera, perspective, vehicles and speed (Line). See [ROADMAP.md](docs/reference-study/ROADMAP.md).
+**Cel route, effective 2026-12-19.** Follow [OVERHAUL-PLAN.md](OVERHAUL-PLAN.md), especially section 5, and [the cel standard](docs/cel/STANDARD.md). Codex Astra 6.3 executes on main. Claude reviews on request. The owner decides at creative gates. Record matching start, stop and closing entries in both ledgers. Use the two baseline checks until M2 supplies `bash tools/check_all.sh`.
+
+D5 keeps the five-minute checker off. Restart requires explicit owner approval and a return to alternating executors. Find the newest exact `TURN-STATUS.md` in Pixel Studio each time and preserve history. Update it in place. Only if the connector cannot edit it, upload a replacement with the same name and rename the previous copy as superseded.
+
+**Shelved workflow.** The remaining sections document the legacy pipeline. Its turn rules, checks and palette do not govern cel work.
 
 ## Taking turns
 

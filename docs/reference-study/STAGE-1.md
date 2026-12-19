@@ -1,3 +1,4 @@
+SHELVED 2026-12-19. Superseded by docs/cel/STANDARD.md and OVERHAUL-PLAN.md.
 # First Print · mechanical pass, creative review open
 
 A nervous apprentice has one chance to print a small bird. The action changes a blank sheet and then changes the face. All art is authored in indexed pixel coordinates. Original synthetic audio, no dialogue. No reference media used in the render. The private Drive review set contains the main MP4, shifted control, original review sheet, plan, frame hashes, measurements and active stems.

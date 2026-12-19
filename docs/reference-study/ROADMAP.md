@@ -1,3 +1,4 @@
+SHELVED 2026-12-19. Superseded by docs/cel/STANDARD.md and OVERHAUL-PLAN.md.
 # Three stages for original pixel films
 
 Effective 18 December 2026. The only creative benchmarks are [TUESDAY](TUESDAY.md) for faces, hands and detailed interiors, and [Line](Line.md) for camera, perspective, vehicles and speed effects. Earlier studies remain archival. Foundation v3 is the read-only regression baseline. Lighting, depth and sound are assessed within each scene.

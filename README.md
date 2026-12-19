@@ -1,5 +1,7 @@
 # Pixel Video Studio (`pbs`)
 
+**Cel route.** Start with [the overhaul plan](OVERHAUL-PLAN.md) and [cel documentation](docs/cel/), including the [production standard](docs/cel/STANDARD.md). The harbor office is the first production test for a reusable story-to-film studio. The `pbs` pipeline described below is legacy and frozen at `legacy-pbs-freeze`.
+
 > **One working branch (since 18 Dec 2026):** `main` is the only branch Claude Code and Codex work on. Read
 > [COLLABORATION.md](COLLABORATION.md) before starting and log every session in [HANDOFF.md](HANDOFF.md). Older
 > branches are kept as history only; `snapshot/*-2026-12-18` record each head just before the merge.
