@@ -5,7 +5,7 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
-## 2026-12-19 13:30 ET - Claude
+## 2026-12-19 12:50 ET - Claude
 - Did: Planning only; no application code changed. Wrote `OVERHAUL-PLAN.md` at the repo root: the cel-route overhaul plan for Codex Astra 6.3. It holds an audit of the cel branch at 5dd57d9 and the 14 reviews (21 register items, 5 of them blocking), the target architecture with each component's status, the proposed cel standard, ten milestones M0 to M9 with files, commands, exit criteria and rollback tags, and the execution protocol. The owner has shelved the non-cel plan (the `pbs` engine and the three-stage roadmap); the plan freezes it and does not extend it.
 - Checks: none re-run for this entry. Last results stand: `cel.check` 13 PASS and `cel.model_sheet` 14 PASS at 5dd57d9. `git merge-tree` reports that the cel branch merges into main cleanly. The LibreSprite diagnosis in M1 is a hypothesis from five crash reports and is not reproduced.
 - Heard: no listening.
