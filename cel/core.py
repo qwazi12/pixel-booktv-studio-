@@ -19,6 +19,9 @@ class Palette:
         data = json.loads(Path(path).read_text())
         self.name = data["name"]
         self.tones = data["tones"]
+        self.table = [tuple(int(e["hex"][i:i + 2], 16) for i in (1, 3, 5)) for e in data["colours"]]
+        if len(set(self.table)) > data["max_colours"]:
+            raise ValueError("palette is over its colour cap")
         self.names = [""] + list(data["materials"])
         self.ids = {n: i for i, n in enumerate(self.names)}
         self.lut = np.zeros((3, len(self.names), self.tones, 3), np.uint8)
@@ -27,11 +30,11 @@ class Palette:
                 ramp = mat.get(key) or mat["fixed"]
                 if len(ramp) != self.tones:
                     raise ValueError(f"{name}.{key}: expected {self.tones} tones")
-                for t, hx in enumerate(ramp):
-                    self.lut[li, self.ids[name], t] = [int(hx[i:i + 2], 16) for i in (1, 3, 5)]
+                for t, idx in enumerate(ramp):
+                    self.lut[li, self.ids[name], t] = self.table[idx]
 
     def colours(self):
-        return {tuple(c) for c in self.lut[:, 1:].reshape(-1, 3).tolist()}
+        return set(self.table)
 
 
 def poly_mask(w, h, pts):

@@ -66,6 +66,8 @@ def build(sc):
     for c, r, dx, w, h, tone, tied in PARCELS:
         parcel(L, 105 + c * 25 + dx, 29 + r * 22 + 18, w, h, tone, tied)
     # address tags, placed one by one
+    for x, y in [(138, 62), (139, 62), (186, 43), (187, 43), (214, 84)]:
+        L.px(x, y, "signal", 3)                                           # red customs tags
     for x, y in [(109, 42), (110, 42), (132, 44), (133, 44), (210, 41), (112, 62), (113, 62), (188, 66), (160, 84), (161, 84)]:
         L.px(x, y, "paper", 3)
     # sacks and a crate left under the shelving
@@ -101,9 +103,9 @@ def build(sc):
     # things on the desk
     parcel(L, 322, 110, 24, 12, 2, True)
     parcel(L, 326, 98, 15, 8, 3, True)
-    L.sprite(MUG, {"c": ("metal", 2), "C": ("metal", 4)}, 306, 108)
+    L.sprite(MUG, {"c": ("signal", 1), "C": ("signal", 3)}, 306, 108)
     L.sprite(BELL, {"b": ("brass", 2), "B": ("brass", 4)}, 314, 111)
-    L.sprite(STAMP, {"w": ("wood", 2), "W": ("wood", 4), "k": ("ink", 0)}, 300, 112)
+    L.sprite(STAMP, {"w": ("signal", 2), "W": ("signal", 4), "k": ("ink", 0)}, 300, 112)
     L.rect(293, 116, 300, 117, "metal", 1)                                # ink pad
     L.line(293, 115, 300, 115, "metal", 3)
     # the claim slip: pinned at its right end, left corner lifted by the draft

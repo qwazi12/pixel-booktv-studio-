@@ -23,6 +23,8 @@ def main():
     used = {tuple(c) for c in still.reshape(-1, 3).tolist()}
     report("every colour is in the named palette", used <= a.pal.colours(), f"{len(used)} used of {len(a.pal.colours())}")
     big = upscale(still, a.scale)
+    report("palette within 64 colours", len(a.pal.colours()) <= 64, f"{len(a.pal.colours())} defined")
+    report("timebase is 24 fps", a.meta.get("fps") == 24)
     report("integer upscale", list(big.shape[1::-1]) == a.meta["output"], f"x{a.scale} to {big.shape[1]}x{big.shape[0]}")
     report("upscale is nearest neighbour", (big[::a.scale, ::a.scale] == still).all() and len({tuple(c) for c in big.reshape(-1, 3).tolist()}) == len(used))
     for name in ORDER + ("effects",):

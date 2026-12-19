@@ -1,22 +1,146 @@
 {
-  "name": "harbor-office-night",
-  "tones": 5,
-  "notes": "Each material has three ramps, dark to light: shadow (unlit interior), warm (pendant lamp), cold (night through the door). 'fixed' materials emit or sit outside the room and ignore the light pass.",
-  "materials": {
-    "wall":  {"shadow": ["#141a2a","#1a2336","#212d42","#29384e","#32455a"], "warm": ["#3a2e2e","#5a4436","#7c6144","#a08454","#c4a868"], "cold": ["#1c2c44","#26405c","#325876","#44728e","#5c8ea6"]},
-    "wood":  {"shadow": ["#120f1a","#1c1622","#281e2a","#352832","#44343c"], "warm": ["#3c2018","#5c3420","#804c28","#a86a34","#cc8c48"], "cold": ["#1a2234","#25324a","#324660","#425c78","#587690"]},
-    "floor": {"shadow": ["#0e101a","#141824","#1b2130","#232b3c","#2c3648"], "warm": ["#33241f","#4e372a","#6c4e36","#8c6a46","#ac8858"], "cold": ["#16263c","#1f3852","#2a4c6a","#386484","#4c7e9c"]},
-    "kraft": {"shadow": ["#16131c","#211c26","#2e2730","#3c333a","#4c4146"], "warm": ["#4a3422","#6e4e2e","#94703e","#b89254","#d8b470"], "cold": ["#1e2a3c","#2c3e54","#3c546c","#507088","#688ca2"]},
-    "paper": {"shadow": ["#2a3044","#3a4258","#4e586e","#647088","#7e8aa0"], "warm": ["#8a7458","#b09870","#d0bc8c","#e8d8a8","#f8f0cc"], "cold": ["#4a6480","#6484a0","#84a4bc","#a8c4d4","#cce0e8"]},
-    "brass": {"shadow": ["#1a1614","#2a221a","#3c3020","#524226","#6a562e"], "warm": ["#5a3a10","#8a5c14","#b8841c","#e0b030","#fce068"], "cold": ["#2a3a40","#3e5456","#567068","#74907c","#98b494"]},
-    "skin":  {"shadow": ["#1e1620","#2c1f2a","#3c2a34","#4e3740","#62464e"], "warm": ["#4a2418","#6e3a22","#96542e","#b87040","#d48e58"], "cold": ["#22283c","#323a52","#444e68","#586680","#70809a"]},
-    "hair":  {"shadow": ["#08080e","#0e0e16","#15151f","#1d1d29","#272734"], "warm": ["#1c1210","#2c1c16","#3e281e","#523628","#684634"], "cold": ["#0e1622","#152032","#1e2c42","#283a54","#344a66"]},
-    "coat":  {"shadow": ["#0c1420","#111c2a","#172636","#1e3142","#263e50"], "warm": ["#1e3a3c","#2a5450","#387064","#4c8c78","#68a88c"], "cold": ["#12283e","#1a3a54","#244e6c","#306486","#427e9e"]},
-    "cloth": {"shadow": ["#100e18","#181520","#211d2a","#2b2634","#373140"], "warm": ["#2e2830","#453c44","#5e525a","#7a6c72","#968a8c"], "cold": ["#1a2238","#26324c","#344462","#44587a","#587092"]},
-    "metal": {"shadow": ["#0c0e14","#13161e","#1b1f2a","#252a36","#303644"], "warm": ["#2e2a2a","#4a423e","#6a5e54","#8c7e6c","#b0a088"], "cold": ["#182434","#24364a","#324a62","#44627c","#5a7c96"]},
-    "night":    {"fixed": ["#060a16","#0a1224","#101c34","#182a48","#24405e"]},
-    "glow":     {"fixed": ["#7a4a18","#c07a20","#f0b040","#ffd878","#fff4c8"]},
-    "coldglow": {"fixed": ["#1c4060","#2c6890","#48a0c0","#84d0e0","#d0f4f8"]},
-    "ink":      {"fixed": ["#05060a","#05060a","#05060a","#05060a","#05060a"]}
+ "name": "harbor-office-night",
+ "max_colours": 64,
+ "tones": 5,
+ "notes": "64 colours, each one a dominant colour measured from TUESDAY or Line in the reference study tables (colour values only, no pixels or drawings). Chosen by farthest-point spread from 286 measured values. Ramps are lists of indexes into 'colours', dark to light: shadow (unlit), warm (pendant lamp), cold (night through the door). 'fixed' materials ignore the light pass.",
+ "colours": [
+  {"index": 0, "hex": "#000000", "measured_from": "Line"},
+  {"index": 1, "hex": "#212121", "measured_from": "Line"},
+  {"index": 2, "hex": "#323438", "measured_from": "Line"},
+  {"index": 3, "hex": "#4c5352", "measured_from": "TUESDAY"},
+  {"index": 4, "hex": "#625b50", "measured_from": "Line"},
+  {"index": 5, "hex": "#715b66", "measured_from": "Line"},
+  {"index": 6, "hex": "#7c7c7c", "measured_from": "Line"},
+  {"index": 7, "hex": "#a5a0a8", "measured_from": "TUESDAY"},
+  {"index": 8, "hex": "#c3c3c3", "measured_from": "Line"},
+  {"index": 9, "hex": "#e0e0e0", "measured_from": "Line"},
+  {"index": 10, "hex": "#fdfdfd", "measured_from": "Line"},
+  {"index": 11, "hex": "#21140d", "measured_from": "Line"},
+  {"index": 12, "hex": "#521706", "measured_from": "Line"},
+  {"index": 13, "hex": "#3b2923", "measured_from": "Line"},
+  {"index": 14, "hex": "#48211a", "measured_from": "Line"},
+  {"index": 15, "hex": "#623b0e", "measured_from": "Line"},
+  {"index": 16, "hex": "#741f0b", "measured_from": "Line"},
+  {"index": 17, "hex": "#5a453e", "measured_from": "Line"},
+  {"index": 18, "hex": "#865813", "measured_from": "Line"},
+  {"index": 19, "hex": "#734031", "measured_from": "TUESDAY"},
+  {"index": 20, "hex": "#9f300a", "measured_from": "Line"},
+  {"index": 21, "hex": "#6e6149", "measured_from": "Line"},
+  {"index": 22, "hex": "#ab721a", "measured_from": "Line"},
+  {"index": 23, "hex": "#886448", "measured_from": "TUESDAY"},
+  {"index": 24, "hex": "#bc4118", "measured_from": "Line"},
+  {"index": 25, "hex": "#cd2e14", "measured_from": "Line"},
+  {"index": 26, "hex": "#ba562a", "measured_from": "Line"},
+  {"index": 27, "hex": "#a75f49", "measured_from": "TUESDAY"},
+  {"index": 28, "hex": "#9e8760", "measured_from": "TUESDAY"},
+  {"index": 29, "hex": "#bd6148", "measured_from": "TUESDAY"},
+  {"index": 30, "hex": "#fc500b", "measured_from": "Line"},
+  {"index": 31, "hex": "#e15628", "measured_from": "Line"},
+  {"index": 32, "hex": "#ce5343", "measured_from": "Line"},
+  {"index": 33, "hex": "#ba8159", "measured_from": "TUESDAY"},
+  {"index": 34, "hex": "#a0907d", "measured_from": "TUESDAY"},
+  {"index": 35, "hex": "#d09e67", "measured_from": "TUESDAY"},
+  {"index": 36, "hex": "#fc4f44", "measured_from": "Line"},
+  {"index": 37, "hex": "#df8a62", "measured_from": "TUESDAY"},
+  {"index": 38, "hex": "#dd977b", "measured_from": "TUESDAY"},
+  {"index": 39, "hex": "#ca9b90", "measured_from": "Line"},
+  {"index": 40, "hex": "#fd6c5e", "measured_from": "Line"},
+  {"index": 41, "hex": "#fd826b", "measured_from": "Line"},
+  {"index": 42, "hex": "#fdb46e", "measured_from": "Line"},
+  {"index": 43, "hex": "#e8b288", "measured_from": "TUESDAY"},
+  {"index": 44, "hex": "#fda281", "measured_from": "Line"},
+  {"index": 45, "hex": "#fec486", "measured_from": "Line"},
+  {"index": 46, "hex": "#fcd288", "measured_from": "Line"},
+  {"index": 47, "hex": "#ebcba9", "measured_from": "Line"},
+  {"index": 48, "hex": "#fcd09f", "measured_from": "Line"},
+  {"index": 49, "hex": "#fbe5a4", "measured_from": "Line"},
+  {"index": 50, "hex": "#fdbdb6", "measured_from": "Line"},
+  {"index": 51, "hex": "#eee1cd", "measured_from": "Line"},
+  {"index": 52, "hex": "#fdd5d1", "measured_from": "Line"},
+  {"index": 53, "hex": "#7b7552", "measured_from": "TUESDAY"},
+  {"index": 54, "hex": "#cbd29d", "measured_from": "TUESDAY"},
+  {"index": 55, "hex": "#ebf6e4", "measured_from": "TUESDAY"},
+  {"index": 56, "hex": "#08498b", "measured_from": "Line"},
+  {"index": 57, "hex": "#8daecf", "measured_from": "TUESDAY"},
+  {"index": 58, "hex": "#1f193d", "measured_from": "Line"},
+  {"index": 59, "hex": "#383452", "measured_from": "TUESDAY"},
+  {"index": 60, "hex": "#c7c7da", "measured_from": "TUESDAY"},
+  {"index": 61, "hex": "#bc93b4", "measured_from": "Line"},
+  {"index": 62, "hex": "#290a11", "measured_from": "Line"},
+  {"index": 63, "hex": "#d2aec6", "measured_from": "Line"}
+ ],
+ "materials": {
+  "wall": {
+   "shadow": [1, 58, 59, 3, 5],
+   "warm": [17, 23, 28, 35, 47],
+   "cold": [58, 59, 57, 60, 10]
+  },
+  "wood": {
+   "shadow": [0, 11, 62, 13, 17],
+   "warm": [14, 19, 23, 33, 35],
+   "cold": [58, 59, 5, 57, 60]
+  },
+  "floor": {
+   "shadow": [0, 1, 2, 3, 4],
+   "warm": [13, 17, 21, 28, 34],
+   "cold": [58, 59, 56, 57, 60]
+  },
+  "kraft": {
+   "shadow": [11, 13, 17, 4, 34],
+   "warm": [19, 23, 33, 35, 46],
+   "cold": [59, 5, 7, 57, 60]
+  },
+  "paper": {
+   "shadow": [3, 5, 7, 8, 9],
+   "warm": [28, 43, 47, 51, 10],
+   "cold": [5, 57, 60, 9, 10]
+  },
+  "brass": {
+   "shadow": [11, 15, 18, 21, 28],
+   "warm": [15, 18, 22, 46, 49],
+   "cold": [2, 3, 53, 54, 55]
+  },
+  "skin": {
+   "shadow": [62, 13, 14, 17, 5],
+   "warm": [14, 19, 27, 33, 38],
+   "cold": [58, 59, 5, 61, 63]
+  },
+  "hair": {
+   "shadow": [0, 0, 1, 2, 3],
+   "warm": [0, 11, 13, 17, 23],
+   "cold": [0, 58, 59, 5, 57]
+  },
+  "coat": {
+   "shadow": [0, 1, 3, 4, 53],
+   "warm": [3, 21, 53, 28, 54],
+   "cold": [58, 59, 3, 57, 60]
+  },
+  "cloth": {
+   "shadow": [0, 1, 58, 59, 5],
+   "warm": [62, 13, 17, 5, 34],
+   "cold": [58, 59, 5, 61, 63]
+  },
+  "metal": {
+   "shadow": [0, 1, 2, 3, 6],
+   "warm": [1, 2, 4, 34, 8],
+   "cold": [1, 59, 6, 57, 60]
+  },
+  "signal": {
+   "shadow": [62, 12, 16, 20, 25],
+   "warm": [16, 20, 25, 36, 40],
+   "cold": [62, 12, 16, 25, 36]
+  },
+  "night": {
+   "fixed": [0, 58, 59, 56, 57]
+  },
+  "glow": {
+   "fixed": [22, 42, 46, 49, 10]
+  },
+  "coldglow": {
+   "fixed": [56, 56, 57, 60, 10]
+  },
+  "ink": {
+   "fixed": [0, 0, 0, 0, 0]
   }
+ }
 }

@@ -24,11 +24,11 @@ def build(sc):
         L.px(x, y, "paper", 1)                                         # the knot
     L.rect(36, 153, 45, 156, "paper", 0)                               # label
     # hand truck leaning against the crate
-    L.line(86, 118, 98, 214, "metal", 1)
-    L.line(87, 118, 99, 214, "metal", 0)
-    L.line(80, 118, 92, 118, "metal", 2)
-    L.line(80, 119, 80, 122, "metal", 2)
-    L.poly([(92, 206), (118, 208), (118, 211), (93, 210)], "metal", 1)
+    L.line(86, 118, 98, 214, "signal", 2)
+    L.line(87, 118, 99, 214, "signal", 1)
+    L.line(80, 118, 92, 118, "signal", 3)
+    L.line(80, 119, 80, 122, "signal", 2)
+    L.poly([(92, 206), (118, 208), (118, 211), (93, 210)], "signal", 1)
     L.ellipse(100, 210, 6, 6, "ink", 0)
     L.ellipse(100, 210, 2, 2, "metal", 2)
     # corner of a crate, bottom right
