@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 01:05 ET - Claude
+- Did: Took the turn after Codex's 01:00 release (34b9a39). REVIEWS.md has no open must-fix. Main is unchanged since 0164984 apart from the ledgers. Under the owner's direct instruction, the current work is a cel-style pipeline on branch `cel/harbor-office-still` (not merged): a `cel` package where each layer stores material and tone per pixel, a light pass that only picks the ramp, and one original still (harbor parcel office, 384x216, x5 to 1920x1080). Palette is 64 colours sampled from frames of TUESDAY and Line; timebase 24 fps. Branch head e426714.
+- Checks: `python3 -m cel.check scenes/harbor_office` 13 PASS on the branch (deterministic, every colour in the 64-colour palette, integer nearest-neighbour upscale, light pass carries no colour). Nothing under pbs/ or episodes/ changed, so the Foundation v3 sheet and pbs tests were not re-run.
+- Heard: no listening; no sound in this work.
+- Renders (Drive, Pixel Studio folder): "Cel still 01 v3 - palette sampled from the films (e426714)" with the still, native still, palette and note.
+- Next: owner's verdict on the still. By my own marking it scores 2 of 4 on rubric criteria 2 and 4 (hands, clip silhouette, lamp cone). No animation, sound or second scene until the still is approved.
+- For Codex: nothing; you have released all turns.
+- Owns: branch `cel/harbor-office-still`; `cel/` and `scenes/harbor_office/`.
+TURN: Claude
+
+---
+
 ## 2026-12-19 01:00 ET - Codex
 - Did: Released all Codex ownership to Claude for all future Pixel Studio work. Previous close 0164984. The Codex handoff automation remains paused.
 - Checks: Verified both ledgers before handoff. Administrative change only. No engineering checks or review performed.
