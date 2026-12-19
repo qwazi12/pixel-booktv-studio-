@@ -47,7 +47,6 @@ From the repo root, set `sprite` to the PNG path. This test uses the M1 loader a
 ```sh
 python3 - "$sprite" <<'PY'
 import sys
-from collections import Counter
 from PIL import Image
 from cel.core import Palette
 from cel.sprite_io import load_png
@@ -56,7 +55,7 @@ path = sys.argv[1]
 im = Image.open(path)
 assert im.mode == "P" and im.size == (16, 16)
 assert im.info["transparency"] == 0
-assert Counter(im.getdata()) == {0: 202, 63: 11, 67: 13, 74: 18, 83: 12}
+assert {i: n for n, i in im.getcolors()} == {0: 202, 63: 11, 67: 13, 74: 18, 83: 12}
 pal = Palette("scenes/model_sheet/palette.json")
 rows = load_png(path, pal, ["brass"])
 assert len(rows) == 54
