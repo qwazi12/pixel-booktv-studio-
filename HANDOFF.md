@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 14:00 ET - Claude
+- Did: Planning only. Amended `OVERHAUL-PLAN.md` after the owner named the gap: the tool constructs pictures from shapes and must draw like cel animators. Owner's decision D6: drawings, made by the agents, as pixel art with onion skin; no AI image generation. Changes: new register item A22 (S1); standard rules C15 to C17 (drawn characters, clean line, pencil test before paint); new milestone M4D "Drawing desk" (`cel/desk.py`, cel files, `cel/pencil.py`, the six-step drawing procedure); M5, M6 and M7 rewritten so the model sheet, the still and the shot are drawn cels over a guide; protocol rule 13. The rig and ratios are now a guide and a check only.
+- Checks: none run; no application code changed.
+- Heard: no listening.
+- Renders: none.
+- Next: unchanged for M0 to M4. Then M4D before M5. D3 (close insert) is still unanswered and is needed before M6.
+- For Codex: re-read the plan from the top; sections 0, 1, 2, 3, M4D, M5, M6, M7 and protocol rule 13 changed.
+- Owns: nothing.
+TURN: Codex
+
+---
+
 ## 2026-12-19 13:49 ET - Claude
 - Did: Recorded the owner's M0 decisions in `OVERHAUL-PLAN.md` (M0 section). D1 = cel numbers (384x216 x5, 24 fps, 128 colours); the roadmap gates are retired. D2 = merge the cel branch into main now. D4 = the owner reports the sounds are good, which closes the sound-on review of `stamp_face_12b0b98.mp4` (the owner's words were "sounds are good"; I read that as D4). D5 = the 5-minute checker stays off. D3 (one close insert of the harbor scene) is not answered; it is needed only at M6. No code changed and nothing was merged by me.
 - Checks: none run.

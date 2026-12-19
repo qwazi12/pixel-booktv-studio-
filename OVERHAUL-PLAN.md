@@ -12,6 +12,12 @@ This document is planning only. It contains no application code.
 tool that makes an animated, lit, scored shot", in ten milestones (M0 to M9). The earlier non-cel plan (the `pbs` engine
 and the three-stage roadmap) is shelved and frozen; nothing here extends it.
 
+**Change of method (owner, 2026-12-19).** The tool must draw, the way cel animators did, not construct pictures
+from shapes. Characters are drawn cels: a rough over a construction guide, a clean closed outline, flat paint, a drawn
+shadow shape. Each new pose is a new drawing made over the previous one (onion skin), and motion is checked as a
+line-only pencil test before paint. The agents do the drawing, stroke by stroke, through a drawing desk (milestone
+M4D). No AI image generation; the rig and the ratios become a guide to draw over and a check, not the picture.
+
 **What exists today (measured, not assumed).**
 - 1,852 lines on the cel branch: layers that store material and tone, a light pass, one still (v4), a ratio-driven
   figure (front and side), a 128-colour palette, a PNG sprite loader.
@@ -27,9 +33,10 @@ and the three-stage roadmap) is shelved and frozen; nothing here extends it.
 | D3 | Allow one close insert of the same harbor scene | Yes. A hand is 12 px wide in the wide shot; no drawing can fix that. |
 | D4 | Sound-on review of `stamp_face_12b0b98.mp4` | Watch it once and record a verdict, or waive it in writing. It is legacy work. |
 | D5 | Restart the 5-minute turn checker | No. One executor needs no poller. Replace it with a check suite run on every commit. |
+| D6 | Who draws | Answered: the agents draw, pixel by pixel, with onion skin. No image generation. |
 
-**Your gates.** Codex stops and waits for you five times: M0 (the decisions above), M5 (model sheet v2), M6 (still v5
-and the insert), M7 (first moving shot, silent), M8 (the same shot with sound, listened to).
+**Your gates.** Codex stops and waits for you six times: M0 (the decisions above), M5 (model sheet v2), M6 (still v5
+and the insert), M7 (the pencil test, then the painted shot, silent), M8 (the same shot with sound, listened to).
 
 **The four open items.**
 1. Verdict on still v4 and the model sheet: scheduled at M5 and M6. My recommendation for v4 itself is "not accepted,
@@ -75,6 +82,7 @@ Severity: **S1** the cel route cannot ship without it; **S2** wrong or fragile, 
 | A19 | S3 | Dependencies are unpinned and list packages the cel code does not use. | `requirements.txt` | five bare names; cel imports only numpy and Pillow | No |
 | A20 | S3 | No cel README, runbook or config reference. | missing docs | none under `docs/` | No |
 | A21 | S3 | The 14 Claude reviews are outside REVIEWS.md (the connector cannot edit it). | Drive | R#14 item 1 | No |
+| A22 | S1 | Characters are constructed from shapes, not drawn. Limbs are capsules, the torso is a polygon, the model-sheet figure is columns and ellipses. There is no drawing workflow: no guide to draw over, no onion skin, no line test, no outline or paint checks. | `scenes/harbor_office/layers/character.py`, `cel/figure.py`, `cel/core.py` | `character.py:82-111` (capsule and poly calls); `figure.py:53-57` `_column`; `core.py:101-117` `capsule`; owner's statement 2026-12-19 | Yes |
 
 ### 1.1 Requirements taken from the 14 reviews
 
@@ -136,6 +144,10 @@ Rules that hold everywhere:
 - The light pass carries no colour; it chooses a ramp and shifts tone.
 - A drawing is rendered once and held; the exposure sheet decides how long.
 - Renders go to the Drive Pixel Studio folder, never to git.
+- Characters are drawn cels. Shape primitives (capsule, polygon, ellipse, column) never produce a character pixel that
+  reaches a frame; they may draw the construction guide only.
+- A drawing is authored as an ordered list of strokes and paint fills, stored as data, and rendered the same way
+  every time. The stroke list is the drawing; the PNG is its print.
 
 ### 2.2 Components and status
 
@@ -152,6 +164,9 @@ Rules that hold everywhere:
 | Rig | `cel/rig.py` | Joints from bones and angles | INCOMPLETE (A12) |
 | Sprite loader | `cel/sprite_io.py` | Brings LibreSprite PNGs in as material and tone | NEEDS FIX (A09) |
 | Sprite sources | `scenes/<s>/sprites/` | Hand-drawn faces, hands, props | MISSING |
+| Drawing desk | `cel/desk.py` | Strokes and paint fills on a cel; guide underlay; onion skin; outline and paint checks | MISSING (A22) |
+| Cel library | `scenes/<s>/cels/<character>/<drawing>.json` | One file per drawing: its strokes and fills, the guide pose it was drawn over, the drawing it follows | MISSING (A22) |
+| Pencil test | `cel/pencil.py` | Line-only playback of a shot at 24 fps, before paint | MISSING (A22) |
 | Scene loader | `cel/render.py` `Scene` | Reads a scene folder, builds layers | NEEDS FIX (A11) |
 | Compositor | `cel/render.py` `composite` | Stack, light, effects | DONE; NEEDS FIX for error detail (A11) |
 | Shot and insert canvas | `scenes/<s>/shots/` | More than one framing of a scene | MISSING (A05) |
@@ -197,6 +212,9 @@ If the owner chooses D1 = A, these numbers govern and the gates in `docs/referen
 | C12 | Picture quality | Owner scores file 09 rubric criteria 2 and 4 at 3 of 4 or better |
 | C13 | Sound | Integrated loudness -14 LUFS within 0.5; true peak at or under -1.5 dBTP; owner approves with sound on |
 | C14 | Legacy | No change under `pbs/`, `episodes/`, `shows/`, `studio.json` after tag `legacy-pbs-freeze` |
+| C15 | Drawn characters | Every character pixel in a frame comes from a stroke or a paint fill inside a drawn outline (provenance classes 4 and 5); zero from shape primitives |
+| C16 | Clean line | Outlines are 1 native px, closed, with no stray single pixels and no doubled corners; paint does not leak past a line |
+| C17 | Pencil test first | No drawing in a moving shot is painted until the line-only test of that shot has been viewed at speed |
 
 ---
 
@@ -230,6 +248,9 @@ If the owner chooses D1 = A, these numbers govern and the gates in `docs/referen
 **Owner's answers, 2026-12-19:** D1 = A (cel numbers: 384x216 x5, 24 fps, 128 colours). D2 = A (merge now).
 D4 = A: the owner reports the sounds are good; no timestamped objection. D5 = A (checker stays off).
 D3 is not answered yet. It is needed only by M6, so M0 to M5 may proceed; Codex must have D3 before starting M6.
+D6 (added 2026-12-19): drawings, made by the agents, as pixel art with onion skin; no AI image generation. This adds
+milestone M4D and changes M5, M6 and M7 as written below. Owner gates are now M0, M5, M6, M7 (twice: the pencil
+test, then the painted shot) and M8.
 
 | ID | Options | Recommendation and reason |
 |---|---|---|
@@ -388,9 +409,56 @@ test; `cel.report` runs on `scenes/harbor_office` and its totals equal the compo
 
 ---
 
+### M4D — Drawing desk
+
+**Objective.** A way for an agent to draw a cel the way an animator does: guide underneath, previous drawing visible,
+rough, clean line, paint, shadow; and to see motion as a pencil test.
+**Closes.** A22 (tooling half). Enables C15, C16, C17.
+**Rollback point.** `cel-pre-m4d`.
+
+**Files and changes.**
+- `cel/desk.py` — new.
+  - A cel is a small canvas with its own anchor. Operations, applied in order: `stroke` (a 1 px pixel-perfect line
+    through a list of points, a material and a tone), `px` (single pixels), `erase`, `paint` (flood fill from a seed
+    point, bounded by drawn pixels, with a material and a tone), `shade` (a closed stroke that lowers or raises tone
+    inside it, for the drawn shadow shape). Nothing else puts pixels on a cel.
+  - `guide(figure, pose, view)` renders the construction guide for a pose: head-unit levels, joint marks, bone lines,
+    width ticks from the figure file. The guide is a separate plane that is never composited into a frame.
+  - `onion(previous, next=None)` returns a diagnostic image: the drawing in progress over the guide, with the
+    previous drawing (and the next key, if given) faint underneath. Diagnostic colours; excluded from palette checks.
+  - Checks on a finished cel: outline closed (a flood from the cel border reaches no painted pixel); every line pixel
+    has one or two line neighbours except at marked joins; no doubled corners; no isolated pixels; no unpainted hole
+    inside the outline; every colour in the scene palette.
+  - Provenance classes 4 (stroke) and 5 (paint or shade inside a drawn outline), added to those from M4.
+- Cel file `scenes/<s>/cels/<character>/<drawing>.json`: `canvas`, `anchor`, `figure`, `pose`, `view`, `follows`
+  (the drawing it was drawn over, or null), `stage` (`rough`, `clean` or `painted`), and the ordered operation list.
+- `cel/pencil.py` — new. `python3 -m cel.pencil scenes/<s> --shot <id> --out <dir>` plays the shot with line pixels
+  only, on plain paper tone, at 24 fps, optionally with guides. Accepts cels at stage `rough` or later.
+- `cel/desk.py` command line: `python3 -m cel.desk show <cel.json> --out <png> [--onion] [--guide] [--scale 5]`.
+- `cel/sprite_io.py` — `to_png(cel)` and `from_png(path)` so a cel can be opened in LibreSprite for viewing with its
+  own onion skin, and a hand-corrected PNG can be read back as `px` operations.
+- `tests/cel/test_desk.py` — each check with a passing and a failing drawing; fills stop at lines; a leak is caught;
+  the same operation list renders to the same bytes.
+
+**How an agent draws one cel (the procedure, used from M5 on).**
+1. Render the guide for the pose and, if the drawing follows another, the onion image. Look at it.
+2. Rough: write strokes for the main masses over the guide. Render at x5 and look. Revise.
+3. Clean: replace the rough with one closed outline. Run the cel checks until they pass.
+4. Look again at 1:1 and x5 beside the previous drawing. Fix proportions against the guide, not by eye alone.
+5. Paint, then add the shadow shape as a `shade` stroke. Set `stage` to `painted` only after the pencil test (C17).
+6. At most four revision passes per drawing; if it still fails, stop and report with the image attached.
+Never start from a generated image, a film frame or another artist's pixels.
+
+**Test.** Full suite, with at least 12 desk tests, 6 of them negative.
+**Exit criteria.** Suite passes; one throwaway test cel (a hand, 24 x 24) is drawn through all five steps, passes the
+cel checks, round-trips through LibreSprite PNG, and plays in a two-drawing pencil test; its images are in Drive.
+
+---
+
 ### M5 — Figure system and model sheet v2   [OWNER GATE]
 
-**Objective.** One figure definition drives the model sheet, the rig and every scene, in three views and two scales.
+**Objective.** One figure definition supplies the guide for every drawing; the model sheet is drawn over it, by hand,
+in three views and two scales, and checked against it.
 **Closes.** A03 (spec side), A08, A12. Open item 1, model-sheet half.
 **Rollback point.** `cel-pre-m5`.
 
@@ -400,9 +468,13 @@ test; `cel.report` runs on `scenes/harbor_office` and its totals equal the compo
 - `cel/figure.py`
   - `Figure.load(path)`; `SPEC` in code is removed (Q5).
   - `bones()` returns bone lengths in native px for a given head size, taken from the ratios.
-  - New `three_quarter(L, fig, cx, top)` view. Shoulder and hip lines are foreshortened by one stated ratio in the
-    figure file, not by per-shot numbers.
-  - `head_closeup(L, fig, cx, top)` on the insert canvas: the head redrawn at the insert's grid, not scaled (Q7).
+  - `front`, `side` and a new `three_quarter` become guide builders for `cel/desk.py`: they return levels, joints and
+    width ticks and draw nothing that reaches a frame. The shape-built figure is removed from the model sheet.
+    Three-quarter shoulder and hip lines are foreshortened by one stated ratio in the figure file.
+  - A head guide for the insert canvas, so the close-up head is drawn fresh at that grid, not scaled (Q7).
+- `scenes/model_sheet/cels/<figure>/` — drawn cels, made with the M4D procedure: `front`, `three_quarter`, `side`,
+  `head_closeup`, plus a hand sheet (open, flat, pinch, fist, point) and a face sheet (neutral, blink, glance left,
+  glance right, smile). Each is drawn over its guide; three-quarter follows front, side follows three-quarter.
 - `cel/rig.py`
   - `solve` takes bone lengths from `Figure.bones()`; a pose supplies angles only.
   - Joint limits in the figure file (elbow and knee cannot hyperextend); a pose outside limits raises.
@@ -410,10 +482,13 @@ test; `cel.report` runs on `scenes/harbor_office` and its totals equal the compo
     target is beyond reach.
 - `cel/model_sheet.py`
   - Canvas and scale come from `scenes/model_sheet/scene.json` (new file).
-  - Three views: front, three-quarter, side. Second sheet: head close-up on the insert canvas.
+  - Three drawn views: front, three-quarter, side, each shown with and without its guide. Second sheet: the drawn
+    head close-up, hands and faces.
   - All measurement windows are derived from the returned joints and the figure's widths (Q2).
-  - Checks added: three-quarter height equals front height within 1 px; three-quarter shoulder width equals the front
-    width times the stated ratio within 1 px; bone lengths from `rig.solve` in a neutral pose equal the spec within
+  - Checks measure the drawings against the guide: at each named level the drawn silhouette's width is within 2 px
+    of the spec; drawn height within 1 px in all three views; every cel passes the M4D cel checks; no character pixel
+    has a shape-primitive provenance class (C15). Also: three-quarter shoulder width equals the front
+    width times the stated ratio within 2 px; bone lengths from `rig.solve` in a neutral pose equal the spec within
     0.05 head; a pose that breaks a joint limit is rejected (negative test).
 
 **Test.** Full suite. Model sheet: at least 24 checks, all passing, for both `tuesday_base` and `dock_worker`.
@@ -431,11 +506,13 @@ in `docs/cel/STANDARD.md`. On "needs changes", fix within M5 and gate again.
 
 **Files and changes.**
 - `scenes/harbor_office/poses.json` — new. Pose `pin_slip`: joint angles for the `dock_worker` figure.
-- `scenes/harbor_office/layers/character.py` — delete the local `ROOT` and `BONES`; build from
-  `Figure.load("figures/dock_worker.json")`, `rig.solve` and the pose; place the near wrist with `rig.reach` on the
-  slip's contact point. Head, both hands and shoes become LibreSprite sprites under `scenes/harbor_office/sprites/`.
-- `scenes/harbor_office/layers/background.py`, `midground.py` — break up the flat lower wall and floor with authored
-  texture clusters (provenance class 2 or 3), not noise. No random numbers.
+- `scenes/harbor_office/layers/character.py` — delete the local `ROOT`, `BONES` and every capsule, polygon and typed
+  grid. The layer places drawn cels from `scenes/harbor_office/cels/dock_worker/`. The pose `pin_slip` and
+  `rig.reach` (near wrist on the slip's contact point) produce the guide; the worker is then drawn over it as one
+  figure with the M4D procedure, following the model sheet's three-quarter drawing.
+- `scenes/harbor_office/layers/background.py`, `midground.py` — redrawn the same way: a line layout of the room and
+  each prop as cels (perspective lines as the guide), then paint, then drawn wear and texture on the lower wall and
+  floor. Large flat fills are allowed only inside a drawn outline. No noise, no random numbers.
 - `scenes/harbor_office/shots/s01_wide.json` — new. Canvas C1, the layer list, pose `pin_slip`.
 - If D3 = A: `scenes/harbor_office/shots/s02_insert.json` on canvas C2, with its own layer modules under
   `scenes/harbor_office/insert/`. The hand, slip, clip and desk edge are redrawn at the insert grid (Q7). The same
@@ -455,11 +532,15 @@ of 4 on each (C12). Below that, fix within M6 and gate again. No animation work 
 
 ### M7 — Timeline, frames and video   [OWNER GATE]
 
-**Objective.** The approved still moves: one silent shot, held and stepped the way the references are.
+**Objective.** The approved still moves: one silent shot, drawn key by key, held and stepped the way the references are.
 **Closes.** A01, A02.
 **Rollback point.** `cel-pre-m7`.
 
 **Files and changes.**
+- Drawing order, per shot: (1) keys, each drawn over the previous key with the onion image; (2) breakdowns between
+  keys; (3) in-betweens only where the exposure sheet calls for a new drawing. All at stage `clean`, unpainted.
+  (4) `python3 -m cel.pencil` for the shot; upload the line test. **Stop for the owner to view it at speed (C17).**
+  (5) After approval, paint and shade every drawing, then render the shot.
 - `cel/timeline.py` — new. Reads the exposure sheet in a shot file: for each track, a list of
   `{frame, drawing, hold}`. Tracks: `pose`, `face`, `hand_near`, `hand_far`, `light`, `effects`. Resolves, for any
   frame, which drawing each track shows. Rejects overlapping or unordered entries and a wide shot that exceeds 12 new
@@ -538,7 +619,8 @@ HANDOFF.md and TURN-STATUS.md list every milestone, its closing commit and its D
 | M2 | Harness and core | M0 | no | — | A06, A07, A10, A11, A16, A17, A18 |
 | M3 | One palette | M2 | no | — | A04 |
 | M4 | Sprites | M1, M3 | no | — | A09, A13 |
-| M5 | Figure and model sheet | M4 | yes | 1 (model sheet) | A03, A08, A12 |
+| M4D | Drawing desk | M4 | no | — | A22 (tooling) |
+| M5 | Figure and model sheet | M4D | yes | 1 (model sheet) | A03, A08, A12, A22 |
 | M6 | Still v5 and insert | M5 | yes | 1 (still) | A03, A05 |
 | M7 | Timeline and video | M6 approved | yes | — | A01, A02 |
 | M8 | Sound | M7 approved | yes | sound-on gap | — |
@@ -584,6 +666,10 @@ M1 and M2 touch different files and may run in either order. Nothing else runs o
     check passed; accepted = the owner said so. A passing render is not acceptance.
 12. **Review.** Claude reviews a closed milestone when the owner asks or when an entry ends
     `TURN: Claude (review M<N>)`. Fix must-fix findings before the next milestone.
+13. **Drawing.** From M5 on, every character and prop drawing is made with the M4D procedure and stored as a cel
+    file. Look at every drawing you make, at 1:1 and x5, before committing it; a drawing that only passed the checks
+    has not been reviewed. Do not generate drawings procedurally (no loops or formulas that emit a figure's outline),
+    and do not use any image-generation model. Log, per drawing, how many revision passes it took.
 
 ---
 
