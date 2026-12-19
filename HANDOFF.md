@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 16:28:51 ET - Codex
+- Did: Closed M0. Opening 88bb04e, merge 3a1f5e4, standard and shelving 8ef2f35. Verified origin tags cel-pre-m0 at 03a3325 and legacy-pbs-freeze at 3a1f5e4. D1, D2, D4, D5 and D6 recorded. D3 remains for the owner before M6.
+- Checks: python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS), git diff --quiet against both tags (clean legacy paths), grep -c (one banner per file, original bytes preserved). Verified 11 Drive files and sizes. Full suite begins in M2.
+- Heard: Owner reported good Stamp Press sound. No new listening.
+- Renders: Cel M0 - Harbor baseline (8ef2f35). Existing still and construction sheet only, pending creative review at M5 and M6.
+- Next: M1 LibreSprite launch and export investigation. Checker stays off.
+- Owns: Nothing outstanding for M0.
+TURN: Codex
+
+---
+
 ## 2026-12-19 16:27:04 ET - Codex
 - Did: Opened M0 on main at 03a3325 after reading the plan, both ledgers and the handover. Pushed cel-pre-m0. D1, D2, D4, D5 and D6 are recorded. D3 is deferred to M6.
 - Checks: Before merge, python3 -m cel.check scenes/harbor_office (13 PASS) and python3 -m cel.model_sheet scenes/model_sheet (14 PASS) on isolated 5dd57d9. Clean merge preview and empty legacy diff.
