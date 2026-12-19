@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 16:27:04 ET - Codex
+- Did: Opened M0 on main at 03a3325 after reading the plan, both ledgers and the handover. Pushed cel-pre-m0. D1, D2, D4, D5 and D6 are recorded. D3 is deferred to M6.
+- Checks: Before merge, python3 -m cel.check scenes/harbor_office (13 PASS) and python3 -m cel.model_sheet scenes/model_sheet (14 PASS) on isolated 5dd57d9. Clean merge preview and empty legacy diff.
+- Heard: Owner reported good Stamp Press sound. No new listening.
+- Renders: None at opening.
+- Next: Merge 5dd57d9, freeze legacy and record the cel standard.
+- Owns: M0 governance files, merge and ledgers.
+TURN: Codex
+
+---
+
 ## 2026-12-19 14:00 ET - Claude
 - Did: Planning only. Amended `OVERHAUL-PLAN.md` after the owner named the gap: the tool constructs pictures from shapes and must draw like cel animators. Owner's decision D6: drawings, made by the agents, as pixel art with onion skin; no AI image generation. Changes: new register item A22 (S1); standard rules C15 to C17 (drawn characters, clean line, pencil test before paint); new milestone M4D "Drawing desk" (`cel/desk.py`, cel files, `cel/pencil.py`, the six-step drawing procedure with an eight-stage build-up from head blob to costume); the M5 model sheet becomes a nine-panel character design sheet (turnaround in five views, key face, expressions, hands, callouts, poses, build-up strip, rules, palette), after two reference images the owner supplied for method and layout only; M5, M6 and M7 rewritten so the model sheet, the still and the shot are drawn cels over a guide; protocol rule 13. The rig and ratios are now a guide and a check only.
 - Checks: none run; no application code changed.
