@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 16:45:10 ET - Codex
+- Did: M1 paused at step 7. Owner confirmed Launchpad opened LibreSprite successfully in place of the Finder control. Two clean launches with open -a libresprite and a direct executable launch all reached the editor. The original crash remains unexplained. In New Sprite, the width and height both read 16 px. Two attempts to confirm OK left the dialog open. Stopped under section 5.9.
+- Checks: Crash count stayed at 5. --help listed --batch and --save-as. The 4 x 4 indexed PNG to ASE to PNG batch test exited 0 and preserved RGBA pixels. The in-app palette, drawing, 16 x 16 export and cel.sprite_io.load_png test remain pending. python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS). Legacy diff clean.
+- Heard: No audio or listening.
+- Renders: None. The 4 x 4 batch fixture remains local.
+- Next: Open the blank 16 x 16 indexed transparent canvas manually. Codex will load tuesday128.gpl, draw and export the test sprite, verify the loader and complete the M1 notes.
+- Owns: M1 documentation and ledgers.
+TURN: Codex
+
+---
+
 ## 2026-12-19 16:32:53 ET - Codex
 - Did: M1 step 2 remains paused. Owner requested Launchpad for the control. Opened Launchpad from Finder, but two attempts to access the Dock-hosted grid returned -10005 timeoutReached. No LibreSprite launch was verified.
 - Checks: No running LibreSprite process. Report count remains 5. python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS). Legacy diff clean. Steps 2–7 pending.
