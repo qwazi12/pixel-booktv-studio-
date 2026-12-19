@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 16:29:06 ET - Codex
+- Did: Opened M1 on main. Pushed cel-pre-m1 at 9e5abe9. No changes to the application.
+- Checks: python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS), legacy diff clean.
+- Heard: No listening.
+- Renders: None.
+- Next: Count reports, then obtain the owner's Finder launch result before testing shell launches and exports.
+- Owns: docs/cel/LIBRESPRITE.md and the M1 ledgers.
+TURN: Codex
+
+---
+
 ## 2026-12-19 16:28:51 ET - Codex
 - Did: Closed M0. Opening 88bb04e, merge 3a1f5e4, standard and shelving 8ef2f35. Verified origin tags cel-pre-m0 at 03a3325 and legacy-pbs-freeze at 3a1f5e4. D1, D2, D4, D5 and D6 recorded. D3 remains for the owner before M6.
 - Checks: python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS), git diff --quiet against both tags (clean legacy paths), grep -c (one banner per file, original bytes preserved). Verified 11 Drive files and sizes. Full suite begins in M2.
