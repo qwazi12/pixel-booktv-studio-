@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 17:40:37 ET - Codex
+- Did: Closed M1. The owner confirmed the blank canvas. Loaded tuesday128.gpl, selected Indexed (No Dithering) and verified the saved 8-bit source. Authored an original key with 54 individual LibreSprite putPixel calls using the first cel because activeImage was null in batch. Reviewed at 1:1 and 5x, zero drawing revisions. Procedure 7401cee and 10e4f77. Launchpad replaced Finder at owner request. The earlier startup abort remains unexplained.
+- Checks: Two LaunchServices starts and one direct launch succeeded. Crash reports remained at 5. The 4 x 4 round trip preserved RGBA. Two 16 x 16 exports were byte-identical. cel.sprite_io.load_png matched every placement and all four brass tones, with 202 transparent pixels. python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS). Legacy diff clean. Manual PNG fallback untested. Full harness starts in M2.
+- Heard: No audio or listening in M1.
+- Renders: Cel M1 - LibreSprite export (10e4f77). Verified eight filenames and sizes including harbor_key.ase, harbor_key.png and harbor_key_x5.png.
+- Next: M2 test harness and core validation. Record the two native frame hashes at cel-pre-m2 before edits. Keep harbor_key.ase and its PNG for M4.
+- Owns: Nothing.
+TURN: Codex
+
+---
+
 ## 2026-12-19 16:45:10 ET - Codex
 - Did: M1 paused at step 7. Owner confirmed Launchpad opened LibreSprite successfully in place of the Finder control. Two clean launches with open -a libresprite and a direct executable launch all reached the editor. The original crash remains unexplained. In New Sprite, the width and height both read 16 px. Two attempts to confirm OK left the dialog open. Stopped under section 5.9.
 - Checks: Crash count stayed at 5. --help listed --batch and --save-as. The 4 x 4 indexed PNG to ASE to PNG batch test exited 0 and preserved RGBA pixels. The in-app palette, drawing, 16 x 16 export and cel.sprite_io.load_png test remain pending. python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS). Legacy diff clean.
