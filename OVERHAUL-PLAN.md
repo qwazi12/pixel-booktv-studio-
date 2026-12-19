@@ -442,8 +442,11 @@ rough, clean line, paint, shadow; and to see motion as a pencil test.
 
 **How an agent draws one cel (the procedure, used from M5 on).**
 1. Render the guide for the pose and, if the drawing follows another, the onion image. Look at it.
-2. Rough: write strokes for the main masses over the guide. Render at x5 and look. Revise.
-3. Clean: replace the rough with one closed outline. Run the cel checks until they pass.
+2. Build up in stages, saving an image of each stage (the owner's reference, 2026-12-19, shows this order):
+   (a) head blob; (b) whole-body silhouette in one flat tone; (c) limbs separated and the silhouette corrected against
+   the guide; (d) hair mass; (e) face; (f) form shading in one darker tone; (g) costume over the body; (h) final
+   shadow and highlight. Render at x5 and look after each stage. The body is drawn before the clothes.
+3. Clean: one closed outline round the result. Run the cel checks until they pass.
 4. Look again at 1:1 and x5 beside the previous drawing. Fix proportions against the guide, not by eye alone.
 5. Paint, then add the shadow shape as a `shade` stroke. Set `stage` to `painted` only after the pencil test (C17).
 6. At most four revision passes per drawing; if it still fails, stop and report with the image attached.
@@ -472,9 +475,17 @@ in three views and two scales, and checked against it.
     width ticks and draw nothing that reaches a frame. The shape-built figure is removed from the model sheet.
     Three-quarter shoulder and hip lines are foreshortened by one stated ratio in the figure file.
   - A head guide for the insert canvas, so the close-up head is drawn fresh at that grid, not scaled (Q7).
-- `scenes/model_sheet/cels/<figure>/` — drawn cels, made with the M4D procedure: `front`, `three_quarter`, `side`,
-  `head_closeup`, plus a hand sheet (open, flat, pinch, fist, point) and a face sheet (neutral, blink, glance left,
-  glance right, smile). Each is drawn over its guide; three-quarter follows front, side follows three-quarter.
+- `scenes/model_sheet/cels/<figure>/` — drawn cels, made with the M4D procedure. Together they form a character
+  design sheet in nine panels (layout after the owner's reference, 2026-12-19; the character is our own):
+  1. Turnaround: `front`, `three_quarter`, `side`, `three_quarter_back`, `back`, all the same height on one floor line.
+  2. Key face: `head_closeup` on the insert canvas.
+  3. Expression sheet: neutral, blink, glance left, glance right, smile, focus, surprise, tired (eight heads).
+  4. Hand sheet: open, flat, pinch, fist, point.
+  5. Detail callouts: each costume piece and prop drawn alone, larger.
+  6. Pose studies: at least six full-body poses the story needs, as clean line.
+  7. Build-up strip: the eight stages (a) to (h) of the front view, side by side.
+  8. Design rules: a short written list (what never changes about this character).
+  9. Palette: the materials this character uses, as ramps from the 128. Each is drawn over its guide; three-quarter follows front, side follows three-quarter.
 - `cel/rig.py`
   - `solve` takes bone lengths from `Figure.bones()`; a pose supplies angles only.
   - Joint limits in the figure file (elbow and knee cannot hyperextend); a pose outside limits raises.
@@ -492,7 +503,8 @@ in three views and two scales, and checked against it.
     0.05 head; a pose that breaks a joint limit is rejected (negative test).
 
 **Test.** Full suite. Model sheet: at least 24 checks, all passing, for both `tuesday_base` and `dock_worker`.
-**Deliver to Drive.** `model_sheet.png`, `model_sheet_annotated.png`, `head_closeup.png`, for both figures.
+**Deliver to Drive.** For each figure: `design_sheet.png` (all nine panels, 1920 wide), `turnaround_annotated.png`
+(with guides and head units), and each panel as its own image.
 **Exit criteria.** Suite passes; deliverables uploaded; **stop for the owner's verdict on the model sheet.** Record it
 in `docs/cel/STANDARD.md`. On "needs changes", fix within M5 and gate again.
 
