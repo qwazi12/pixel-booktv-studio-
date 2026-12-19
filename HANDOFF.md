@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 16:29:41 ET - Codex
+- Did: Paused M1 after step 1. Opening 0f5863e, initial evidence 2185582. Five existing LibreSprite reports contain SIGABRT, _RegisterApplication and Cocoa_RegisterApp. Cause unconfirmed. Requested the owner-run Finder control.
+- Checks: Initial report count N = 5. python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS), legacy diff clean. Steps 2–7 and repeat-launch verification pending.
+- Heard: No listening.
+- Renders: None for M1 so far.
+- Next: Record the owner's Finder result and recount before any shell launch. Resume M1 from step 2 with the existing tag. Keep the checker paused.
+- Owns: M1 documentation and ledgers pending the Finder result.
+TURN: Codex
+
+---
+
 ## 2026-12-19 16:29:06 ET - Codex
 - Did: Opened M1 on main. Pushed cel-pre-m1 at 9e5abe9. No changes to the application.
 - Checks: python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS), legacy diff clean.
