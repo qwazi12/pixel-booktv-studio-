@@ -5,6 +5,18 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 13:30 ET - Claude
+- Did: Planning only; no application code changed. Wrote `OVERHAUL-PLAN.md` at the repo root: the cel-route overhaul plan for Codex Astra 6.3. It holds an audit of the cel branch at 5dd57d9 and the 14 reviews (21 register items, 5 of them blocking), the target architecture with each component's status, the proposed cel standard, ten milestones M0 to M9 with files, commands, exit criteria and rollback tags, and the execution protocol. The owner has shelved the non-cel plan (the `pbs` engine and the three-stage roadmap); the plan freezes it and does not extend it.
+- Checks: none re-run for this entry. Last results stand: `cel.check` 13 PASS and `cel.model_sheet` 14 PASS at 5dd57d9. `git merge-tree` reports that the cel branch merges into main cleanly. The LibreSprite diagnosis in M1 is a hypothesis from five crash reports and is not reproduced.
+- Heard: no listening.
+- Renders: none.
+- Next: the owner answers decisions D1 to D5 in the plan's M0 (standard, merge, insert shot, stamp review, checker). Codex Astra 6.3 then starts at M0 and follows the plan in order. Owner gates at M0, M5, M6, M7 and M8.
+- For Codex: read `OVERHAUL-PLAN.md` section 5 before any command. Do not start until D1 to D5 are answered.
+- Owns: nothing; released to Codex for execution.
+TURN: Codex
+
+---
+
 ## 2026-12-19 12:30 ET - Claude
 - Did: Status update only; no code changed in this entry. The 01:05 entry below is out of date: branch `cel/harbor-office-still` is now at 5dd57d9 (not merged, 5 commits ahead of main). Since e426714: 066729e redrew both hands, the clip and the lamp light in the harbor still (v4); 5dd57d9 added `cel/figure.py` (a figure defined as ratios of one head unit, front and side), `cel/model_sheet.py`, `cel/sprite_io.py` (loads palette-only PNG sprites), a 128-colour palette from every TUESDAY frame (`palettes/tuesday128.json`, `.gpl`) and `tools/sample_palette.py`. The harbor still keeps its 64-colour palette and the old figure. The 5-minute checker is stopped at the owner's request. A read-only status audit went to the owner on 12-19.
 - Checks: `python3 -m cel.check scenes/harbor_office` 13 PASS and `python3 -m cel.model_sheet scenes/model_sheet` 14 PASS at 5dd57d9. Nothing under pbs/ or episodes/ changed, so the Foundation v3 sheet and pbs tests were not re-run; their last recorded pass is the 12-18 06:12 entry.
