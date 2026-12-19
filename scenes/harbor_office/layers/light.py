@@ -27,19 +27,24 @@ def build(sc):
     cold |= top_open & (xx < 120)
     lt.ramp[cold] = 2
 
-    # warm: the pendant throws a wide cone that fades with distance from the bulb
+    # warm: the shade cuts the light off above a curve, as a lamp does on a wall; below it the light is a round pool that
+    # fades in two stepped, dithered bands, so no straight edge is drawn anywhere
     lx, ly = LAMP
-    cone = poly_mask(W, H, [(lx - 7, ly), (lx + 7, ly), (lx + 7 + 1.25 * (H - ly), H), (lx - 7 - 1.25 * (H - ly), H)])
-    edge = cone & ~poly_mask(W, H, [(lx - 3, ly), (lx + 3, ly), (lx - 3 + 1.25 * (H - ly), H + 8), (lx + 3 - 1.25 * (H - ly), H + 8)])
-    dist = np.hypot((xx - lx) * 0.92, yy - ly)
-    reach = cone & (dist < 150)
-    reach |= cone & (dist < 166) & checker
-    warm = reach & ~(edge & checker)
-    lt.ramp[warm] = 1
-    # stepped fall-off: full strength near the bulb, one tone down further out
+    dist = np.hypot((xx - lx) * 0.9, (yy - ly) * 1.05)
+    below = (yy - ly) > (xx - lx) ** 2 / 150.0 - 2
+    soft = (yy - ly) > (xx - lx) ** 2 / 150.0 - 8
+    coarse = (xx % 2 == 0) & (yy % 2 == 0)
+    warm = below & (dist < 118)
+    warm |= soft & ~below & (dist < 112) & checker                  # feathered shade line
     solid = ch | sc.layers["midground"].covered()
-    far = warm & ((dist > 96) | ((dist > 84) & checker & ~solid))
+    warm |= below & (dist >= 118) & (dist < 126) & solid            # props and figure: a clean edge
+    warm |= below & (dist >= 118) & (dist < 134) & checker & ~solid # floor and wall: half strength
+    warm |= below & (dist >= 134) & (dist < 148) & coarse & ~solid  # last trace
+    lt.ramp[warm] = 1
+    far = warm & ((dist > 84) | ((dist > 72) & checker & ~solid))
     lt.shift[far] -= 1
+    near = warm & (dist < 30) & ~solid                               # glow on the wall behind the shade
+    lt.shift[near | (warm & (dist < 38) & checker & ~solid)] += 1
     # the lamp cannot reach under the desk slab
     under = (yy >= 124) & (yy <= 128) & (xx >= 244) & (xx <= 350)
     lt.shift[under] -= 1

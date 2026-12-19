@@ -23,16 +23,20 @@ CLOCK = [
     ".kkpppppkk.",
     "...kkkkk...",
 ]
-# sprung brass clip screwed to the desk: jaw at the left bites down on the slip
+# sprung brass clip screwed to the desk, side on: a lever with a thumb tab up at the right, a coiled
+# spring at the pivot, and a toothed jaw at the left biting down on the slip
 CLIP = [
-    "..........bB..",
-    "........bBB...",
-    "......bBBk....",
-    "....bBBkss....",
-    "..bBBk.sss....",
-    ".bBk...ssbbbbb",
-    "bBk..kbbbbBBBb",
-    "Bk...kkkkkkkkk",
+    "...............BB.",
+    ".............BBBb.",
+    "...........BBBb...",
+    ".........BBBb.....",
+    ".......BBBkww.....",
+    ".....BBBb.wkkw....",
+    "...BBBb...wkkw....",
+    ".BBBb......ww.....",
+    "BBb.....bbbbbbbbbb",
+    "BkB.....bBBBBBBBsb",
+    "k.k.....kkkkkkkkkk",
 ]
 MUG = ["cccc.", "cCCcc", "cCCcc", "cCCc.", "cccc."]
 BELL = ["..B..", ".bBb.", "bBBBb", "bbbbb"]
@@ -116,7 +120,7 @@ def build(sc):
                     (254, 112, 2), (253, 111, 2), (252, 110, 2), (251, 110, 2), (250, 109, 2), (253, 112, 1), (252, 111, 1),
                     (255, 113, 2), (254, 113, 1), (253, 113, 1), (252, 113, 0), (251, 113, 0)]:
         L.px(x, y, "paper", t)                                            # the curl and its shadow
-    L.sprite(CLIP, {"b": ("brass", 2), "B": ("brass", 4), "s": ("metal", 3), "k": ("brass", 0)}, 284, 107)
+    L.sprite(CLIP, {"b": ("brass", 2), "B": ("brass", 4), "s": ("metal", 4), "k": ("ink", 0), "w": ("metal", 3)}, 285, 104)
     # pendant lamp
     L.line(268, 0, 268, 40, "ink", 0)
     L.sprite(LAMP, {"m": ("metal", 1), "M": ("metal", 2), "g": ("glow", 3), "G": ("glow", 4)}, 262, 40)

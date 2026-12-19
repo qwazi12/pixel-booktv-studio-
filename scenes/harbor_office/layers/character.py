@@ -39,27 +39,30 @@ HEAD = [
 HEAD_KEY = {"h": ("hair", 2), "H": ("hair", 4), "s": ("skin", 2), "S": ("skin", 3), "d": ("skin", 1),
             "k": ("ink", 0), "w": ("paper", 3), "m": ("skin", 0), "b": ("brass", 3)}
 
-# near hand: knuckles up, index finger driven down onto the slip; the other fingers folded under
+# near hand, seen from the side: back of the hand up, index finger straight down onto the slip,
+# three fingers curled under with a dark gap between each, thumb tucked below the palm
 HAND_NEAR = [
-    "..dddd......",
-    ".dSSSSd.....",
-    "dSSSSSSd....",
-    "dsSSsSSSd...",
-    "odsooosSSd..",
-    ".osssoosSSd.",
-    "..osso.osSSd",
-    "...oo...osSd",
-    ".........oso",
+    "..SSSSS.......",
+    ".SSSSSSSS.....",
+    "sSSSSSSSSSS...",
+    "ssSSoSSoSSSSS.",
+    ".ssSoSSoSSoSSS",
+    ".osssosssosSSS",
+    "..oooooooo.sSS",
+    "...ttt.....sSS",
+    "..ttto.....sSo",
+    "...oo......oso",
 ]
-# far hand: braced on the corner of the desk, fingers over the edge
+# far hand: flat on the corner of the desk, four fingers over the edge, each one separate
 HAND_FAR = [
-    ".ssss.",
-    "sSSSSs",
-    "osssso",
-    "osoooo",
-    ".oo...",
+    ".sSSSSs.",
+    "sSSSSSSs",
+    "sSoSoSoS",
+    "sSoSoSoS",
+    "osososos",
+    ".o.o.o.o",
 ]
-HAND_KEY = {"s": ("skin", 2), "S": ("skin", 4), "d": ("skin", 1), "o": ("skin", 0)}
+HAND_KEY = {"s": ("skin", 2), "S": ("skin", 3), "d": ("skin", 1), "o": ("skin", 0), "t": ("skin", 2)}
 SHOE = [
     "...kkkk.......",
     "..kkkkkkk.....",
@@ -111,5 +114,5 @@ def build(sc):
         L.px(ex + dx, ey + dy, "coat", 0)                              # crease under the elbow
     wx, wy = J["wrist_near"]
     L.rect(wx - 2, wy - 3, wx - 1, wy + 3, "coat", 4)                  # cuff
-    L.sprite(HAND_NEAR, HAND_KEY, wx, wy - 2)
+    L.sprite(HAND_NEAR, HAND_KEY, wx, wy - 3)
     return L
