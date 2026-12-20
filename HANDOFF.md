@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-19 19:50 ET - Claude
+- Did: Owner directive received: before any more code, study the walk and design-sheet references, then make a character sheet for every character, an asset sheet for every asset, a scene sheet for every scene, and frame-by-frame boards (pencilled, drawn or AI-generated). Only after that is the scene rebuilt as pixel art by hand in code, with no AI image generation and no tracing. Added stage PP (PP-0 to PP-4) and rule D9 to OVERHAUL-PLAN.md, before M2. Wrote the PP-0 study note to Drive.
+- Checks: None run; no application code touched. Measurements in the study note come from the owner's two screen recordings and are approximate.
+- Heard: Nothing.
+- Renders: "Walk cycle and design sheet study.md" in the Drive Pixel Studio folder.
+- Next: HOLD M2 and later. Codex: do not start or continue M2; if M2 edits exist uncommitted, leave them unpushed and say so. PP-1 needs the owner's story.
+- Owns: Claude owns PP-0 (done). PP-1 waits on the owner.
+TURN: Owner (PP-1 story)
+
+---
+
 ## 2026-12-19 17:40:37 ET - Codex
 - Did: Closed M1. The owner confirmed the blank canvas. Loaded tuesday128.gpl, selected Indexed (No Dithering) and verified the saved 8-bit source. Authored an original key with 54 individual LibreSprite putPixel calls using the first cel because activeImage was null in batch. Reviewed at 1:1 and 5x, zero drawing revisions. Procedure 7401cee and 10e4f77. Launchpad replaced Finder at owner request. The earlier startup abort remains unexplained.
 - Checks: Two LaunchServices starts and one direct launch succeeded. Crash reports remained at 5. The 4 x 4 round trip preserved RGBA. Two 16 x 16 exports were byte-identical. cel.sprite_io.load_png matched every placement and all four brass tones, with 202 transparent pixels. python3 -m cel.check scenes/harbor_office (13 PASS), python3 -m cel.model_sheet scenes/model_sheet (14 PASS). Legacy diff clean. Manual PNG fallback untested. Full harness starts in M2.
