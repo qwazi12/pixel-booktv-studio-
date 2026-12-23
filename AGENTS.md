@@ -1,3 +1,0 @@
-# Pixel Studio collaboration
-
-Read [README](README.md), [studio rules](docs/RULES.md), and [production handoff](docs/PRODUCTION_HANDOFF.md) before working on an episode. Codex and Claude Code use the same repository and Drive handoff. Keep archived baseline renders available. Put new media in the shared Drive folder and commit source and a dated handoff note to GitHub. Record exact inputs, code revision, output locations, and playback and verification coverage. Check existing local fonts and models before installing or downloading anything. Use the 134-color candidate for the approved candidate work. Respect Boah's limits on paid calls, publication and large video pushes.

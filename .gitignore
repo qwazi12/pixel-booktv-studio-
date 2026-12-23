@@ -1,3 +1,11 @@
+# secrets
+.env*
+!.env.example
+*.key
+*.pem
+*auth*.json
+service_account*.json
+# generated
 build/
 out/
 models/
@@ -6,3 +14,4 @@ models/
 *.onnx
 *.bin
 __pycache__/
+.DS_Store

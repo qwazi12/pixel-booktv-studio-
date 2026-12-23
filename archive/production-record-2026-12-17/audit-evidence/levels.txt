@@ -1,8 +1,0 @@
-dune.mp4 -14.0 -1.0 35.6755 -1.01 0f2d2ea17719
-foundation_pixel_test.mp4 -22.0 -2.5 1.6816 -5.48 b1f05c256c53
-foundation_pixel_v2.mp4 -14.0 -1.4 25.0896 -1.44 bb25e711a5b6
-foundation_pixel_v3.mp4 -14.0 -1.4 25.0896 -1.44 bf6367acff5b
-foundation_pixel_v3_contrast_fix.mp4 -14.0 -1.4 25.0896 -1.44 bf6367acff5b
-foundation_pixel_v3_fixed.mp4 -14.0 -1.4 25.0896 -1.44 bf6367acff5b
-foundation_pixel_v3_standard.mp4 -14.0 -1.4 25.0896 -1.44 bf6367acff5b
-reacher_test.mp4 -14.1 -1.4 0.6618 -1.41 adb3b3867029
