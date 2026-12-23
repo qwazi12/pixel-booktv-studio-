@@ -11,9 +11,12 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 | 0.3 | Camera, composition, storyboard | pillar-02-camera/CAMERA-AND-STORYBOARD-STUDY.md | Studied; examples built, awaiting owner's review |
 | 0.4 | Hands, grips, talking mouths | pillar-03-hands-and-mouths/HANDS-AND-MOUTHS-STUDY.md | Built, awaiting owner's review |
 | 0.5 | Skeleton, joints, limits | pillar-04-rig/RIG-STUDY.md | Built, awaiting owner's review |
+| 0.6 | Head angles, expressions, shoulders, arms | pillar-05-face-and-shoulders/FACE-AND-SHOULDERS-STUDY.md | Built, awaiting owner's review |
 
  Nothing deployed.
 ## Pending / Next
+- Join the new solid head and shoulders to the full body, so characters can walk, turn and act from any angle. Then replace the old heads in "The Scarf".
+- Test the speech mouths on the new head; let the hand cup.
 - Run: ankle passes its limit in drawings 2 and 6 (38 against 20 degrees). Owner to decide on the fix.
 - Rig: draw the pencil body from any angle, bend the toes, move walk and run onto the rig.
 - Run: make speed, bounce, lean and arms adjustable per scene.
@@ -21,6 +24,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 — Step 0.6: head angles, expressions, shoulders and arms
+- Studied twelve owner references and rated how useful each is. Built one solid head per character that turns to any angle and holds any expression, plus moving shoulders (solid.py, face.py). Six sheets and a 9 s silent acting test.
+- Verified: sheets and sampled frames viewed; head-to-chest turn inside the neck limit. Not verified: the video at speed; speech on the new head.
+- Earlier pillars unchanged.
+
 ### 2026-12-23 — Steps 0.4 and 0.5: hands, mouths and skeleton
 - Studied fourteen owner references. Built one jointed hand (hands.py), eleven talking mouths with a moving jaw, a talking test, and a skeleton with joint limits and balance (rig.py).
 - The characters now use the jointed hand everywhere. "The Scarf" gained a pickup and a real handover (15 s, eight shots). A deep lean now turns the body's width with it.
