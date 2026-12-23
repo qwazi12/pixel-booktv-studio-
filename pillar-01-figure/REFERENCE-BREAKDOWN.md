@@ -73,7 +73,7 @@ Both characters share one body system. A new character changes the ratios, head 
 - Planted foot slide 0 px; leg over-reach 0 px; both characters.
 - Front knee at contact is bent 20-22 degrees; the references are straighter.
 - Man's and woman's walks differ only slightly. Personality in the walk is not designed yet.
-- Hip sway is not shown; it needs a front-view walk reference.
+- Hip sway is not shown. It is now measured (MOTION-STUDY.md) but a front-view walk is not built.
 - Hands are simple shapes; there are no expressions, turns, starts or stops yet.
 - Some single stray pixels remain on trouser edges.
 
