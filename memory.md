@@ -9,14 +9,24 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 | 0 | Proportions and walk | pillar-01-figure/REFERENCE-BREAKDOWN.md | Walk approved |
 | 0.2 | Run and other motion | pillar-01-figure/MOTION-STUDY.md | Run is a base; tune per scene |
 | 0.3 | Camera, composition, storyboard | pillar-02-camera/CAMERA-AND-STORYBOARD-STUDY.md | Studied; examples built, awaiting owner's review |
+| 0.4 | Hands, grips, talking mouths | pillar-03-hands-and-mouths/HANDS-AND-MOUTHS-STUDY.md | Built, awaiting owner's review |
+| 0.5 | Skeleton, joints, limits | pillar-04-rig/RIG-STUDY.md | Built, awaiting owner's review |
 
  Nothing deployed.
 ## Pending / Next
+- Run: ankle passes its limit in drawings 2 and 6 (38 against 20 degrees). Owner to decide on the fix.
+- Rig: draw the pencil body from any angle, bend the toes, move walk and run onto the rig.
 - Run: make speed, bounce, lean and arms adjustable per scene.
-- Camera pillar: over-the-shoulder view, true low and high angle drawings, a firmer two-person grip, stops and turns.
+- Camera pillar: over-the-shoulder view, true low and high angle drawings, stops and turns.
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 — Steps 0.4 and 0.5: hands, mouths and skeleton
+- Studied fourteen owner references. Built one jointed hand (hands.py), eleven talking mouths with a moving jaw, a talking test, and a skeleton with joint limits and balance (rig.py).
+- The characters now use the jointed hand everywhere. "The Scarf" gained a pickup and a real handover (15 s, eight shots). A deep lean now turns the body's width with it.
+- Verified by calculation: finger contact on round objects, limits, balance and foot slide for the pickup; walk, run and camera checks unchanged. Sheets and sampled frames viewed. Not verified: any video at speed, or lip-sync by ear.
+- Found: run ankle over its limit; left unchanged.
+
 ### 2026-12-23 — Pixel art replaced by pencil drawing
 - The owner never asked for pixel art in the new version; the agent carried it over from the old one. Everything is redrawn in pencil: pencil.py (lines, hatching, paper, hands, faces), sheets.py, camera.py, examples.py. Pixel drawing code and sheets removed (still in git history).
 - Unchanged: proportions, walk, run, camera and the scene's six shots.

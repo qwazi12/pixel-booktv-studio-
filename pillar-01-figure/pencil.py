@@ -8,6 +8,7 @@ import numpy as np
 import cv2
 from PIL import Image
 from figure import MAN, WOMAN, pose, stand
+import hands as HD
 
 PAPER, LEAD = np.array([249, 246, 239], np.float32), np.array([50, 50, 56], np.float32)
 TONE = {'Man': dict(skin=.17, top=.30, legs=.50, shoe=.62, hair=.93, beard=.74), 'Woman': dict(skin=.09, top=.42, legs=.07, shoe=.05, hair=.90, beard=0)}
@@ -42,6 +43,7 @@ def smooth(P, n=8, closed=True):
 
 class Page:
     PAD = 60
+    rot = None                                      # (degrees forward, pivot): turns everything drawn, such as a nodding head
 
     def __init__(self, w=1920, h=1080, seed=0):
         self.w, self.h, self.seed, self.n = w, h, seed, 0
@@ -55,6 +57,8 @@ class Page:
 
     def px(self, P):
         P = np.asarray(P, np.float32).reshape(-1, 2)
+        if self.rot:
+            a, c = math.radians(self.rot[0]), np.asarray(self.rot[1], np.float32); d = P - c; P = c + np.stack([d[:, 0] * math.cos(a) + d[:, 1] * math.sin(a), d[:, 1] * math.cos(a) - d[:, 0] * math.sin(a)], 1)
         return np.stack([self.x + self.f * P[:, 0] * self.K + self.PAD, self.y - P[:, 1] * self.K + self.PAD], 1)
 
     def _rng(self):
@@ -79,7 +83,7 @@ class Page:
         if (hi - lo).min() <= 0: return
         see = np.ones(n, np.float32)
         for c, r in hide:
-            c = self.px([c])[0]; see *= np.clip((np.hypot(*(P - c).T) - r * self.K) / 10 + .5, 0, 1)
+            c = self.px([c])[0]; see *= np.clip((np.hypot(*(P - c).T) - r * self.K) / min(10, max(1.5, r * self.K * .5)) + .5, 0, 1)
         for j in range(passes):
             rng = self._rng(); lay = np.zeros((hi[1] - lo[1], hi[0] - lo[0]), np.uint8); amp = wob * (.9 if j == 0 else 1.7)
             R = P + np.stack([self._wander(rng, n, step), self._wander(rng, n, step)], 1) * amp - lo
@@ -149,11 +153,46 @@ class Page:
         return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
+# ---- mouths: half width, up, down, pucker, top teeth, bottom teeth, tongue ---
+MOUTHS = {
+    'MBP': None,                                            # lips pressed together
+    'AH': (1.50, .38, 1.25, 0, .34, .14, .50), 'EH': (1.72, .32, .78, 0, .30, .10, .34), 'EE': (1.95, .30, .48, 0, .36, .30, 0),
+    'OH': (.98, .52, 1.10, .35, .20, 0, .40), 'OO': (.58, .30, .42, .75, 0, 0, 0), 'FV': (1.45, .34, .10, 0, .50, 0, 0),
+    'L': (1.42, .38, .78, 0, .22, .12, 1.0), 'TH': (1.50, .32, .50, 0, .26, .12, .62), 'S': (1.55, .32, .38, 0, .36, .40, 0),
+    'D': (1.45, .28, .55, 0, .28, .08, .24)}
+SOUNDS = {'MBP': 'M  B  P', 'AH': 'A  I', 'EH': 'E  (bed)', 'EE': 'EE', 'OH': 'O', 'OO': 'U  W  Q', 'FV': 'F  V', 'L': 'L', 'TH': 'TH', 'S': 'S  Z  SH  CH  J', 'D': 'C  D  G  K  N  R  T  Y'}
+
+
+def jaw(mouth):
+    m = MOUTHS.get(mouth); return 0 if not m else min(.62, .5 * m[2])
+
+
+def mouth_front(pg, C, cx, cy, mouth, L, X=lambda x: x):
+    """Lips, then the dark opening, then teeth and tongue clipped inside it."""
+    man = C['name'] == 'Man'; lip = .16 if man else .24; Q = lambda P: [(cx + X(a), cy + b) for a, b in P]
+    fine = min(3.0, max(1.4, .6 * math.sqrt(pg.K)))
+    if mouth == 'MBP':
+        pg.shape(Q([(-1.4, 0), (-.5, .3), (0, .2), (.5, .3), (1.4, 0), (.6, -.36), (-.6, -.36)]), lip, dark=.4, width=fine)
+        pg.line(Q([(-1.5, .02), (-.5, -.03), (0, .03), (.5, -.03), (1.5, .02)]), .95, fine * 1.6, wob=.5); return
+    w, up, dn, pk, tt, tb, tg = MOUTHS[mouth]; k = .30 + .22 * pk
+    pg.shape(Q([(-w - k * .8, 0), (-w * .5, up + k), (0, up * .85 + k * .75), (w * .5, up + k), (w + k * .8, 0), (w * .6, -dn - k * .9), (0, -dn - k * 1.15), (-w * .6, -dn - k * .9)]), lip, dark=.6, width=fine)
+    m = pg.mask([smooth(Q([(-w, 0), (-w * .5, up), (0, up * .82), (w * .5, up), (w, 0), (w * .58, -dn * .82), (0, -dn), (-w * .58, -dn * .82)]))])
+    pg.part(m, .97, dark=.9, width=fine)
+    clip = lambda P, curve=False: np.minimum(m, pg.mask([smooth(Q(P)) if curve else Q(P)]))
+    if tg:
+        y = -dn + (dn + up) * tg * (.75 if tg < 1 else .92)
+        pg.part(clip([(-w * .62, -dn - .3), (-w * .5, y - .12), (0, y), (w * .5, y - .12), (w * .62, -dn - .3)], True), .22, dark=.6, width=fine * .8)
+    if tt: pg.part(clip([(-w, up + .2), (w, up + .2), (w * .9, up - tt), (0, up - tt - .06), (-w * .9, up - tt)]), 0, dark=.6, width=fine * .8)
+    if tb: pg.part(clip([(-w, -dn - .2), (w, -dn - .2), (w * .8, -dn + tb), (0, -dn + tb - .05), (-w * .8, -dn + tb)]), 0, dark=.6, width=fine * .8)
+    pg.trace(np.concatenate([pg.px(smooth(Q([(-w, 0), (-w * .5, up), (0, up * .82), (w * .5, up), (w, 0)]), closed=False))]), .9, fine * 1.4, wob=.5)
+
+
 # ---- heads: chin at (cx, chin), hand-placed points ------------------------
-def head(pg, C, view, cx, chin, look=0, down=0, brow=0, smile=0):
+def head(pg, C, view, cx, chin, look=0, down=0, brow=0, smile=0, mouth=None, blink=False):
     man = C['name'] == 'Man'; T0 = dict(TONE[C['name']]); big = pg.K > 9; tiny = pg.K < 4
     if pg.K < 7: T0['hair'] = .97                                  # small heads: solid hair, no stripes
-    T = lambda P: [(cx + a, chin + b) for a, b in P]
+    drop = jaw(mouth) * (1.25 if view == 'side' else 1); knee = .5 if view == 'side' else 2.6      # the jaw swings down, the skull stays
+    T = lambda P: [(cx + a, chin + b - drop * min(1, max(0, (3.1 - b) / knee))) for a, b in P]
     S = lambda P, tone=0, **k: pg.shape(T(P), tone, **k)
     L = lambda P, d=.8, w=None, **k: pg.line(T(P), d, w, wob=.6, **k)
     fine = min(3.2, max(1.6, .7 * math.sqrt(pg.K)))
@@ -163,13 +202,21 @@ def head(pg, C, view, cx, chin, look=0, down=0, brow=0, smile=0):
         S([(3.4, 10.8), (4.05, 9.2), (3.95, 7.8), (4.4, 6.6), (5.4, 5.25), (5.0, 4.65), (4.3, 4.4), (4.75, 3.75), (4.35, 3.15), (4.6, 2.6), (4.2, 1.9), (4.3, .8), (3.2, 0), (1.6, .3), (-.8, 1.9), (-2.4, 4), (-4, 7.5), (-2, 11)], T0['skin'], shade=0)
         if man:
             S([(-1.5, 6.6), (-1.7, 3.6), (-.8, 1.5), (1.8, -.3), (3.8, -.35), (4.7, 1.0), (4.5, 2.4), (3.4, 2.75), (3.5, 3.35), (4.6, 3.8), (4.1, 4.4), (2.6, 4.0), (1.2, 3.6), (-.2, 4.9)], T0['beard'], dark=.5, ang=90)
-            L([(4.5, 3.1), (3.5, 3.05), (2.9, 3.2)], .9, fine)
+            if not drop: L([(4.5, 3.1), (3.5, 3.05), (2.9, 3.2)], .9, fine)
             S([(3.6, 10.2), (3.3, 12.0), (1.4, 13.2), (-1.4, 13.3), (-3.9, 12.1), (-5, 9.4), (-4.6, 6.4), (-3.5, 3.8), (-2.4, 4.4), (-1.8, 7.2), (-.5, 7.6), (.3, 9.6), (2.2, 10.3)], T0['hair'], dark=.5)
         else:
             S([(3.7, 10), (3.1, 12.1), (.4, 13.2), (-3.2, 12.8), (-5, 9.8), (-4.5, 6.2), (-2.8, 4.5), (-1.7, 6.4), (-.5, 8), (1.4, 9.4)], T0['hair'], dark=.5)
             S([(4.0, 9.7), (1, 10.6), (-2.4, 11.5), (-3.9, 12.2), (-3.2, 13), (-1.2, 12.5), (1.8, 11.6), (3.8, 10.9)], 0)
-            L([(4.6, 3.2 + .1 * smile), (3.9, 3.1), (3.1, 3.15 + .7 * smile)], .85, fine)
+            if not drop: L([(4.6, 3.2 + .1 * smile), (3.9, 3.1), (3.1, 3.15 + .7 * smile)], .85, fine)
             S([(-1.1, 4.3), (-.7, 3.9), (-1.1, 3.5), (-1.5, 3.9)], 0)
+        if drop:
+            w, up, dn, pk, tt, tb, tg = MOUTHS[mouth]; R = lambda P: [(cx + a, chin + b) for a, b in P]; bk = 3.9 - w * .62 + pk * .3
+            lo = 2.75 - drop
+            pg.shape(R([(3.9, 4.0), (4.8 + pk * .5, 3.85 + pk * .1), (4.75 + pk * .5, 3.4), (4.0, 3.3)]), T0['skin'] + .08, dark=.7, width=fine)      # lips
+            pg.shape(R([(3.8, lo + .05), (4.55 + pk * .45, lo + .1), (4.6 + pk * .4, lo - .35), (4.0, lo - .5)]), T0['skin'] + .08, dark=.7, width=fine)
+            m = pg.mask([R([(bk, 3.1 - drop * .3), (4.2, 3.42), (4.6 + pk * .5, 3.42), (4.42 + pk * .45, lo + .08), (3.8, lo + .08)])]); pg.part(m, .97, dark=.85, width=fine)
+            if tt: pg.part(np.minimum(m, pg.mask([R([(bk, 3.6), (4.35 + pk * .4, 3.6), (4.3 + pk * .4, 3.42 - tt), (bk + .5, 3.35 - tt * .8)])])), 0, dark=.5, width=fine * .7)
+            if tg: pg.part(np.minimum(m, pg.mask([R([(bk, lo - .2), (bk + .3, lo + .3 * tg + .15), (4.0, lo + (3.42 - lo) * tg * .8), (4.2, lo - .2)])])), .22, dark=.5, width=fine * .7)
         S([(-1.8, 7.0), (-.9, 7.6), (-.3, 6.8), (-.6, 5.6), (-1.2, 4.5), (-1.7, 5.4)], T0['skin'])
         if not tiny:
             L([(-1.3, 6.8), (-.8, 6.9), (-.9, 5.8)], .5, fine)
@@ -201,7 +248,7 @@ def head(pg, C, view, cx, chin, look=0, down=0, brow=0, smile=0):
     S([(-w, 9.6), (-w + .05, 6.4), (-w * .87 + .3 * q, 3), (-j + .8 * q, .7), (.7 * q, 0), (j + .5 * q, .6), (w * .87, 2.8), (w - .1 + .1 * q, 5.6), (w - .35 * q, 7.2), (w, 9.6), (0, 12)], T0['skin'], shade=1.2)
     if man:
         S([(-4.65, 6.2), (-4.4, 2.8), (-2.9, .3), (.7 * q, -.45), (2.9 + .4 * q, .3), (4.35, 2.8), (4.6, 6.2), (3.7, 4.2), (X(2.2), 3.85), (X(0), 4.1), (X(-2.2), 3.85), (-3.7, 4.2)], T0['beard'], dark=.5, ang=90)
-        S([(X(-1.3), 2.75), (X(0), 3.05), (X(1.3), 2.75), (X(.8), 2.25), (X(-.8), 2.25)], .12, outline=False)
+        if not mouth: S([(X(-1.3), 2.75), (X(0), 3.05), (X(1.3), 2.75), (X(.8), 2.25), (X(-.8), 2.25)], .12, outline=False)
         S([(-4.75, 6.6), (-5.0, 9.6), (-4.1, 11.9), (-2.2, 13.0), (0, 13.3), (2.2, 13.0), (4.1, 11.9), (4.95, 9.6), (4.7, 6.6), (4.3, 9.0), (3.5, 10.2), (1.6, 10.9), (0, 10.7), (-1.6, 10.9), (-3.5, 10.2), (-4.25, 9.0)], T0['hair'], dark=.5, ang=90)
     else:
         S([(-4.9, 5.6), (-5, 10), (-3.6, 12.7), (0, 13.2), (3.6, 12.7), (5, 10), (4.8 - .3 * q, 5.6), (4.1, 8.4), (2.6, 9.8), (.4, 10.2), (-2.4, 9.6), (-4.0, 8.4)], T0['hair'], dark=.5)
@@ -210,6 +257,10 @@ def head(pg, C, view, cx, chin, look=0, down=0, brow=0, smile=0):
     for s in (-1, 1):
         k = .85 if q and s > 0 else 1
         e, ey, o = X(s * 2.1), 6.75, .62 - .14 * smile
+        if blink:
+            L([(e - 1.3 * k, ey + .05), (e, ey - .3), (e + 1.3 * k, ey + .05)], .95, fine * 1.5)
+            for d in (0, .17, .33): L([(e - 1.5 * k, ey + 1.4 + d * .6), (e, ey + 1.85 + d), (e + 1.5 * k, ey + 1.4 + d * .6)], .85, fine * 1.1)
+            continue
         S([(e - 1.15 * k, ey), (e, ey + o), (e + 1.15 * k, ey), (e, ey - o)], 0, outline=False)
         gx = e + look * .5 + .25 * q; gy = ey - down * .28
         S([(gx - .52, gy), (gx, gy + .55), (gx + .52, gy), (gx, gy - .55)], .97, dark=.95, width=fine * .6)
@@ -226,6 +277,7 @@ def head(pg, C, view, cx, chin, look=0, down=0, brow=0, smile=0):
         L([(X(.55) + n, 6.1), (X(.75) + n, 5.2), (X(.95) + n, 4.8), (X(.55) + n, 4.5)], .6, fine)
         L([(X(-.8) + n, 4.95), (X(-.95) + n, 4.65), (X(-.5) + n, 4.45), (X(0) + n, 4.35), (X(.4) + n, 4.5)], .7, fine)
     m = smile; my = 2.62
+    if mouth: mouth_front(pg, C, cx, chin + my + .1, mouth, L, X); return
     L([(X(-1.45 - .4 * m), my + .06 + .55 * m), (X(-.6), my - .02 - .08 * m), (X(0), my + .06 - .14 * m), (X(.6), my - .02 - .08 * m), (X(1.45 + .4 * m), my + .06 + .55 * m)], .9, fine * 1.15)
     if not tiny:
         L([(X(-.7), my - .75 - .25 * m), (X(0), my - .9 - .25 * m), (X(.7), my - .75 - .25 * m)], .42, fine * .8)
@@ -237,27 +289,25 @@ def head(pg, C, view, cx, chin, look=0, down=0, brow=0, smile=0):
 lerp = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-def hand(pg, C, wr, ang, mode='open', far=False):
-    """Hand in its own axes: a along the fingers, b toward the thumb side."""
-    k = C['hand'] / 7.5; d = math.radians(ang + 5); t, n = (math.sin(d), -math.cos(d)), (math.cos(d), math.sin(d))
-    H = lambda P: [(wr[0] + (t[0] * a + n[0] * b) * k, wr[1] + (t[1] * a + n[1] * b) * k) for a, b in P]
-    tone = TONE[C['name']]['skin'] + (.2 if far else 0); dk = .6 if far else .85
-    w = min(3.4, max(1.5, .75 * math.sqrt(pg.K))); fine = pg.K > 7
-    if mode == 'fist':
-        pg.shape(H([(-.8, -1.3), (1, -1.9), (3.2, -2.0), (4.7, -1.2), (4.9, .6), (4.2, 1.9), (2.2, 2.1), (.6, 1.5), (-.8, 1.3)]), tone, dark=dk)
-        if fine:
-            for b in (-1.0, -.1, .8): pg.line(H([(2.9, b - .1), (4.0, b), (4.7, b + .1)]), dk * .7, w, wob=.5)
-        pg.shape(H([(.9, .7), (2.2, 1.0), (3.5, .2), (4.0, .7), (3.2, 1.8), (1.4, 2.2), (.4, 1.6)]), tone, dark=dk, width=w)
-        return
-    pg.shape(H([(-.8, -1.3), (1.2, -1.8), (3.4, -2.0), (5.4, -1.7), (7.2, -.7), (7.6, .1), (6.9, .6), (5.4, .8), (4.2, 1.2), (2.4, 1.6), (-.8, 1.3)]), tone, dark=dk)
-    if fine:
-        for b in (-1.05, -.35, .3): pg.line(H([(3.6, b), (5.4, b + .1), (6.9, b * .5 + .1)]), dk * .6, w, wob=.5)
-    pg.shape(H([(.2, 1.0), (1.8, 2.2), (3.6, 2.7), (4.9, 2.3), (4.7, 1.6), (3.3, 1.4), (1.9, .6)]), tone, dark=dk, width=w)
+GRIP = {}
+
+
+def grip(R=.045):
+    """Closed round a bar of radius R; also the bar's centre in hand space."""
+    if R not in GRIP: GRIP[R] = HD.wrap(R)
+    return GRIP[R]
+
+
+def hand(pg, C, wr, ang, mode='open', far=False, props=(), wrist=.1, roll=None):
+    """The jointed hand on an arm. Near hand: we see its back. Far hand: its palm. The thumb leads."""
+    p = mode if isinstance(mode, dict) else HD.POSES[{'open': 'relaxed'}.get(mode, mode)]
+    r = (28 if roll is None else roll)
+    HD.draw(pg, wr, C['hand'] * 1.06, p, ang + 5, 180 - r if far else r, 0, far, TONE[C['name']]['skin'] + (.15 if far else 0), .62 if far else .88, props, wrist)
 
 
 def arm(pg, C, A, far=False, mode='open', held=None, k=1.0, inner=0):
     man = C['name'] == 'Man'; t = TONE[C['name']]; sh, el, wr = A['sh'], A['el'], A['wr']
-    if not held: hand(pg, C, wr, A['ang'], mode, far)
+    if not held: hand(pg, C, wr, A.get('hand', A['ang']), mode, far)
     r = np.array([3.9, 3.7, 3.0, 3.1, 2.5] if man else [3.2, 3.0, 2.5, 2.5, 2.1]) * k
     m = pg.mask(limbs=[([sh, lerp(sh, el, .45), el, lerp(el, wr, .4), wr], r)])
     pg.part(m, t['top'] + (.16 if far else 0), dark=.6 if far else .85, shade=0 if far else 1.3, hide=() if far else [((sh[0] + inner * r[0] * .95, sh[1] + (.6 if inner else 1.0)), r[0] * (.98 if inner else 1.02))])
@@ -268,8 +318,7 @@ def arm(pg, C, A, far=False, mode='open', held=None, k=1.0, inner=0):
         s = np.array(sh) - np.array(el); s = s / max(1e-6, np.hypot(*s)); e = np.array(el); b = (s + u); q = np.hypot(*b)
         b = b / q if q > .25 else v                                 # folds gather on the inside of the elbow
         for a_, l in ((-.9, 2.3), (.7, 1.8)): pg.line([tuple(e + b * r[2] * .9 + u * a_), tuple(e + b * (r[2] * .9 - l) + u * (a_ * 1.9))], dk * .9)
-    if held:
-        held(); hand(pg, C, wr, A['ang'], 'fist', far)
+    if held: hand(pg, C, wr, A.get('hand', A['ang']), grip()[0], far, [(np.array([0, *grip()[2]]), held)], .12)
 
 
 def leg(pg, C, L, far=False):
@@ -295,10 +344,12 @@ def leg(pg, C, L, far=False):
 def side(pg, C, J, far_mode='open', near_mode='open', held=None, **face):
     man = C['name'] == 'Man'; t = TONE[C['name']]; h, n = J['hip'], J['neck']; ax = (n[0] - h[0], n[1] - h[1])
     arm(pg, C, J['arms']['far'], True, far_mode); leg(pg, C, J['legs']['far'], True); leg(pg, C, J['legs']['near'])
-    P = lambda q, x: (h[0] + ax[0] * q + x, h[1] + ax[1] * q)
+    k = math.radians(max(0, abs(math.degrees(math.atan2(ax[0], ax[1]))) - 12) * (1 if ax[0] > 0 else -1)); kc, ks = math.cos(k), math.sin(k)      # a deep lean turns the body's width with it
+    P = lambda q, x: (h[0] + ax[0] * q + x * kc, h[1] + ax[1] * q - x * ks)
     R = lambda rows: [P(a, -b) for a, b, _ in rows] + [P(a, f) for a, _, f in rows[::-1]]
     nb = 3.0 if man else 2.3
-    neck = pg.mask([[P(.9, -nb), P(1.18, -nb + .6), P(1.18, nb + .4), P(.94, nb + .2)]])
+    hd = J.get('head')
+    neck = pg.mask(limbs=[([P(.93, .2), hd[0]], (nb + .3, nb))]) if hd else pg.mask([[P(.9, -nb), P(1.18, -nb + .6), P(1.18, nb + .4), P(.94, nb + .2)]])
     if man:
         pg.shape(R([(.74, 1, 6.7), (.92, 1, 5.0), (1.02, 1, 3.2)]), 0)
         pg.part(neck, t['skin'], shade=1.6, hide=[(P(1.2, 0), 2.6)])
@@ -314,7 +365,8 @@ def side(pg, C, J, far_mode='open', near_mode='open', held=None, **face):
         pg.shape(R([(.32, 5.2, 4.6), (.34, 5.5, 4.9), (.52, 5.3, 5.4), (.7, 5.9, 5.7), (.86, 5.5, 4.2), (1.0, 3.2, 1.8)]), t['top'], shade=2)
         pg.shape([P(.94, -3.6), P(1.05, -2.8), P(1.03, 1.4), P(.95, 2.8), P(.9, .8)], t['top'])
     top = n[1] + C['H'] - (C['hip_c'] + C['bob'] + C['neck'] * math.cos(math.radians(C['lean'])))
-    head(pg, C, 'side', n[0] + .6, top - C['head'], **face)
+    if hd: pg.rot = (hd[1], hd[0]); head(pg, C, 'side', hd[0][0] + .6, hd[0][1] - 3, **face); pg.rot = None
+    else: head(pg, C, 'side', n[0] + .6, top - C['head'], **face)
     arm(pg, C, J['arms']['near'], False, near_mode, held)
 
 

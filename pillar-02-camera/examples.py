@@ -1,6 +1,7 @@
 """Step 0.3 examples in pencil. Usage: python3 examples.py OUT_DIR   (needs ffmpeg for the video)"""
 import json, subprocess
 from multiprocessing import Pool
+import numpy as np
 from PIL import Image, ImageDraw
 from camera import *
 import run as R
@@ -11,21 +12,21 @@ Q = 4                                              # sheets are drawn at 1280 x 
 BG = tuple(int(v) for v in PAPER - 8)
 
 
-def reach(C, u, w):
-    J = stand(C); A = J['arms']['near']; a, b = math.radians(u), math.radians(w)
+def reach(C, u, w, which='near'):
+    J = stand(C); A = J['arms'][which]; a, b = math.radians(u), math.radians(w)
     A['el'] = (A['sh'][0] + C['upper'] * math.sin(a), A['sh'][1] - C['upper'] * math.cos(a))
     A['wr'] = (A['el'][0] + C['fore'] * math.sin(b), A['el'][1] - C['fore'] * math.cos(b)); A['ang'] = w
     return J
 
 
-def palm(C, A):
-    d = math.radians(A['ang'] + 5); r = C['hand'] * .33
-    return A['wr'][0] + math.sin(d) * r, A['wr'][1] - math.cos(d) * r
+def palm(C, wr, ang, far=False):
+    """Where a closed hand holds things."""
+    return P.HD.where((0, *P.grip()[2]), wr, C['hand'] * 1.06, ang + 5, 152 if far else 28, 0, far)
 
 
 def holding(s, C, J, mode='held', t=0):
-    """The scarf goes behind the fingers: it is drawn first, then the closed hand over it."""
-    return lambda: s.scarf(*palm(C, J['arms']['near']), mode, t)
+    """The scarf is drawn inside the grip: over the palm, under the fingers."""
+    A = J['arms']['near']; return lambda *_: s.scarf(*palm(C, A['wr'], A.get('hand', A['ang'])), mode, t)
 
 
 def sheet(path, title, panels, cols=3, texth=92):
@@ -115,33 +116,75 @@ def shot4(i, q=6):                                  # sideways follow: he runs, 
     return f
 
 
-def shot5(i, q=6):                                  # medium two-shot, static: the handover
-    e = lambda a: (lambda v: v * v * (3 - 2 * v))(min(1, max(0, (i - a) / 4)))
-    g, h = e(3), e(8); f = Shot(Cam(430, 84, 2, 420, 62), q); J = reach(MAN, 8 + 40 * g, 20 + 58 * g); K = reach(WOMAN, 6 + 41 * h, 14 + 52 * h); m = i % 3 + 1
-    f.person(MAN, 400, J=J, n=m, held=holding(f, MAN, J)); f.person(WOMAN, 459.5, J=K, flip=True, smile=h, n=m)
-    if h == 1:                                      # her hand closes on the hanging end
-        f.plane(459.5, flip=True, tag=m * 100 + 50); P.hand(f, WOMAN, K['arms']['near']['wr'], K['arms']['near']['ang'], 'fist')
-    return f
+def ease(i, a, n=4): v = min(1, max(0, (i - a) / n)); return v * v * (3 - 2 * v)
+
+
+def sleeve(f, C, wr, ang, far=False, r=2.2):
+    """A forearm running off the frame, for hand close-ups."""
+    a = math.radians(ang); u = np.array([-math.sin(a), math.cos(a)]); w = np.array(wr); v = np.array([-u[1], u[0]])
+    f.part(f.mask(limbs=[([tuple(w + u * 3.4), tuple(w + u * 40)], (r, r * 1.55))]), P.TONE[C['name']]['top'], shade=1.2)
+    f.line([tuple(w + u * 4.2 + v * r), tuple(w + u * 3.6), tuple(w + u * 4.2 - v * r)], .6)
+
+
+def cloth(f, pts, w=2.3):
+    """The scarf as a strip along a line."""
+    C_ = np.array(P.smooth(pts, closed=False)); d = np.gradient(C_, axis=0); d /= np.maximum(1e-6, np.hypot(*d.T))[:, None]; m = np.stack([-d[:, 1], d[:, 0]], 1)
+    k = w * (.8 + .3 * np.linspace(0, 1, len(C_)))[:, None]; f.shape([tuple(p) for p in np.concatenate([C_ + m * k, (C_ - m * k)[::-1]])], .6, curve=False, dark=.95, ang=-35)
+    for o in (-.45, .4): f.line([tuple(p) for p in (C_ + m * k * o)[::6]], .7)
+    e, u = C_[-1], d[-1]
+    for o in (-.7, -.2, .3, .8): f.line([tuple(e + m[-1] * w * o), tuple(e + m[-1] * w * o + u * 1.8)], .85)
+
+
+def pickup(i, q=6):                                 # detail, low camera: his hand comes down, closes on the scarf, lifts it
+    f = Shot(Cam(17, 14, 6.4, 300, 66), q); down, shut, up = ease(i, 0, 5), ease(i, 5, 3), ease(i, 9, 5)
+    ang = 14; wr = (15 - 5 * (1 - down) - 2 * up, 8.6 + 24 * (1 - down) + 14 * up); m = i % 3 + 1
+    f.shadow(17, -20, 13 * (1 - .6 * up)); f.plane(14, -20, tag=300)
+    wr = (wr[0] - 14, wr[1]); g = palm(MAN, wr, ang); pose_ = P.HD.blend(P.HD.POSES['offer'], P.grip()[0], shut)
+    if up == 0: f.scarf(2, 0)
+    else: cloth(f, [(g[0] + 1, g[1] + 3), g, (g[0] + .5, g[1] - 7), (g[0] + 3 * (1 - up) + 1, max(1.2, g[1] - 14)), (g[0] + 11 * (1 - up) + 1, max(1, g[1] - 21))])
+    w = wr; f.plane(14, -20, tag=300 + m)
+    P.hand(f, MAN, w, ang, pose_, wrist=.5); sleeve(f, MAN, w, ang); return f
+
+
+def shot5(i, q=6):                                  # medium two-shot, static: he holds it out, she reaches
+    g, h = ease(i, 1), ease(i, 5); f = Shot(Cam(430, 84, 2, 420, 62), q); m = i % 3 + 1
+    J = reach(MAN, 8 + 40 * g, 20 + 58 * g); K = reach(WOMAN, 6 + 36 * h, 14 + 50 * h, 'far')
+    f.person(WOMAN, 462, J=K, flip=True, smile=.4 * h, brow=.5, n=m); f.person(MAN, 400, J=J, n=m, held=holding(f, MAN, J)); return f
+
+
+def handover(i, q=6):                               # detail: her hand closes first, then his opens
+    f = Shot(Cam(-2, 65, 8, 420, 88), q); come, shut, go, away = ease(i, 0, 4), ease(i, 4, 3), ease(i, 9, 3), ease(i, 11, 4); m = i % 3 + 1
+    his = (-9.5 - 9 * away, 70 + 1.5 * away); a = palm(MAN, (-9.5, 70), 80); o = palm(WOMAN, (0, 0), 78, True)
+    b = (a[0] + .4 + 3 * away, 58.5 + away); w = (-b[0] - 13 * (1 - come) - o[0], b[1] - 2 * (1 - come) - o[1]); f.plane(0, tag=400 + m)
+    top = [(a[0] + .2, a[1] + 4), a] if go == 0 else [(b[0] - 5 * go, b[1] + 14.6 - 14.5 * go), (b[0] - 3 * go, b[1] + 10.5 - 6.5 * go)]
+    strip = top + [((top[-1][0] + b[0]) / 2 + .2, (top[-1][1] + b[1]) / 2), b, (b[0] + .7, b[1] - 8), (b[0] - .4, b[1] - 15)]
+    if go > .4: strip = top + [b, (b[0] + .7, b[1] - 8), (b[0] - .4, b[1] - 15)]
+    def draw_cloth(*_):
+        f.plane(0, tag=400); cloth(f, strip); f.plane(0, flip=True, tag=410 + m)
+    f.plane(0, flip=True, tag=410 + m); size = WOMAN['hand'] * 1.06
+    P.HD.draw(f, w, size, P.HD.blend(P.HD.POSES['offer'], P.grip()[0], shut), 83, 152, 0, True, P.TONE['Woman']['skin'], .85, [(np.array([0, *P.grip()[2]]), draw_cloth)], .5)
+    sleeve(f, WOMAN, w, 78, r=1.9); f.plane(0, tag=420 + m)
+    P.hand(f, MAN, his, 80, P.HD.blend(P.grip()[0], P.HD.POSES['offer'], go), wrist=.5); sleeve(f, MAN, his, 80); return f
 
 
 def shot6(i, q=6):                                  # close on her, static: she looks left, at him, and smiles
     g = min(1, max(0, (i - 4) / 3)); return close(WOMAN, x=466, s=5, hor=86, cx=460, look=-.8, brow=g * .5, smile=g, q=q, n=i % 3 + 1)
 
 
-SHOTS = [(shot1, 2.75, 8), (shot2, 1.0, 8), (shot3, 1.75, 8), (shot4, 2.0, 12), (shot5, 2.25, 8), (shot6, 2.0, 8)]
+SHOTS = [(shot1, 2.75, 8), (shot2, 1.0, 8), (shot3, 1.75, 8), (pickup, 1.875, 8), (shot4, 2.0, 12), (shot5, 1.5, 8), (handover, 2.125, 8), (shot6, 2.0, 8)]
 
 
 def board(path):
-    I = [f(i, Q).image() for f, i in ((shot1, 12), (shot2, 2), (shot3, 12), (shot4, 9), (shot5, 14), (shot6, 14))]
+    I = [f(i, Q).image() for f, i in ((shot1, 12), (shot2, 2), (shot3, 12), (pickup, 8), (shot4, 9), (shot5, 10), (handover, 8), (shot6, 14))]
     D = [ImageDraw.Draw(p) for p in I]
     def arrow(d, a, b, c):
         a, b = [tuple(2 * v for v in p) for p in (a, b)]; d.line([a, b], fill=c, width=9); t = math.atan2(b[1] - a[1], b[0] - a[0])
         d.polygon([b] + [(b[0] - 34 * math.cos(t + s), b[1] - 34 * math.sin(t + s)) for s in (-.5, .5)], fill=c)
-    for i, a, b in ((0, (440, 150), (570, 150)), (1, (490, 60), (610, 60)), (3, (420, 60), (590, 60))): arrow(D[i], a, b, RED)
+    for i, a, b in ((0, (440, 150), (570, 150)), (1, (490, 60), (610, 60)), (4, (420, 60), (590, 60))): arrow(D[i], a, b, RED)
     for a in ((40, 40, 110, 80), (600, 40, 530, 80), (40, 320, 110, 280), (600, 320, 530, 280)): arrow(D[2], a[:2], a[2:], (70, 110, 170))
     N = [('Wide, eye level, static', 'She walks on; her scarf falls behind her.', 'Walk: relaxed'), ('Detail, low camera, static', 'The scarf is left behind.', 'Walk: her feet leave the frame'),
-         ('Close, slow push in', 'He looks at the scarf, then after her. He decides.', 'Still'), ('Wide, camera follows sideways', 'He runs to catch her.', 'Run: urgent'),
-         ('Medium two-shot, static', 'He holds it out. She takes hold of it.', 'Still: hands only'), ('Close, static', 'She looks left, at him, and smiles.', 'Still')]
+         ('Close, slow push in', 'He looks at the scarf, then after her. He decides.', 'Still'), ('Detail, low camera, static', 'His hand closes on it and lifts it.', 'Hand: grips, then lifts'), ('Wide, camera follows sideways', 'He runs to catch her.', 'Run: urgent'),
+         ('Medium two-shot, static', 'He holds it out. She reaches.', 'Still: arms only'), ('Detail, static', 'She has hold of it before he lets go.', 'Hands: grip, release'), ('Close, static', 'She looks left, at him, and smiles.', 'Still')]
     sheet(path, 'Storyboard: The Scarf. Red arrows: characters. Blue arrows: camera.', [(p, f'Shot {i + 1}   {n[0]}   {SHOTS[i][1]:g} s', n[1], n[2]) for i, (p, n) in enumerate(zip(I, N))], texth=108)
 
 
