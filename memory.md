@@ -1,10 +1,24 @@
 # MEMORY — Pixel Studio
 ## Current State
-Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, awaiting the owner's review. Nothing deployed.
+Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by the owner 2026-12-23.
+
+| Foundation step | Topic | Where | Status |
+|---|---|---|---|
+| 0 | Proportions and walk | pillar-01-figure/REFERENCE-BREAKDOWN.md | Walk approved |
+| 0.2 | Run and other motion | pillar-01-figure/MOTION-STUDY.md | Run is a base; tune per scene |
+| 0.3 | Camera, composition, storyboard | pillar-02-camera/CAMERA-AND-STORYBOARD-STUDY.md | Studied, not built |
+
+ Nothing deployed.
 ## Pending / Next
-- Owner to review the two characters and the walk.
+- Run: make speed, bounce, lean and arms adjustable per scene.
+- Camera pillar: larger face drawings and layered backgrounds before close shots or depth moves.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 — Step 0.3: camera, composition and storyboard study
+- Studied eight sheets; kept shot sizes, angles, moves, screen direction, composition, storyboard labels and a shot card; resolved four conflicts between sheets.
+- Owner decisions: the walk is good; the run should be adjusted to what each scene needs.
+- Documentation only. Nothing built or tested.
+
 ### 2026-12-23 — Pillar 01: run cycle and motion study
 - Studied seven motion charts and a front-view walk clip (MOTION-STUDY.md); built a run for both characters (run.py).
 - Verified: foot slide, leg reach and airborne drawings by calculation; sheet and one cycle of video frames viewed. Not verified: video watched at speed.

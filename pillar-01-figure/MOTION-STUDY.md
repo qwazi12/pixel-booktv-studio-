@@ -39,6 +39,8 @@ of video frames viewed. Not verified: video watched at speed.
 
 ## 4. Known gaps
 
+Owner's direction (2026-12-23): the walk is good. The run is a base to be adjusted to what each scene needs.
+
 - Hands are pointed, not proper fists.
 - Man and woman run almost identically.
 - No start, stop, or change from walk to run.
