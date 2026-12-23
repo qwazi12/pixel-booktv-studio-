@@ -109,4 +109,19 @@ important things inside the safe area. Arrows show movement of characters and ca
 - Over the shoulder: needs a large foreground back-of-head drawing.
 - Layered backgrounds, so that sideways moves have depth.
 
-Status: studied and written down. Nothing in this pillar has been built or tested.
+## 10. Examples, drawn with our own characters
+
+Run `python3 examples.py out`. `camera.py` holds the camera, the larger faces and a small test street.
+
+| File | Shows |
+|---|---|
+| `sheets/01-shot-sizes.png` | One moment at six distances |
+| `sheets/02-camera-height.png` | Low, eye-level and high cameras with the horizon marked |
+| `sheets/03-staging.png` | Row against depth, flat on purpose, right and wrong screen direction |
+| `sheets/04-storyboard.png` | "The Scarf": six shots with size, move, action and movement |
+| `out/05-the-scarf.mp4` (not in git) | The same six shots in motion, 11.75 s, silent |
+
+Built now: larger front and side faces for both characters with simple gaze, brow and smile; a layered street.
+Provisional choices (ours): 320 x 180 native frame, 24 fps, the street, the story.
+Still missing: over the shoulder, true low and high angle drawings (figures are not foreshortened), hands that grip,
+stops and turns, larger three-quarter and back faces.
