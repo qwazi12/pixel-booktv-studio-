@@ -7,23 +7,29 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 | Foundation step | Topic | Where | Status |
 |---|---|---|---|
 | 0 | Proportions and walk | pillar-01-figure/REFERENCE-BREAKDOWN.md | Walk approved |
-| 0.2 | Run and other motion | pillar-01-figure/MOTION-STUDY.md | Run is a base; tune per scene |
+| 0.2 | Run and other motion | pillar-01-figure/MOTION-STUDY.md | Base loop, replaced by the step-by-step run in 0.7 |
 | 0.3 | Camera, composition, storyboard | pillar-02-camera/CAMERA-AND-STORYBOARD-STUDY.md | Studied; examples built, awaiting owner's review |
 | 0.4 | Hands, grips, talking mouths | pillar-03-hands-and-mouths/HANDS-AND-MOUTHS-STUDY.md | Built, awaiting owner's review |
 | 0.5 | Skeleton, joints, limits | pillar-04-rig/RIG-STUDY.md | Built, awaiting owner's review |
 | 0.6 | Head angles, expressions, shoulders, arms | pillar-05-face-and-shoulders/FACE-AND-SHOULDERS-STUDY.md | Built, awaiting owner's review |
+| 0.7 | Whole body from any side, varied run | pillar-06-body/BODY-AND-RUN-STUDY.md | Built, awaiting owner's review |
 
  Nothing deployed.
 ## Pending / Next
-- Join the new solid head and shoulders to the full body, so characters can walk, turn and act from any angle. Then replace the old heads in "The Scarf".
+- Owner to review step 0.7: does the run still look robotic?
+- Scarf and other cloth: make it flow; it is a stiff baton in the run.
+- Run: starting from standing, stopping, turning, uneven ground.
+- Body: bring back clothing and shoe details; make near and far arms easier to tell apart.
 - Test the speech mouths on the new head; let the hand cup.
-- Run: ankle passes its limit in drawings 2 and 6 (38 against 20 degrees). Owner to decide on the fix.
-- Rig: draw the pencil body from any angle, bend the toes, move walk and run onto the rig.
-- Run: make speed, bounce, lean and arms adjustable per scene.
+- Rig: bend the toes. Walk is still an eight-drawing loop (owner approved).
 - Camera pillar: over-the-shoulder view, true low and high angle drawings, stops and turns.
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 — Step 0.7: whole body from any side, and a run that never repeats
+- Owner said the run looked robotic and copied, and asked for the head to be joined to the body and the landing fixed. Built body.py (one solid body per character, step 0.6 head) and gait.py (every footstep planned on its own; five kinds of run that can change mid-shot). Three sheets, three silent videos, including The Scarf redrawn.
+- Verified by calculation: planted foot does not slide in the runs or the turning walk; largest run ankle bend 19.5 degrees (limit 20, was 38); no over-reach. Sheets and sampled frames viewed. Not verified: videos at full speed; the stop after the turn; timing against real runners.
+- Earlier pillars unchanged.
 ### 2026-12-23 — Step 0.6: head angles, expressions, shoulders and arms
 - Studied twelve owner references and rated how useful each is. Built one solid head per character that turns to any angle and holds any expression, plus moving shoulders (solid.py, face.py). Six sheets and a 9 s silent acting test.
 - Verified: sheets and sampled frames viewed; head-to-chest turn inside the neck limit. Not verified: the video at speed; speech on the new head.
