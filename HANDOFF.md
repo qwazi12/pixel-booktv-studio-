@@ -5,6 +5,17 @@ One dated entry per working session, newest first. Each entry: **who**, **what c
 
 ---
 
+## 2026-12-23 11:59 ET - Claude
+- Did: Project archived at the owner's direction. The owner is starting Pixel Studio over from a clean slate in a new repository. OVERHAUL-PLAN.md, the turn system and all milestones stop applying.
+- Checks: None run; no application code touched.
+- Heard: Nothing.
+- Renders: None.
+- Next: Nothing. Do not start or continue any milestone here. Tag archive-2026-12-23 marks this state; all branches are kept.
+- Owns: Nothing.
+TURN: None (archived)
+
+---
+
 ## 2026-12-19 19:50 ET - Claude
 - Did: Owner directive received: before any more code, study the walk and design-sheet references, then make a character sheet for every character, an asset sheet for every asset, a scene sheet for every scene, and frame-by-frame boards (pencilled, drawn or AI-generated). Only after that is the scene rebuilt as pixel art by hand in code, with no AI image generation and no tracing. Added stage PP (PP-0 to PP-4) and rule D9 to OVERHAUL-PLAN.md, before M2. Wrote the PP-0 study note to Drive.
 - Checks: None run; no application code touched. Measurements in the study note come from the owner's two screen recordings and are approximate.
