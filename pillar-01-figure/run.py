@@ -1,13 +1,11 @@
-"""Run cycle for the Pillar 01 characters. Usage: python3 run.py OUT_DIR
+"""Run cycle for the Pillar 01 characters: poses and checks. sheets.py draws them.
 
 Eight drawings, two steps: contact, down, push-off, flight, then the same on the other leg.
 Same bodies as the walk; only the poses change.
 """
-import json, os, subprocess, sys
 from figure import *
-from sheets import BG, GRID, TXT, SUB, font
 
-STEP = {'Man': 20, 'Woman': 19}                    # travel per drawing, px
+STEP = {'Man': 20, 'Woman': 19}                    # travel per drawing
 HIPS = {0: -2.9, 1: -5.6, 2: -1.9, 3: 0.9}         # hip height against standing
 LEAN = {'Man': 10, 'Woman': 8}
 ARMS = {0: (-48, 40), 1: (-30, 58), 2: (2, 92), 3: (24, 114), 4: (31, 121), 5: (14, 104), 6: (-18, 70), 7: (-40, 48)}
@@ -47,46 +45,6 @@ def run_pose(C, f):
     return J
 
 
-def draw(C, f, w=88):
-    cv = Canvas(w, 108, w // 2, 104)
-    draw_side(cv, dict(C, hand=C['hand'] * .72), run_pose(C, f))   # closed fist
-    return cv
-
-
-def keys(path):
-    K, W, H = 3, 1920, 900
-    im = Image.new('RGB', (W, H), BG); d = ImageDraw.Draw(im)
-    for r, C in enumerate((MAN, WOMAN)):
-        g = 390 + r * 430
-        d.line([(20, g), (W - 20, g)], fill=SUB, width=2)
-        for f in range(8):
-            J = run_pose(C, f); cx = 125 + f * 238
-            s = draw(C, f).image().resize((88 * K, 108 * K), 0); im.paste(s, (cx - 44 * K, g - 104 * K), s)
-            for n in ('near', 'far'):
-                p = J['legs'][n]['piv']
-                if p: d.polygon([(cx + p[0] * K, g + 4), (cx + p[0] * K - 7, g + 17), (cx + p[0] * K + 7, g + 17)], fill=rgb('d23c2e') if n == 'near' else rgb('8d6f86'))
-            d.text((cx - 60, g + 22), f"{f + 1} {('contact', 'down', 'push-off', 'flight')[f % 4]}", font=font(20), fill=TXT)
-    d.text((20, 10), 'Eight run drawings. Triangles: the foot point fixed to the ground. No triangle means both feet are in the air.', font=font(20), fill=SUB)
-    im.save(path)
-
-
-def video(path, fps=24, hold=2, cycles=7):
-    K, W, H = 5, 1920, 1080
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', path], stdin=subprocess.PIPE)
-    for i in range(cycles * 8):
-        cam = i * STEP['Man']                       # camera keeps pace with the man
-        nat = Image.new('RGB', (W // K, H // K), BG); d = ImageDraw.Draw(nat)
-        for x in range(-(cam // 2) % 96 - 96, W // K, 96): d.rectangle([x, 96, x + 5, 176], fill=rgb('dfd5c4'))
-        d.rectangle([0, 176, W // K, H // K], fill=GRID)
-        for x in range(-cam % 48 - 48, W // K + 48, 48): d.line([(x, 177), (x - 14, 215)], fill=rgb('c0b29b'), width=1)
-        for C, x0, o in ((WOMAN, 265, 0), (MAN, 105, 0)):
-            s = draw(C, i + o).image(); x = x0 + i * STEP[C['name']] - cam
-            nat.paste(s, (x - 44, 72), s)
-        b = nat.resize((W, H), 0).tobytes()
-        for _ in range(hold): p.stdin.write(b)
-    p.stdin.close(); p.wait()
-
-
 def checks():
     out = {}
     for C in (MAN, WOMAN):
@@ -105,9 +63,3 @@ def checks():
         out[C['name']] = dict(foot_slide_px=round(slide, 3), leg_overreach_px=round(max(over, 0), 2), lowest_foot_px=round(low, 2), airborne_drawings=air,
                               step_over_height=round(4 * s / C['H'], 2), bob_over_height=round((max(HIPS.values()) - min(HIPS.values())) / 96, 3), knee_bend_by_phase=[bend[i] for i in range(8)])
     return out
-
-
-if __name__ == '__main__':
-    o = sys.argv[1]; os.makedirs(o, exist_ok=True)
-    keys(o + '/04-run-keys.png'); video(o + '/05-run.mp4')
-    c = checks(); json.dump(c, open(o + '/run-checks.json', 'w'), indent=1); print(json.dumps(c))

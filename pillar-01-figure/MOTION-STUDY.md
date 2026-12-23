@@ -47,4 +47,4 @@ Owner's direction (2026-12-23): the walk is good. The run is a base to be adjust
 - Hair, bun and jacket do not react to the movement.
 - The front-view walk and run are studied but not built.
 
-Rebuild: `python3 run.py out`
+Rebuild: `python3 sheets.py out`

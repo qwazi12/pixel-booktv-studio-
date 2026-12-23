@@ -75,6 +75,7 @@ Both characters share one body system. A new character changes the ratios, head 
 - Man's and woman's walks differ only slightly. Personality in the walk is not designed yet.
 - Hip sway is not shown. It is now measured (MOTION-STUDY.md) but a front-view walk is not built.
 - Hands are simple shapes; there are no expressions, turns, starts or stops yet.
-- Some single stray pixels remain on trouser edges.
 
 Rebuild: `python3 sheets.py out` (needs Python with numpy and Pillow, plus ffmpeg).
+
+Units: the px values above are body units (the man is 96 tall). The characters are now drawn in pencil (`pencil.py`).

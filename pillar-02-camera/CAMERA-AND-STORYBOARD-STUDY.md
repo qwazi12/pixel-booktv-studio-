@@ -42,7 +42,7 @@ For our man, eye level is about 0.93 of his height. Use this to place people at 
 | Tilt / pedestal | View moves up or down | Simple: needs a tall background |
 | Push in / pull out | Subject grows or shrinks | Possible: scale in steps, or redraw larger |
 | Zoom | Same as above, without depth change | Possible, same limits |
-| Roll | Frame rotates | Hard: rotation breaks pixel edges |
+| Roll | Frame rotates | Possible in pencil; use rarely |
 | Arc / boom | Camera travels round or over the subject | Hard: needs new drawings of everything |
 
 Meaning, from the sheets: push in for rising intensity, pull out for shock or isolation. Every move needs a reason (ours).
@@ -99,12 +99,12 @@ important things inside the safe area. Arrows show movement of characters and ca
 
 - "Flat is wrong": not always. A flat, still frame can be calm, lonely or funny. Use it on purpose.
 - Golden spiral: hard to apply with any precision. Thirds and triangles do the job.
-- Dutch angles, fisheye-style distortion and rotating moves: rare, and costly in pixel art.
+- Dutch angles, fisheye-style distortion and rotating moves: rare.
 - The drawing styles and characters on the sheets.
 
 ## 9. What our studio needs because of this
 
-- Close shots: our heads are only about 13 pixels tall, so CU and ECU need separate, larger face drawings.
+- Close shots: pencil faces are drawn at any size; front and side exist up close.
 - Low and high angles: we have front, three-quarter, side and back views only. Each strong angle is new artwork.
 - Over the shoulder: needs a large foreground back-of-head drawing.
 - Layered backgrounds, so that sideways moves have depth.
@@ -122,6 +122,7 @@ Run `python3 examples.py out`. `camera.py` holds the camera, the larger faces an
 | `out/05-the-scarf.mp4` (not in git) | The same six shots in motion, 11.75 s, silent |
 
 Built now: larger front and side faces for both characters with simple gaze, brow and smile; a layered street.
-Provisional choices (ours): 320 x 180 native frame, 24 fps, the street, the story.
-Still missing: over the shoulder, true low and high angle drawings (figures are not foreshortened), hands that grip,
+Style: standard pencil drawing, the owner's choice.
+Provisional choices (ours): 1920 x 1080, 24 fps, the street, the story.
+Still missing: over the shoulder, true low and high angle drawings (figures are not foreshortened), a firmer two-person grip,
 stops and turns, larger three-quarter and back faces.

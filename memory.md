@@ -2,6 +2,8 @@
 ## Current State
 Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by the owner 2026-12-23.
 
+**Drawing style: standard pencil drawings (owner's decision, 2026-12-23). No pixel art unless the owner asks for it.**
+
 | Foundation step | Topic | Where | Status |
 |---|---|---|---|
 | 0 | Proportions and walk | pillar-01-figure/REFERENCE-BREAKDOWN.md | Walk approved |
@@ -11,10 +13,15 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
  Nothing deployed.
 ## Pending / Next
 - Run: make speed, bounce, lean and arms adjustable per scene.
-- Camera pillar: over-the-shoulder view, true low and high angle drawings, hands that grip, stops and turns.
+- Camera pillar: over-the-shoulder view, true low and high angle drawings, a firmer two-person grip, stops and turns.
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 — Pixel art replaced by pencil drawing
+- The owner never asked for pixel art in the new version; the agent carried it over from the old one. Everything is redrawn in pencil: pencil.py (lines, hatching, paper, hands, faces), sheets.py, camera.py, examples.py. Pixel drawing code and sheets removed (still in git history).
+- Unchanged: proportions, walk, run, camera and the scene's six shots.
+- Verified: foot slide 0 and over-reach 0 for walk and run; camera height recovered from every figure; sheets and sampled video frames viewed. Not verified: videos watched at speed.
+
 ### 2026-12-23 — Step 0.3 examples with our own characters
 - Owner asked why this step had no examples. Added camera.py (pinhole camera, larger faces, layered street) and examples.py: four sheets and an 11.75 s silent scene, "The Scarf".
 - Verified: camera height recovered from every figure matches (20, 89, 185); sheets and sampled video frames viewed. Fixed a skating walk in shot 1. Not verified: video watched at speed.
