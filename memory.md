@@ -26,6 +26,14 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 18:40 ET - Step 0.8 in progress: new line drawing layer compared with the owner's references, NOT approved
+- New folder pillar-07-line (ink.py, head.py, figure7.py): work in progress. Walk and run code unchanged.
+- Owner's references: nine character sheets plus one 80s animation model sheet, the last named as the wanted drawing style. References are not in this repo.
+- Measured front views (share of figure height). Man at shoulders: sheet .273, ours .256. Man at the arms: sheet .343, ours .281. Neck: equal. Ink in the head: man .401 vs .242, woman .350 vs .214.
+- Gaps found by eye: hair and beard lost their dark mass; faces long and mask-like, eyes staring; side-view eye broken; jaw comes to a point; jacket armholes and collar wrong; folds do not follow the pull of the cloth; poses stiff; shoes shapeless.
+- Correction: the headband IS in the owner's sheets. The owner asked to drop it, so it stays out.
+- Pending: owner's answer on dark hair or outline only; then redo faces and hair, then jacket and folds, then poses.
+
 ### 2026-12-23 — Step 0.7: whole body from any side, and a run that never repeats
 - Owner said the run looked robotic and copied, and asked for the head to be joined to the body and the landing fixed. Built body.py (one solid body per character, step 0.6 head) and gait.py (every footstep planned on its own; five kinds of run that can change mid-shot). Three sheets, three silent videos, including The Scarf redrawn.
 - Verified by calculation: planted foot does not slide in the runs or the turning walk; largest run ankle bend 19.5 degrees (limit 20, was 38); no over-reach. Sheets and sampled frames viewed. Not verified: videos at full speed; the stop after the turn; timing against real runners.
