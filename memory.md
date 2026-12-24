@@ -17,7 +17,7 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
  Nothing deployed.
 ## Pending / Next
 - READ FIRST: this whole file, then every new or changed note in the private Drive folder "Pixel Studio - Pencil Art Direction - 2026-12-23" (Dot's art direction).
-- The Last Train: owner to look at the grey plan and the third-pass heads. Then Codex designs Eli and the stranger; then the studio rig replaces the grey figures and the gate is rerun.
+- The Last Train: owner to look at the grey plan and the third-pass heads. Codex and Dot design Eli and the stranger (collab/002-characters); then the studio rig replaces the grey figures and the gate is rerun.
 - No scene is drawn until its plan passes pillar-08-space and has been looked at.
 - Measure the jog against Dot's revised target (small brief dip, not a squat). Not done.
 - Round 001 with Codex (collab/001-heads): compare both agents' heads with the references, then show the owner.
@@ -31,6 +31,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 23:22 ET - Pixel Studio: character design goes to Codex and Dot
+- Owner's decision: Codex and Dot handle character design and model sheets. Claude does not design characters; Claude integrates them.
+- Request with sizes, poses, hands and parts written in collab/002-characters/REQUEST.md and posted for Dot. Codex has NOT been started on it.
+- Dot's 22:10 review read: gate rerun independently, 24 of 24; layout may go to the next review stage. Dot asks for a label-free grey export, a clearer sign that hours pass at 17 s, a clearer hand-over in shot 10 and visible waiting in shot 08. Not done yet.
+
 ### 2026-12-23 21:57 ET - The Last Train started: layout gate built, heads third pass back
 - Owner confirmed in this session: start The Last Train, Codex fixes the heads.
 - New pillar-08-space: world, blocking and shots as data; checker, grey renderer, build and tests. The Last Train 178 checks pass; The Shop Door 36 pass; 24 of 24 gate tests ok (20 broken plans refused for the right reason). Rough sequence 720 frames, 24 fps, 30 s, local and in Drive only.
