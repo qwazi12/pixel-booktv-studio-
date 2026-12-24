@@ -32,7 +32,7 @@ def values():
     def shape(g,*p):
         cv.fillPoly(m,[np.int32(p)],g,cv.LINE_AA)
     shape(125,(0,127),(174,123),(480,252),(480,270),(0,270))
-    shape(191,(0,21),(141,106),(141,126),(0,181))
+    shape(125,(0,21),(141,106),(141,126),(0,181))
     shape(125,(0,160),(141,123),(141,126),(0,181))
     shape(62,(158,164),(220,149),(358,270),(173,270))
     shape(125,(177,115),(370,16),(480,24),(480,231),(395,238),(177,125))
@@ -42,18 +42,22 @@ def values():
     for x,y,w,h in [(385,101,33,55),(318,102,31,54),(288,104,19,43),
                      (244,109,10,29),(235,110,7,24),(212,112,5,17),
                      (202,113,4,15),(189,114,3,11)]:
-        shape(255,(x,y),(x+w,y-1),(x+w,y+h),(x,y+h-3))
+        shape(191,(x,y),(x+w,y-1),(x+w,y+h),(x,y+h-3))
+        if x==318:cv.line(m,(x+3,y+6),(x+w-3,y+5),255,2)
     for x,y,w in [(81,83,3),(113,96,2),(127,102,1),(135,106,1)]:
         cv.line(m,(x,y),(x,233-y),62,w)
         cv.ellipse(m,(x+2,y),(w*2,w),0,0,360,255,-1)
-        shape(255,(x,233-y),(x+3,233-y),(x+10,270),(x-4,270))
+        for j in range(233-y,269,7):
+            cv.line(m,(x-1,j),(x+3+j%5,j-1),191,1)
     for x,y,w,h in [(35,86,16,50),(78,98,7,32),(98,103,5,24)]:
         cv.rectangle(m,(x,y),(x+w,y+h),62,-1)
     shape(62,(122,167),(136,152),(137,170),(160,169),(155,215),(130,217))
     shape(191,(128,192),(136,170),(159,169),(158,191))
-    cv.circle(m,(388,187),6,255,-1)
-    shape(191,(287,188),(301,194),(303,270),(289,270))
-    shape(191,(210,151),(218,153),(220,213),(207,212))
+    cv.circle(m,(388,187),7,62,-1)
+    cv.circle(m,(388,187),3,191,-1)
+    for x,y in [(294,205),(211,162)]:
+        for j in [1,9,15,33,40]:
+            cv.line(m,(x-2,y+j),(x+4,y+j-1),125,2)
     shape(191,(242,104),(258,103),(258,129),(242,129))
     cv.ellipse(m,(250,119),(6,6),0,0,360,62,-1)
     shape(191,(245,169),(255,170),(255,193),(249,199),(244,198))
@@ -217,47 +221,49 @@ def carriage_tone(p,car):
         gap=np.maximum(0,np.abs(u-(a+.6))-.57)
         dv=np.maximum(0,np.abs(v-1.45)-.47)
         glass=np.minimum(glass,np.sqrt(gap*gap+dv*dv)+.17*(1-WINDOWS[car][i]))
-    reserve=glass+.058*loose+.022*np.sin(u*6+v*2)
-    p.g[(reserve<.132)&(p.a==255)]=196
-    run=np.select([reserve<.103,reserve<.25,reserve<.43],[0,76,163],255).astype('uint8')
-    turn=u+.037*loose
-    run[turn<.245]//=3
-    family(p,(0,-.18,18,2.84),-.186,1.79,127,.49,32,41,run)
-    # The bottom pass turns against the stroke and dies off well before
-    # the glass. It is absent from the illuminated upper panels.
-    limit=.75+.054*np.sin(3*u)+.066*loose
-    deep=np.where(v<limit,255,np.where(v<limit+.19,132,0)).astype('uint8')
-    deep[turn<.251]//=2
-    family(p,(0,-.18,18,1.32),.236,1.47,128,.65,19,87,deep)
-    top=byte(255*(v>2.56+.09*np.sin(3*u)+.077*loose))
-    family(p,(0,2.24,18,2.84),-.45,2.35,70,.34,42,172,top)
-    # Narrow cast directly under each sash.
+    reserve=glass+.036*loose+.022*np.sin(u*6+v*2)
+    # Three cut shapes hold the big values when the drawing is reduced.
+    # Leave the upper band clear. Below each sill, taper the same long
+    # strokes through the shadow. Only cross them at the dirty kick strip.
+    base=.82+.039*np.sin(3*u)+.028*loose
+    p.g[(v<base+.19)&(p.a==255)]=149
+    p.g[(v<base)&(p.a==255)]=118
+    p.g[(reserve<.132)&(p.a==255)]=173
+    run=np.select([reserve<.137,reserve<.26,reserve<.39],[0,65,139],211)
+    run[(v>2.27+.073*loose)&(v<2.69+.041*loose)]=0
+    run[v<base]=152
+    run[u+.046*loose<.32]=104
+    fade=np.select([u<4,u<10],[1.,.72],.48)*[1,.43,.23][car]
+    family(p,(0,-.18,18,2.84),-.183,2.64,114,.47,32,41+car,byte(run*fade))
+    deep=(v<.012+.029*loose+.021*np.sin(4*u))&(u>.22)
+    family(p,(0,-.18,18,.28),.3,2.93,68,.37,23,87+car,byte(255*deep*fade))
     for k,a in enumerate([.6,2.3,6.8,8.7,13.6,15.4]):
-        family(p,(a,.888,a+1.19,.955),-.14,1.74,48,.65,38,151+k)
+        family(p,(a,.906,a+1.19,.95),-.14,2.1,48,.51/(1+car),38,151+k)
+
+def scuffs(p,r,x,y,count,length,fall,ink):
+    """Short, low-angle pulls following a ledge, with room between groups."""
+    angle=r.uniform(-.14,.11)
+    for i in range(count):
+        u=x+r.gauss(0,length*.22)
+        v=y+fall*r.random()
+        d=length*r.uniform(.22,1.05)
+        lift=(angle+r.gauss(0,.06))*d
+        p.hair([(u,v),(u+d*.45,v+lift*.43+.004),(u+d,v+lift)],ink,r.uniform(.11,.41))
 
 def rear_tone(p):
-    y,x=np.indices(p.g.shape,dtype='f')
-    u,v=(x-8)/276-1.52,3.14-(y-8)/276
-    loose=stops(p,701,vertical=True)
-    # Water dragged down from the eave. Let some runs reach a long way
-    # below their neighbours. The centre of the wall gets no second pass.
-    height=2.41+.16*np.sin(4*u)+.088*np.cos(11*u)+.121*loose
-    first=np.where(v>height,255,np.where(v>height-.23,130,0)).astype('uint8')
-    family(p,(-1.49,1.65,1.49,2.82),1.743,2.32,104,.34,39,21,first)
-    family(p,(-1.49,2.57,1.49,2.82),1.29,2.14,60,.41,43,32,
-           byte((v>2.72+.046*loose)*255))
-    # The two windows and small tail lights have their own reserves.
-    lip=np.maximum(np.abs(np.abs(u)-.925)-.30,np.abs(v-1.45)-.43)
-    lamp=np.hypot(np.abs(u)-1.15,v-.53)
-    reserve=np.minimum(lip,lamp-.12)+loose*.034
-    p.g[(lamp+loose*.025<.255)&(p.a==255)]=189
-    reaches=(v<.78+.18*np.sin(6*u)+.092*loose)|((np.abs(u)>1.23+loose*.052)&(v<2.31+loose*.061))
-    keep=byte(np.where(reserve<.07,0,np.where(reserve<.17,94,255))*reaches)
-    family(p,(-1.49,-.18,1.49,2.54),1.674,2.06,116,.39,32,55,keep)
-    deep=byte((v<.156+.073*loose+.043*np.sin(u*11))*255)
-    # Hand off the last few strokes to the wrapped foot of the pillar.
-    deep[u<(-1.27+.032*loose)]//=3
-    family(p,(-1.49,-.18,1.49,.47),1.051,1.75,79,.49,26,95,deep)
+    # Keep the centre quiet and let the lower apron turn into shadow.
+    r=random.Random(701)
+    p.fill([(-1.48,-.18),(-1.48,.176),(-1.19,.209),(-.69,.168),
+            (.51,.193),(1.18,.16),(1.48,.204),(1.48,-.18)],137)
+    for x,n in [(-1.23,9),(-.39,17),(-.22,6),(.63,9),(1.16,13)]:
+        scuffs(p,r,x,2.797,n,.228,-.064,87)
+    for x in [-1.26,-.88,-.737,.53,1.04]:
+        scuffs(p,r,x,-.055,14,.189,.201,63)
+    # A few downstrokes where water runs off the window seals.
+    for x in [-1.203,-.658,.69,1.15]:
+        for j in range(13):
+            u=x+r.gauss(0,.036)
+            p.hair([(u,.98),(u-.012,.924),(u-.019,r.uniform(.705,.892))],58,r.uniform(.09,.31))
 
 @dataclass
 class Layer:
@@ -403,38 +409,30 @@ def sky(page):
 def plaster(i):
     p=flat(0,0,6,4.2,128,220+i)
     r=p.r
-    p.box(-.012,0,6.012,4.2,196)
-    # Leave a rough opening at each light. All other plaster stays
-    # as a flat wash, except for the eave shadow and sparse local marks.
-    y,x=np.indices(p.g.shape,dtype='f')
-    u,v=(x-8)/128,4.2-(y-8)/128
-    gap=np.hypot((u-3.64)*.72,v-3.29)+.052*stops(p,501+i)
-    if i%2:gap[:]=3  # alternate bays, starting at z=46
-    eave=3.45+.16*np.sin(1.8*u)+.078*stops(p,37+i,vertical=True)
-    seep=.67+.14*np.cos(2*u+i)+.46*np.exp(-((u-3.77)**2)/.93)+.116*stops(p,76+i,vertical=True)
-    apron=(v>eave)|((v<seep)&(v>.45))
-    keep=byte(np.where(gap<.45,0,np.where(gap<.82,94,255))*apron)
-    family(p,(0,.41,6,4.09),1.88,2.07,64,.56,61,32+i,keep)
-    family(p,(0,3.5,6,4.09),1.19,1.76,46,.58,42,65+i,
-           byte(255*((v>eave+.34)&(gap>.66))))
+    p.box(-.012,0,6.012,4.2,157)
+    # Draw the light falling down the wall in two irregular steps. These
+    # edges stay in plaster coordinates, including the lift near the cap.
     if i%2==0:
-        # A little bare plaster in the pool under the lamp.
-        p.g[(gap<1.17)&(v<4.01)&(p.a>240)]=216
-        p.g[(gap<.72)&(v<3.94)&(p.a>240)]=233
-        family(p,(1.88,2.1,5.48,4.05),1.94,2.4,58,.21,65,92,byte(255*((gap>.61)&(gap<1.35))))
-    # soft, irregular tails where dirty water has descended from the cap
-    for j in range(45):
-        x=r.random()*6
-        y=r.choice([4.06,4.06,.99])
-        if y<1 and x>1.74:continue
-        for a in range(r.randrange(3,17)):
-            u=x+r.gauss(0,.035)
-            p.hair([(u,y),(u-.014,y-r.random()*.53)],76,r.random()*.18)
-    for j in range(16):
+        for g,outline in [(177,[(.61,4.09),(5.92,4.09),(5.66,3.54),(5.79,3.32),
+              (5.46,2.55),(5.21,1.68),(4.2,.69),(2.66,.73),(2.73,.82),
+              (1.98,1.25),(1.42,2.3),(1.04,3.14)]),
+            (201,[(2.2,4.06),(5.01,4.06),(4.94,3.64),(5.17,3.44),
+              (4.81,2.86),(4.57,2.46),(3.94,2.22),(3.01,2.32),(2.61,2.72),(2.45,3.32)])]:
+            broken=[]
+            for (x,y),(X,Y) in zip(outline,outline[1:]+outline[:1]):
+                for a in np.arange(0,1,.04):
+                    broken.append((x+(X-x)*a+r.gauss(0,.036),y+(Y-y)*a+r.gauss(0,.023)))
+            p.fill(broken,g)
+    # Isolated rubs against ledges, leaving wide intervals of untouched wall.
+    for y,fall,starts in [(4.007,-.111,[.29,1.07,2.36,4.89,5.51]),
+                          (.497,.091,[.28,2.44,3.29,4.16,5.33])]:
+        for x in starts:
+            scuffs(p,r,x+r.uniform(-.17,.17),y,r.randrange(7,21),.23,fall,53)
+    for j in range(7):
         x,y=r.random()*6,r.random()*4
-        for k in range(r.randint(6,33)):
+        for k in range(r.randint(4,19)):
             X,Y=x+r.gauss(-.009,.028),y-r.uniform(.003,.048)
-            p.hair([(x,y),(X,Y)],60,r.uniform(.18,.75))
+            p.hair([(x,y),(X,Y)],60,r.uniform(.12,.52))
             x,y=X,Y
     p.box(-.01,0,6.01,.45,135)
     p.line([(0,.45),(3,.454),(6,.45)],69,1.25)
@@ -444,22 +442,13 @@ def plaster(i):
     for y,g,b in [(4.07,39,3),(4.11,172,1.1),(4.19,230,2)]:
         p.line([(0,y),(6,y)],g,b)
     p.g[p.a==0]=0
-    # Plaster stays open except for local groups below the eaves, sill and plinth.
-    for x,y,width,fall in [(0,4.05,6,.36),(2.99,.846,1.88,.27),(0,.441,6,.403)]:
-        for j in range(int(width*31)):
-            u=x+r.random()*width
-            length=fall*r.uniform(.18,.96)
-            for k in range(r.randint(1,5)):
-                a=u+k*.014
-                dy=length*r.uniform(.61,1)
-                p.hair([(a,y),(a-.027,y-dy*.51),(a-.063,y-dy)],51,r.uniform(.06,.21))
-    # Sparse clusters near the base and recesses, leaving broad blank intervals.
-    for a,b in [(.7,1.3),(2.68,2.15),(1.8,.52),(3.3,2.94),(5.01,.63),(5.69,1.72)]:
-        for j in range(97):
-            u,v=r.gauss(a,.23),r.gauss(b,.25)
-            if 0<u<5.97 and .69<v<3.92:
-                p.hair([(u,v),(u-.032,v-.056),(u-.077,v-r.uniform(.074,.215))],70,r.uniform(.04,.21))
+    for x in [3.07,3.26,4.38]:
+        scuffs(p,r,x,.824,17,.187,-.136,46)
     p.g[p.a==0]=0
+    if i>2:
+        # Drop the pressure of distant stains while keeping the pools legible.
+        area=p.g[31:472,8:-8]
+        area[:]=byte(154+(area.astype('f')-154)*(.71 if i<5 else .49))
     return p
 
 @lru_cache(None)
@@ -498,13 +487,19 @@ def station(page):
         z=43+6*i
         # The last bay stops at the north return.
         xy=lambda s,y:page.pt(-2.2,y,z+s)
-        transfer(p,plaster(i%4),rect(0,0,6,4.2),xy)
+        transfer(p,plaster(i),rect(0,0,6,4.2),xy)
         transfer(p,casement(i%3),rect(-.16,.73,1.76,2.75),lambda s,y:xy(s+3,y))
     return layer(p)
 
-def window(p,x,y,w,h,i):
+def window(p,x,y,w,h,i,power,nearest=False):
     """Rubber, bright inner lip, empty seats and a fluorescent strip seen through glass."""
     X,Y=x+w,y+h
+    # Apply the lighting only inside the gasket. Leave the corners of
+    # the underlying panel untouched.
+    X0,Y0=map(int,p.xy(x-.016,Y+.021))
+    X1,Y1=map(int,p.xy(X+.02,y-.023))
+    patch=p.g[Y0:Y1,X0:X1]
+    before=patch.copy()
     p.box(x-.012,y-.018,X+.011,Y+.014,64,33,2.7,.083)
     p.box(x+.009,y+.011,X-.009,Y-.009,111,None,1.1,.07)
     p.box(x+.024,y+.026,X-.024,Y-.026,48,30,1.9,.061)
@@ -544,6 +539,11 @@ def window(p,x,y,w,h,i):
     p.line([(x+.032,Y-.041),(x+.071,Y-.018),(X-.11,Y-.018)],237,1)
     p.line([(a-.037,v+.03),(a-.016,v-.027),(x+.27,y+.008)],43,1.5)
 
+    drawn=patch!=before
+    patch[drawn]=byte(patch[drawn]*power+55*(1-power))
+    if nearest:
+        p.box(a+w*.085,u-.092,b-w*.085,u-.043,255,223,.65,.023)
+
 def doorway(p,x,X,top,paired):
     p.box(x-.028,.021,X+.028,top+.034,94,49,2,.049)
     p.box(x-.016,.035,X+.019,top+.022,122,None,1.3,.038)
@@ -577,39 +577,34 @@ def weather(p,x,X,top,bottom,n):
 
 def trim(p,x,X,side):
     # Rolled roof, rain gutter and a dirt-catching kick strip
-    for y,Y,g in [(2.817,2.89,149),(2.855,2.878,210),(-.195,-.127,130),
+    for y,Y,g in [(2.817,2.89,149),(2.855,2.878,163),(-.195,-.127,130),
                   (-.167,-.14,187),(-.096,-.088,227)]:
         p.box(x,y,X,Y,g if side else g-23)
-    for y,g,b in [(2.81,90,1.6),(2.849,238,2.1),(2.89,88,1),(-.191,49,2),(-.118,235,1.3)]:
+    for y,g,b in [(2.81,90,1.6),(2.849,178,2.1),(2.89,88,1),(-.191,49,2),(-.118,235,1.3)]:
         p.line([(x,y),(X,y)],g,b)
 
-WINDOWS=((1,1,1,1,1,1),(.87,1,.34,1,.05,.7),(.68,.33,.82,.26,.58,.51))
+WINDOWS=((1,.747,.805,.737,.681,.653),(.635,.72,.32,.666,.05,.57),(.595,.33,.65,.26,.52,.43))
 
 @lru_cache(None)
 def flank(car=0,turned=False):
     p=flat(0,-.21,18,3.1,224,1107)
-    p.box(0,-.196,18,3.096,181,36,3,.074)
+    p.box(0,-.196,18,3.096,159,36,3,.074)
     carriage_tone(p,car)
     if not turned:trim(p,.009,17.996,True)
-    weather(p,.02,17.98,2.823,-.18,146)
+    weather(p,.02,17.98,2.823,-.18,[53,19,6][car])
     for x in [.136,17.856]:
         p.line([(x,-.185),(x,2.986)],105,1.6)
         p.line([(x+.015,.013),(x+.015,2.973)],243,1.44)
     for i,x in enumerate([.6,2.3,6.8,8.7,13.6,15.4]):
 
-        window(p,x,.95,1.2,1,i)
-        weather(p,x,x+1.2,.99,.22,17)
-        lightness=WINDOWS[car][i]
-        if lightness<1:
-            a,b=map(int,p.xy(x,1.95))
-            patch=p.g[b:b+224,a:a+269]
-            patch[:]=byte(patch*lightness+55*(1-lightness))
+        window(p,x,.95,1.2,1,i,min(.824,WINDOWS[car][i]),nearest=car==0 and i==0)
+        weather(p,x,x+1.2,.99,.22,[8,4,2][car])
         if car==1 and i==1:
             p.box(x+.32,1.01,x+1.12,1.47,79,49,1.7,.07)
             p.line([(x+.37,1.44),(x+1.08,1.44)],169,2)
     for x in [4.95,11.75]:
         doorway(p,x,x+1.3,2.05,True)
-    p.line([(.02,3.06),(17.88,3.06)],255,2.6)
+    p.line([(.02,3.06),(17.88,3.06)],174,2.6)
     p.g[p.a==0]=0
     if turned:
         stop=int(p.xy(.176,0)[0])
@@ -626,22 +621,24 @@ def end(turned=False):
     outline=[(-1.5,-.133),(-1.5,2.876)]+oval(-1.288,2.876,.212,.22,pi,pi/2,20)
     outline+=oval(1.288,2.876,.212,.22,pi/2,0,20)+[(1.5,-.13),(1.482,-.195),
              (1.42,-.203),(-1.443,-.203),(-1.487,-.188),(-1.5,-.133)]
-    p.fill(outline,168,38,2.7)
+    p.fill(outline,151,38,2.7)
     rear_tone(p)
     if not turned:trim(p,-1.479,1.484,False)
-    weather(p,-1.49,1.49,2.825,-.18,64)
+    weather(p,-1.49,1.49,2.825,-.18,17)
     p.line([(-1.462,2.894),(-1.45,2.96),(-1.411,3.018),(-1.3,3.065),
-            (.61,3.065)],219,1.7)
+            (.61,3.065)],176,1.7)
     for s in [-1,1]:
-        window(p,(-1.25 if s==-1 else .6),1,.65,.9,s)
-        weather(p,(-1.25 if s==-1 else .6),(-.6 if s==-1 else 1.25),1.032,.31,29)
+        window(p,(-1.25 if s==-1 else .6),1,.65,.9,s,.734)
+        weather(p,(-1.25 if s==-1 else .6),(-.6 if s==-1 else 1.25),1.032,.31,8)
         x=s*1.15
 
-        for dx,dy,r,g,ink,b in [(.004,-.018,.129,75,61,2.6),(0,0,.126,128,30,2.3),
-                                (0,.004,.113,206,41,1.6),(0,.004,.098,65,49,1.1),
-                                (0,.009,.085,255,177,2)]:
+        # Recessed marker lens. The small ring of scattered light stays
+        # behind the dark bezel. No reflected beam on the surrounding body.
+        for dx,dy,r,g,ink,b in [(.004,-.016,.129,77,59,2.2),(0,0,.126,115,39,2.2),
+                                (0,.004,.108,68,44,1.5),(0,.005,.071,119,96,1),
+                                (0,.005,.049,185,145,1)]:
             p.fill(oval(x+dx,.53+dy,r,r),g,ink,b)
-        p.line(oval(x,.53,.121,.121,.19,2.63),252,2)
+        p.line(oval(x,.53,.119,.119,1.43,2.63),165,1.6)
         for y in [.17,2.32]:
             p.fill(oval(1.374*s,y,.013,.013),82,68,1)
         # vertical grab at the back corner, brackets visible at either end
@@ -701,67 +698,48 @@ def turn_end(p,pt,x,y,z):
         return [point(u,h) for u in pts]
     start,last=(radius-17.99)/arc,1+2.64/arc
     # One wash for the turn, carrying slightly into the tangent drawings.
-    p.fill(run(-.194,-.036,1.024)+run(2.924,-.036,1.024)[::-1],180)
+    p.fill(run(-.194,-.036,1.024)+run(2.924,-.036,1.024)[::-1],152)
     pen=random.Random(130)
-    # Wrap the pull from the flank around to a broken reserve of reflected
-    # light. On the return the same marks are shorter, heading into rain.
-    for j in range(450):
-        h=-.178+j*.0068+pen.gauss(0,.0016)
-        drift=.031+.018*sin(h*7)
-        for lo,hi in [(-pen.uniform(.04,.7),pen.gauss(.38,.15)),
-                      (pen.gauss(.655,.14),1+pen.uniform(.015,.14))]:
-            pts=[]
-            for k in range(13):
-                u=lo+(hi-lo)*k/12
-                v=h+drift*(u-.48)+pen.gauss(0,.0011)
-                pts.append(point(u,v))
-            p.hair(pts,54,pen.uniform(.09,.44) if lo<0 else pen.uniform(.07,.33))
-    # The lower turn catches dirt, with a second pull across the first.
-    for j in range(142):
-        h=-.19+j*.0077
-        u=pen.uniform(.22,.75)
-        if h>.53:u*=pen.random()
-        p.hair([point(a,h-.076*a) for a in np.linspace(-pen.random()*.29,u,11)],
-               38,pen.uniform(.24,.68))
-    for j in range(156):
-        u=pen.gauss(.872,.176)
-        h=pen.uniform(-.162,2.75)
-        dh=pen.uniform(.087,.42)
-        p.hair([point(u,h),point(u-.027,h+dh*.56),point(u-.071,min(2.84,h+dh))],
-               50,pen.uniform(.05,.22))
-    # Continue the low, soiled return past the tangent in staggered runs.
-    # It sweeps up toward the handle, tapering into the window reserve.
-    for j in range(95):
-        u=.009+j*.0102+pen.gauss(0,.016)
-        v=pen.gauss(.158,.035)-.08*abs(u-.95)
-        h=pen.uniform(-.19,-.075)
-        p.hair([point(u+.32,h),point(u+.151,(h+v)/2),point(u,v)],
-               51,pen.uniform(.11,.36))
-    # Roll the shoulder with two changes of pressure. The spare band is
-    # paper showing between the lower and upper families.
+    # Broken low shadow and the narrow, irregular reserve on the turn.
+    p.fill(run(-.194,-.021,1.011)+[point(u,v) for u,v in
+           [(1.011,.19),(.93,.32),(.874,.303),(.73,.61),(.57,.56),(.285,.805),
+            (.19,.776),(-.021,.998)]],138)
+    p.fill(run(-.194,-.022,.52)+[point(u,v) for u,v in
+           [(.49,.073),(.37,.156),(.405,.182),(.121,.77),(-.022,.792)]],107)
+    # A last few pulls across the broken shadow under the end handle.
+    for j in range(21):
+        h=pen.uniform(.11,.71)
+        u=.55-.53*h+pen.gauss(0,.062)
+        p.hair([point(a,h-.075*a) for a in np.linspace(u-.39,u+.19,9)],
+               53,pen.uniform(.09,.28))
+    for mid,n in [(.09,18),(.43,19),(.76,16),(1.33,6),(1.89,10),(2.52,13),(2.75,6)]:
+        for j in range(n):
+            h=mid+pen.gauss(0,.049)
+            lo,hi=(-pen.uniform(.05,.54),pen.uniform(.25,.77))
+            if pen.random()<.35:lo,hi=pen.uniform(.54,.93),1+pen.uniform(.03,.14)
+            tilt=pen.uniform(-.024,.046)
+            p.hair([point(u,h+tilt*u+pen.gauss(0,.0009)) for u in np.linspace(lo,hi,9)],
+                   41,pen.uniform(.1,.32))
+    # Two broad flat bands in the roof shoulder.
     def barrel(a):
         return run(2.916+radius*sin(a),start,last)
     edges=[0,.32,.79,1.15,pi/2]
-    for a,b,g in zip(edges,edges[1:],[173,201,180,161]):
+    for a,b,g in zip(edges,edges[1:],[148,163,163,142]):
         p.fill(barrel(a)+barrel(b)[::-1],g)
-    for j in range(27):
-        h=2.917+j*.0067
-        if .046<h-2.917<.127:continue
-        p.hair(run(h,pen.uniform(-6,-.13),pen.uniform(1,9)),57,pen.uniform(.12,.43))
-    p.hair(run(3.013,-7.2,4.2),227,.91)
+    p.hair(run(3.013,-3.2,2.3),184,.72)
     p.hair(barrel(pi/2),69)
     # Finish each pressure band at the opposite roof silhouette.
     def far_edge(a):
         return pt(x+1.32+.18*cos(a),y+2.916+.18*sin(a),z)
-    for a,b,g in zip(edges,edges[1:],[173,201,180,161]):
+    for a,b,g in zip(edges,edges[1:],[148,163,163,142]):
         p.fill([barrel(a)[-1],far_edge(a),far_edge(b),barrel(b)[-1]],g)
     p.line([far_edge(a) for a in np.linspace(pi/2,0,14)],65,1.44)
     # One unbroken stroke per trim, including both tangent points. Small
     # pressure changes affect the lower edge of each narrow ribbon.
     us=[*np.linspace(start,0,309)[:-1],*np.linspace(0,1,28)[:-1],*np.linspace(1,1+2.80/arc,122)]
-    for h,width,g in [(2.816,.074,143),(2.853,.019,206),(-.191,.063,115),
-                      (-.166,.019,171),(-.096,.007,208),(2.808,.007,84),
-                      (2.847,.008,226),(2.887,.004,76),(-.194,.008,46),(-.12,.005,212)]:
+    for h,width,g in [(2.816,.074,143),(2.853,.019,161),(-.191,.063,115),
+                      (-.166,.019,145),(-.096,.007,174),(2.808,.007,84),
+                      (2.847,.008,178),(2.887,.004,76),(-.194,.008,46),(-.12,.005,176)]:
         line=[point(u,h+pen.gauss(0,.00083)) for u in us]
         line.extend(point(u,h+width+pen.gauss(0,.00065)) for u in reversed(us))
         p.fill(line,g)
@@ -835,16 +813,16 @@ def train(page,t,platform_mask=None,count=3,face='both'):
                                       for theta in np.linspace(0,pi/2,15)]+[R(1.5-d,h)]
                 p.fill(hood(2.96)+hood(top)[::-1],142)
                 p.hair(hood(top),37)
-                p.hair(hood(top-.021),222)
-                for j in range(8):
+                p.hair(hood(top-.021),165)
+                for j in [1,5]:
                     p.hair(hood(top-.04-.013*j),45,.42)
                 continue
             if face!='side':
                 p.fill([R(*q) for q in roundrect(-1.5+d,2.95,1.5-d,top,.055)],111,32,1.64)
-                p.line([R(d-1.409,top-.019),R(1.4-d,top-.019)],212,1.2)
+                p.line([R(d-1.409,top-.019),R(1.4-d,top-.019)],173,1.2)
             if face!='rear':
                 p.fill([S(*q) for q in roundrect(a,2.976,b,top,.052)],163,44,1.7)
-                p.line([S(a+.058,top-.024),S(b-.055,top-.024)],238,1.47)
+                p.line([S(a+.058,top-.024),S(b-.055,top-.024)],179,1.47)
                 if top==3.35:
                     for u in [a+.312,b-1.02]:
                         for j in range(4):
@@ -935,22 +913,31 @@ def paving(page):
     deck=floor(rect(-2.2,41.6,5,115))
     mask=np.zeros_like(p.a)
     cv.fillPoly(mask,[np.int32(np.array(deck)*16)],255,cv.LINE_AA,4)
-    p.fill(deck,124)
-    # Long, broken sweeps across the slabs. Let the last stretch at the
-    # north end rest. Cross only the two dark spaces between reflections.
-    lift=stops(p,62,13)
-    yy,xx=np.indices(p.g.shape,dtype='f')
-    band=(yy>556+lift*17)&(xx<1460+lift*37)
-    family(p,(0,501,page.w,page.h),-.039,2.08,97,.54,29,502,byte(mask*band))
-    shade=((xx<282+lift*43)|((xx>590+lift*46)&(xx<1110+lift*63)))&(yy>677+lift*45)
-    family(p,(0,563,1360,page.h),.114,2.18,78,.54,29,507,byte(mask*shade))
+    p.fill(deck,92)
+    # Thin, flat pools share the direction of the slab joints. Leave
+    # untouched lanes of paving between them.
+    for a,b,length in [(188,886,125),(340,808,108),(736,719,123),
+                       (813,965,181),(617,894,77),(1228,1010,163),
+                       (498,1049,149),(297,664,69),(511,597,44)]:
+        for j in range(3):
+            u=a+r.gauss(0,length*.19)
+            v=b+r.gauss(0,8)
+            span=length*r.uniform(.37,1.02)
+            pts=[(u+span*cos(t)+r.gauss(0,5),
+                  v+span*(.053*sin(t)-.036*cos(t))+r.gauss(0,1.75))
+                 for t in np.arange(0,2*pi,.17)]
+            p.fill(pts,r.choice([79,83,105,108]))
+    # Save an uninterrupted mid-grey lane between the reflections and
+    # short marks under the bench. Only the foreground gets long strokes.
+    for x,y,n in [(58,942,54),(474,839,38),(727,1030,61),(1156,978,32)]:
+        scuffs(p,r,x,y,n,113,32,35)
     p.fill(floor(rect(4.7,41.6,5,115)),149)
     for z in range(45,115,3):
         n=1.76*min(1,11/(z-39))+.21
         for x,X in [(-2.2,-.46),(-.43,1.41),(1.41,3.77),(3.77,5)]:
             p.line(floor([(x,z),((x+X)/2,z+r.uniform(-.009,.009)),(X,z)]),r.randint(39,71),n)
             if z<61:
-                p.line(floor([(x,z-.027),(X,z-.017)]),198,n*.69)
+                p.line(floor([(x,z-.027),(X,z-.017)]),153,n*.61)
     p.line(floor([(4.7,41.6),(4.7,115)]),83,1.35)
     p.fill(floor(rect(4.2,41.6,4.35,115)),178,70,1)
     p.line(floor([(4.211,41.6),(4.211,115)]),202,1.3)
@@ -976,8 +963,8 @@ def paving(page):
             p.hair(q,56,.74)
             p.hair([(x,y+1.68) for x,y in q],206,.71)
     # Overlapping flat strokes in patches, with a change of direction at joints.
-    for i in range(1380):
-        a,b=r.uniform(0,page.w),r.uniform(565,page.h)
+    for i in range(584):
+        a,b=r.uniform(0,page.w),r.uniform(651,page.h)
         if not mask[int(b),int(a)]:continue
         for k in range(r.randint(2,8)):
             u=a+r.gauss(0,9)
@@ -1098,43 +1085,55 @@ def light(page,t,layers,deck):
     water=deck.astype('f')/255
     for name in ['train','lamps','bench']:
         water*=1-layers[name].matte.astype('f')/255
-    ground=np.zeros_like(x)
+    ground=np.zeros_like(deck)
     glow=np.zeros_like(x)
     dark=np.zeros_like(x)
-    def streak(a,b,width,height,strength):
-        r=(y-b)/height
-        dx=(x-a-2.77*ripple-flicker)/width
-        v=np.exp(-r*r-np.square(dx/(1+.16*np.minimum(r*r,3))))
-        return v*strength
     flicker=f(52,8)*2.26
+    def skips(X,Y,s,seed,power,post=False):
+        # Mirror the source, then pick out separate shelves of water. Width,
+        # pressure and lift belong to a group of two to six pencil pulls.
+        pen=random.Random(seed)
+        for group in range(94 if post else 45):
+            q=pen.uniform(.04,5.6) if post else pen.uniform(-1.06,.94)
+            u=X+pen.gauss(.04,.086)*s
+            v=Y+s*q
+            span=s*pen.uniform(.112,.39)
+            weight=power*pen.uniform(.52,1.)
+            if not post and abs(q)>.64:weight*=.41
+            if post and group%3==0:span*=1.58
+            for j in range(pen.randint(2,6)):
+                x0=u-s*pen.uniform(.008,.086)
+                y0=v+j*max(.71,s*.013)
+                width=span*pen.uniform(.47,1.3)
+                pts=[(x0-width,y0+.011*s),(x0-width*.31,y0+pen.gauss(0,.006*s)),
+                     (x0+width*.39,y0),(x0+width*.73,y0-.009*s)]
+                cv.polylines(ground,[np.int32(np.array(pts)*16)],False,
+                             round(255*weight*pen.uniform(.73,1)),2 if j==1 else 1,cv.LINE_AA,4)
     for j,z in enumerate(LAMP_Z):
         a,b=pt(-2.01,3.31,z)
         X,Y=pt(-2.02,0,z)
         s=1720/(z-39.4)
-        glow+=.69*spot(a,b,s*.206,s*.145)
-        ground+=.41*spot(X+12,Y,s*1.5,s*.48)
+        glow+=.54*spot(a,b,s*.219,s*.167)
         if a<0:continue
-        ground+=streak(X+8,Y+2.1*s,.55*s,2.77*s,.50)
-        ground+=streak(X+13,Y+2.12*s,.148*s,2.59*s,.82)
-        dark+=streak(X,Y+.68*s,.081*s,1.28*s,.84)
+        skips(X+8,Y,s,251+j,.97,True)
+        # Dark reflection of the lamp post, interrupted by ripples.
+        pen=random.Random(173+j)
+        for k in range(27):
+            u=X+pen.gauss(0,s*.022)
+            v=Y+pen.uniform(0,1.9)*s
+            d=pen.uniform(.017,.105)*s
+            cv.line(dark,(round(u-d),round(v)),(round(u+d),round(v)),
+                    pen.uniform(.14,.39),1+int(k%3==0))
     glow*=1-.84*layers['lamps'].matte.astype('f')/255
     tx,ty,tz=scene.at('train',t)
-    departing=layers["train"].matte.any()
-    for m in range(3 if departing else 0):
-        for z,power in zip([1.2,2.9,7.4,9.3,14.2,16],WINDOWS[m]):
-            Z=tz+z+18.4*m
-            a,b=pt(tx-1.5,1.47,Z)
-            s=1245/(Z-39.4)
-
-            X,Y=pt(tx-1.5,-1.32,Z)
-            # The farther pair is interrupted by the shadow of the sill.
-            bounce=1 if z<5 else .23 if z<10 else .74
-            ground+=power*bounce*streak(X,Y,.26*s,s*1.03,.58)
-            ground+=power*bounce*streak(X,Y,.081*s,s*.77,.45)
-    for dx in ([-1.15,1.15] if departing else []):
-        a,b=pt(tx+dx,.536,tz-.04)
-        s=308/(tz-39.4)
-        glow+=spot(a,b,.54*s,.54*s)*.66
+    if layers["train"].matte.any():
+        for m in range(3):
+            for i,(z,power) in enumerate(zip([1.2,2.9,7.4,9.3,14.2,16],WINDOWS[m])):
+                Z=tz+z+18.4*m
+                X,Y=pt(tx-1.5,-1.32,Z)
+                # The sill cuts the middle pair off at the platform edge.
+                bounce=.87 if z<5 else .23 if z<10 else .54
+                skips(X,Y,1245/(Z-39.4),601+6*m+i,power*bounce)
     # Bench shadow, foot occlusion and a broken inverted image
     a,b=pt(1.61,0,45.15)
     # Drag the shadow left from two feet. Low pressure between them,
@@ -1158,10 +1157,13 @@ def light(page,t,layers,deck):
     image=layers['bench'].matte
     echo=cv.remap(image,x+6*ripple,2*b-y+3*flicker,cv.INTER_LINEAR).astype('f')/255
     dark+=echo*.27*np.exp(-np.maximum(0,y-b)/159)
-    # Little oscillations in the vertical reflections expose grey paving
-    ground=ground*(.86+.226*ripple)+.042*ripple
-    signed=glow+water*(np.minimum(ground,1)-dark)
-    return Layer(np.where(signed>0,255,20).astype('uint8'),byte(abs(signed)*255))
+    # The ripple pattern belongs to the wet paving. Reflections cannot
+    # brighten the pale kerb or light up the track.
+    ground=cv.remap(ground,x+3.4*ripple,y+.26*flicker,cv.INTER_LINEAR)
+    exposed=water*(layers["platform"].marks<143)
+    signed=glow+exposed*(ground.astype("f")/255)-water*dark
+    grey=np.where(signed>0,np.where(glow>.001,255,201),20)
+    return Layer(byte(grey),byte(abs(signed)*255))
 
 def rain(page,t,layers,deck,near):
     h,w=page.h,page.w
@@ -1169,7 +1171,7 @@ def rain(page,t,layers,deck,near):
     r=p.r
     # Each streak has its own fixed length and fall speed. Drift down and left.
     m=np.zeros_like(p.a)
-    for j in range(2900 if near else 17400):
+    for j in range(2350 if near else 16500):
         L=r.uniform(13,54) if near else r.uniform(4,24)
         L*=r.uniform(.45,1.17)
         dy=(t-9.3)*L*28
@@ -1177,13 +1179,18 @@ def rain(page,t,layers,deck,near):
         x=(r.uniform(-80,w+80)-slope*dy)%(w+160)-80
         y=(r.uniform(-70,h+70)+dy)%(h+140)-70
         v=r.uniform(24,127) if near else r.uniform(28,101)
-        if y>500:v*=.66
+        v*=1-.42*max(0,min(1,(y-431)/138))
+        # A quieter interval along the run. Keep a few close drops.
+        if near and j%5:
+            margin=min(x-680,1280-x,y-270,1055-y)
+            v*=1-(.68 if j%3 else .46)*max(0,min(1,margin/118))
         pts=[(round((x-slope*L*u)*16),round((y+L*u)*16)) for u in [0,.22,.74,1]]
         for i,k in enumerate([.54,1,.42]):
             cv.line(m,pts[i],pts[i+1],round(v*k),1,cv.LINE_AA,4)
     p.g[:]=255
     p.a=m
     if not near:
+        p.a[layers['station'].matte>128]=byte(p.a[layers['station'].matte>128]*.64)
         for name in ['train','bench','lamps']:
             p.a=cv.multiply(p.a,255-layers[name].matte,scale=1/255)
         p.a=cv.multiply(p.a,255-deck,scale=1/255)
@@ -1193,7 +1200,7 @@ def rain(page,t,layers,deck,near):
     for name in ['train','bench','lamps']:
         water=cv.multiply(water,255-layers[name].matte,scale=1/255)
     alpha=np.zeros_like(m)
-    for j in range(2900):
+    for j in range(1670):
         r=random.Random(36282+j)
         x=r.randrange(w)
         y=r.randrange(512,h)
@@ -1207,14 +1214,14 @@ def rain(page,t,layers,deck,near):
                 l=size*(phase+.33)*k
                 a=r.uniform(-pi,pi)
                 q=oval(x,y,l,l*scale*.207,a,a+r.uniform(3.4,6.1),26)
-                cv.polylines(alpha,[np.int32(np.array(q)*16)],False,int(245*(1-phase**2)),1,cv.LINE_AA,4)
+                cv.polylines(alpha,[np.int32(np.array(q)*16)],False,int(172*(1-phase**2)),1,cv.LINE_AA,4)
         if phase<.37:
             for i in range(3):
                 u=r.uniform(-1,1)
                 a,b=int(x+size*.32*u),int(y-r.random()*size*.34)
                 cv.line(alpha,(a,b),(a+round(size*.19*u),b-round(size*r.uniform(.05,.31))),
-                        r.randint(109,250),1,cv.LINE_AA)
-        cv.line(alpha,(x,y),(x+int(size),y-1),r.randrange(42,156),1,cv.LINE_AA)
+                        r.randint(82,192),1,cv.LINE_AA)
+        cv.line(alpha,(x,y),(x+int(size),y-1),r.randrange(32,126),1,cv.LINE_AA)
     p.a=np.maximum(m,cv.multiply(alpha,water,scale=1/255))
     result=layer(p)
     result.streaks=m
@@ -1425,6 +1432,11 @@ def eli_light(page,t,hero):
     for side,sign in [('R',1),('L',-1)]:
         depth=sign*(pose['ankR'][2]-pose['ankL'][2])
         density+=piece('trousers.'+side,'tread.'+side,'shoes.'+side)*.188*np.clip(.5+depth*2,0,1)
+    # Keep a single readable half-tone over the foreshortened ankle.
+    # Reduce the upper shoe shadow where it passes under the cuff.
+    ankle=J["ankR"]
+    link=piece("shoes.R") & (np.abs(y-ankle[1])<.075*s)
+    density[link]=np.minimum(density[link],.376)
     density+=leg*np.exp(-np.square((v-.895)/.082))*.18
     # Directional pencil lifts in the shadow only. The rest of the coat can breathe.
     pencil=Pencil(w,h,821,base=255)
@@ -1475,8 +1487,8 @@ def eli_light(page,t,hero):
     drops=np.zeros_like(lab)
     def glint(a,b,length):
         cv.line(drops,(int(a),int(b)),(int(a-.24*length),int(b+length)),226,aa-1,cv.LINE_AA)
-    for side,cap in [('L',[(-.059,.62,.014),(-.05,.11,.007),(.016,.29,.005)]),
-                     ('R',[(-.046,.16,.013),(.014,.75,.009),(.024,.28,.006),(.081,.05,.012)])]:
+    for side,cap in [('L',[(-.059,.62,.012)]),
+                     ('R',[(-.046,.16,.013),(.024,.48,.008)])]:
         for offset,lift,length in cap:
             a=int(J['sh'+side][0]+offset*s)
             top=np.flatnonzero(cloth[:,a])
@@ -1486,6 +1498,7 @@ def eli_light(page,t,hero):
     for index,side in enumerate('LR'):
         r=random.Random(614+index)
         if pose['planted'+side]:continue
+        if side=='R':continue  # leave a clean gap under the trailing shoe in overlap
         pos=J['heel'+side]
         for k in range(5):
             a,b=pos+[s*r.uniform(-.073,.04),s*r.uniform(0,.107)]
@@ -1626,6 +1639,35 @@ def props_sheet(layers):
     insert(1394,635,show(layers['platform'])[679:1080,1490:1895])
     return sheet
 
+def adjacent():
+    """Unscaled comparison through the light layer. No rain or figure."""
+    times=(9.250,9.292,9.333,9.375)
+    crops=[("Train side",1128,392),("Platform",12,775),("Wall",12,304)]
+    w,h=312,264
+    grid=np.full((3*(h+40)+45,4*(w+14)+10),255,np.uint8)
+    def label(x,y,text,size=.58):
+        cv.putText(grid,text,(x,y),cv.FONT_HERSHEY_SIMPLEX,size,49,1,cv.LINE_AA)
+    label(12,25,"SHOT 05    /    1:1    /    Rain off")
+    previous={}
+    for col,t in enumerate(times):
+        layers=draw_layers(camera(t),t)
+        still=compose(OrderedDict((k,v) for k,v in layers.items() if not k.startswith('rain-')))
+        x=12+col*(w+14)
+        label(x,56,f"{t:.3f} s")
+        for row,(name,left,top) in enumerate(crops):
+            y=83+row*(h+40)
+            if col==0:label(12,y-7,name,.48)
+            patch=still[top:top+h,left:left+w]
+            grid[y:y+h,x:x+w]=patch
+            # Keep moving specular light out of the paving measurement.
+            sample=patch[48:,:218] if name=='Platform' else patch
+            if col:
+                delta=cv.absdiff(previous[name],sample)
+                print(f"{times[col-1]:.3f} -> {t:.3f}  {name}: MAE {delta.mean():.6f}, max {delta.max()}")
+                if row and delta.any():raise AssertionError(name+' changed')
+            previous[name]=sample.copy()
+    save('adjacent.png',grid)
+
 def main():
     values()
     layers=proof()
@@ -1638,6 +1680,7 @@ def main():
         frame=compose(L,L.hero)
         moments.append(small(frame,960))
     save('motion.png',np.vstack(moments))
+    adjacent()
 
 if __name__=='__main__':
     main()

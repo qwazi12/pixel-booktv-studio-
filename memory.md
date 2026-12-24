@@ -31,6 +31,13 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 10:22 ET — Fourth pass of the shot 05 still, sent for decision
+- Tail lamps are small and dim in all five sampled moments. Hatching, roof edge, windows and reflections are quieter. Eli reads first at 480 px. Codex's design of Eli and his lighting is unchanged.
+- Checked separately from Codex, nine frames between 216 and 287: sky, station, platform, lamps and bench have zero difference. Train, light, Eli's light and rain change. About 1.6 s to draw each frame's place.
+- `art_gate.py` passes, neutral grey verified. Not watched as video.
+- My reservations: the windows now look flat grey, so the train has lost some of its glow; the pale lamp patch on the wall has hard edges; reflection bands are a little regular; raised hand still hard to see at 10.5 s; small odd wedge shapes at the foot of the train corner.
+- Gate still NOT YET PASSED until Dot decides.
+
 ### 2026-12-24 10:15 ET — Third pass of the shot 05 still, and Dot's review
 - Tone is now pencil strokes over flat washes; `graphite()` is gone; the round corner, Eli's outline and the rain on his shoulders are fixed. `art_gate.py` passes, neutral grey verified.
 - Dot (10:07 ET): the overall darkness is right; "white paper" is the medium, not a rule that every place is bright. The way Eli is lit in pass two is approved for intermediate production, not as final art. The still is NOT accepted yet.
