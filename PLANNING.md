@@ -26,3 +26,6 @@ Steps 2 to 9 come out of one command, from three data files, so they cannot disa
     cd pillar-08-space && python3 build.py scenes/last_train out/last_train
 
 The sheets are saved in `pillar-08-space/plans/<scene>/`. The two videos, with and without labels, stay on the computer that made them because videos are not kept in this repository.
+
+## The layout never shows
+The grey layout decides where things are. It does not supply the finished picture: no outlines of its boxes, no tones, no depth edges. The station, train and props are drawn as their own layers, then placed with the layout's camera. `pillar-08-space/art_gate.py` rejects a drawing program that uses the layout's picture; `art_gate.py --test` shows it catching broken examples. Passing it does not make a drawing good. That is judged by eye, next to the design sheets.

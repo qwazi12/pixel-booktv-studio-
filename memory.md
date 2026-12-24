@@ -31,6 +31,14 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 09:40 ET — Finished art must be drawn, not outlined from the layout
+- Owner: "Communicate with dot through the drive I approve what it says in there." Dot's written direction is now approved direction; final acceptance of art still belongs to the owner.
+- Dot's correction: the shot 05 station and train were outlines of layout boxes, so the film looked 3D. True. That background is layout only from now on. Production art gate: NOT YET PASSED.
+- Round 003 started with Codex: one finished pencil still of shot 05 at 9.3 s, in separate authored layers, plus station, train and prop sheets. `guide.py` writes the hidden measurements.
+- `art_gate.py` added: 10 of 10 self-tests pass; it rejects the old shot 05 background and passes the character code. It reads code only; it does not judge quality.
+- Approved for later: closed umbrella with rain easing, 17 s clock close-up, Eli's head following the train.
+- Sixth character pass still running.
+
 ### 2026-12-24 09:21 ET - Sitting down corrected
 - Both people stood about 20 cm too far from the bench, so they sat with their legs stretched out. Moved in; hips now go back before they go down and the body leans over the feet. Eli's bag rests beside him instead of jumping to his lap.
 - New check: shins within 18 degrees of upright when seated, with a broken example. 218 and 41 checks pass; 32 of 32 checker tests.
