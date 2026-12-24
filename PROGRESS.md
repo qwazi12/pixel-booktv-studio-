@@ -16,7 +16,7 @@ The current state of the work, updated with every save. History is in the commit
 | 9. Checks | 214 pass, none fail. 30 of 30 tests of the checker pass |
 | 10. Silent test | Three rounds. The train leaving is now clear. How many hours pass is still guessed. See `SILENT-TEST.md` |
 | Owner's go on version 3 | Waiting |
-| 11. Character sheets | Codex drew both characters once from Dot's approved looks. Not a good enough likeness; second pass under way (`collab/002-characters/FEEDBACK-1.md`) |
+| 11. Character sheets | Second pass done and much closer to the approved looks (`collab/002-characters/`). In motion the coat and hands snap, so a third pass is under way (`FEEDBACK-2.md`). Not approved |
 | 11b. Place and prop sheets | Dot has posted revised station, train and prop drawings. Waiting for the owner |
 | 12 to 14 | Not started |
 

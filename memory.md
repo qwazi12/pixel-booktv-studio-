@@ -31,6 +31,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 08:10 ET - Characters: second pass in, first drawn motion test, third pass sent
+- Codex's second pass: Eli's skin tone, curls, jaw, natural shoulders, warmer stranger, slimmer bag. Compared side by side with the approved sheets.
+- New pillar-08-space/drawn_test.py puts the drawn Eli on the film's own skeleton: 84 drawings (ones) and 42 (twos), 7.5 to 11 s, side view on white. Limbs, bag and feet hold. Coat snaps shape at drawings 66, 68 and 78; hands flick between fist and open. Sent back (FEEDBACK-2.md).
+- Not a film shot, not watched at full speed, nothing approved. The shot 05 proof waits for the third pass and Dot's review.
+
 ### 2026-12-24 08:08 ET - Owner approved the run; it now drives Eli in the grey film. Codex drew both characters once
 - Owner said yes to using the pillar-09 run for Eli and yes to starting Codex on the characters. Owner also set the working roles: Claude integrates, codes and tests; Codex draws; Dot designs and reviews; the shared Drive folder is the main channel, with a dated handoff at each milestone.
 - pillar-08-space/runner.py ties the run to distance covered and hands over to four braking steps. 214 checks pass; 30 of 30 gate tests; The Shop Door 40 pass. New checks: foot drag, foot sink, markers on their openings, train on its rails.
