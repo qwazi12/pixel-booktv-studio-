@@ -1,0 +1,27 @@
+{
+ "frame": [960, 540],
+ "shots": [
+  {
+   "id": "A",
+   "t": [0, 3],
+   "beat": "Running along the shops",
+   "size": "full",
+   "camera": {
+    "keys": [{"t": 0, "eye": [-7.5, 1.5, -4.6], "look": [-7.5, 1.0, 2], "fov": 36}, {"t": 3, "eye": [1.2, 1.5, -4.6], "look": [1.0, 1.0, 2], "fov": 36}]
+   },
+   "subjects": [{"id": "runner", "in_frame": 0.95, "visible": 0.6}],
+   "axis": {"name": "pavement run", "kind": "heading", "of": "runner"},
+   "virtual": "Camera stands in the road, clear of the runner"
+  },
+  {
+   "id": "B",
+   "t": [3, 7],
+   "beat": "Reaches for the handle and opens the door",
+   "size": "full",
+   "camera": {"keys": [{"t": 3, "eye": [-1.3, 1.5, 0.1], "look": [1.3, 1.0, 3.2], "fov": 46}]},
+   "subjects": [{"id": "runner", "in_frame": 0.95, "visible": 0.5}, {"id": "shop_door", "in_frame": 0.95, "visible": 0.2}],
+   "axis": {"name": "to the door", "kind": "line", "a": "runner", "b": "shop_door.handle"},
+   "reestablish": "Runner turns to the door: new line from runner to handle"
+  }
+ ]
+}

@@ -17,7 +17,8 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
  Nothing deployed.
 ## Pending / Next
 - READ FIRST: this whole file, then every new or changed note in the private Drive folder "Pixel Studio - Pencil Art Direction - 2026-12-23" (Dot's art direction).
-- Spatial layout and continuity gate (Dot's note 00A) must exist and pass before any scene is drawn. Not built.
+- The Last Train: owner to look at the grey plan and the third-pass heads. Then Codex designs Eli and the stranger; then the studio rig replaces the grey figures and the gate is rerun.
+- No scene is drawn until its plan passes pillar-08-space and has been looked at.
 - Measure the jog against Dot's revised target (small brief dip, not a squat). Not done.
 - Round 001 with Codex (collab/001-heads): compare both agents' heads with the references, then show the owner.
 - Owner to review step 0.7: does the run still look robotic?
@@ -30,6 +31,13 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 21:57 ET - The Last Train started: layout gate built, heads third pass back
+- Owner confirmed in this session: start The Last Train, Codex fixes the heads.
+- New pillar-08-space: world, blocking and shots as data; checker, grey renderer, build and tests. The Last Train 178 checks pass; The Shop Door 36 pass; 24 of 24 gate tests ok (20 broken plans refused for the right reason). Rough sequence 720 frames, 24 fps, 30 s, local and in Drive only.
+- A look at the frames found four faults the first pass of the checks missed (sun out of frame, umbrella across Eli on screen, train hidden, reaction too loose). Fixed; two new rules added. Not watched at full speed. Not independently reviewed yet.
+- My choices, not the owner's: hours pass at 17 s; the stranger's entrance; camera positions.
+- Codex third pass in collab/001-heads: strokes instead of fill, joined mouth and beard, shorter chin, continuous turn. Rerun identical. Still wrong: far eye vanishes fast at 55 to 60 degrees, regular tuft under the lip, her chin still pointed in side view, bun join, flat jaw when looking up. heads3.svg (18 MB) and turn3.mp4 stay local. NOT approved.
+
 ### 2026-12-23 21:07 ET - Round 001 second pass back; Dot's review and assignment read
 - Codex's second pass is in collab/001-heads (heads2.py, heads2.png, turn2.png, before-after.png, LESSON-2.md). Rerun separately: heads2.png and turn2.png came out identical. heads2.svg (4 MB) stays local; the code writes it.
 - Better: directional strokes in hair and beard, heavier brows, softer mouths, two computed in-between angles. Still wrong: hair is still mostly solid, the opening around the man's mouth looks stamped, the far eye is cramped at 65 degrees, the woman's chin is long and sharp in side view. Turning has not been seen in motion. NOT approved.

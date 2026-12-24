@@ -1,0 +1,44 @@
+{
+ "name": "The Shop Door",
+ "units": "metres",
+ "axes": "x east, y up, z north; yaw clockwise from north",
+ "walk": [{"id": "pavement", "y": 0, "poly": [[-14, 0], [14, 0], [14, 3.6], [-14, 3.6]]}],
+ "barred": [{"id": "road", "poly": [[-14, -7], [14, -7], [14, 0], [-14, 0]]}],
+ "ground": [
+  {"id": "road", "y": -0.14, "tone": 170, "poly": [[-30, -20], [30, -20], [30, 0], [-30, 0]]},
+  {"id": "pavement", "y": 0, "tone": 228, "poly": [[-30, 0], [30, 0], [30, 3.6], [-30, 3.6]]}
+ ],
+ "objects": [
+  {"id": "kerb", "kind": "structure", "at": [0, 0, 0], "yaw": 0, "solid": false, "parts": [{"box": [-30, -0.14, 0, 30, -0.002, 0.15], "tone": 150}]},
+  {
+   "id": "row",
+   "kind": "building",
+   "at": [0, 0, 3.6],
+   "yaw": 0,
+   "solid": true,
+   "parts": [
+    {"box": [-30, 0, 0.05, 1.0, 4.5, 0.4], "tone": 195, "name": "wall"},
+    {"box": [1.9, 0, 0.05, 30, 4.5, 0.4], "tone": 195, "name": "wall"},
+    {"box": [1.0, 2.1, 0.05, 1.9, 4.5, 0.4], "tone": 195, "name": "wall"},
+    {"box": [-2.6, 0.8, 0, 0.4, 2.3, 0.05], "tone": 120},
+    {"box": [3, 0.8, 0, 6, 2.3, 0.05], "tone": 120},
+    {"box": [0.8, 0, 0.41, 2.1, 2.3, 0.45], "tone": 70}
+   ]
+  },
+  {
+   "id": "shop_door",
+   "kind": "door",
+   "at": [1.45, 0, 3.62],
+   "yaw": 180,
+   "solid": false,
+   "front": [0, 0, 1],
+   "measure": {"door_height": 2.08, "door_width": 0.88, "handle_height": 1.02},
+   "anchors": {"handle": {"at": [0.34, 1.02, 0.08], "normal": [0, 0, 1], "part": "leaf"}},
+   "parts": [
+    {"box": [-0.44, 0, -0.03, 0.44, 2.08, 0.02], "tone": 165, "name": "leaf", "move": {"key": "shop_door", "hinge": [-0.44, 0], "deg": -52}},
+    {"box": [0.31, 0.92, 0.02, 0.37, 1.12, 0.08], "tone": 50, "name": "leaf_handle", "move": {"key": "shop_door", "hinge": [-0.44, 0], "deg": -52}}
+   ]
+  },
+  {"id": "post", "kind": "lamp", "at": [-4, 0, 0.5], "yaw": 0, "solid": true, "parts": [{"box": [-0.06, 0, -0.06, 0.06, 3.4, 0.06], "tone": 90}]}
+ ]
+}

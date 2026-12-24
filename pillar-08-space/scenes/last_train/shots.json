@@ -1,0 +1,141 @@
+{
+ "frame": [960, 540],
+ "shots": [
+  {
+   "id": "01",
+   "t": [0, 2],
+   "beat": "Pursuit: he runs after the train",
+   "size": "wide",
+   "camera": {"keys": [{"t": 0, "eye": [1.7, 1.75, -4.2], "look": [4.35, 1.35, 14], "fov": 30}], "follow": "eli"},
+   "subjects": [{"id": "eli", "in_frame": 0.95, "visible": 0.6}, {"id": "train", "in_frame": 0.95, "visible": 0.3}],
+   "axis": {"name": "chase", "kind": "heading", "of": "eli"}
+  },
+  {
+   "id": "02",
+   "t": [2, 4],
+   "beat": "Shoes hit the puddle",
+   "size": "close",
+   "camera": {"keys": [{"t": 2, "eye": [1.3, 0.42, 13.2], "look": [3.4, 0.32, 13.1], "fov": 42}], "follow": "eli"},
+   "subjects": [{"id": "eli", "part": "feet", "in_frame": 0.95, "visible": 0.6}],
+   "axis": {"name": "chase", "kind": "heading", "of": "eli"}
+  },
+  {
+   "id": "03",
+   "t": [4, 7],
+   "beat": "Side view of the run",
+   "size": "full",
+   "camera": {"keys": [{"t": 4, "eye": [-1.6, 1.45, 22.2], "look": [3.4, 1.0, 22.2], "fov": 36}], "follow": "eli"},
+   "subjects": [{"id": "eli", "in_frame": 0.95, "visible": 0.6}],
+   "axis": {"name": "chase", "kind": "heading", "of": "eli"}
+  },
+  {
+   "id": "04",
+   "t": [7, 9],
+   "beat": "The doors close",
+   "size": "medium",
+   "camera": {"keys": [{"t": 7, "eye": [1.9, 1.5, 45.6], "look": [5.1, 1.1, 49.5], "fov": 40}]},
+   "subjects": [
+    {"id": "train", "part": "doorway", "in_frame": 0.95, "visible": 0},
+    {"id": "train", "part": "door_a", "in_frame": 0.95, "visible": 0.6},
+    {"id": "train", "part": "door_b", "in_frame": 0.95, "visible": 0.6}
+   ],
+   "axis": {"name": "chase", "kind": "heading", "of": "eli"}
+  },
+  {
+   "id": "05",
+   "t": [9, 12],
+   "beat": "The train leaves, he brakes",
+   "size": "wide",
+   "camera": {
+    "keys": [
+     {"t": 9, "eye": [-0.3, 1.65, 40.6], "look": [4.3, 1.15, 49.5], "fov": 44},
+     {"t": 12, "eye": [-0.3, 1.65, 41.6], "look": [4.3, 1.15, 51], "fov": 44}
+    ]
+   },
+   "subjects": [{"id": "eli", "in_frame": 0.95, "visible": 0.6}, {"id": "train", "in_frame": 0.3, "visible": 0.25}],
+   "axis": {"name": "chase", "kind": "heading", "of": "eli"}
+  },
+  {
+   "id": "06",
+   "t": [12, 14],
+   "beat": "He takes it in",
+   "size": "close",
+   "camera": {"keys": [{"t": 12, "eye": [2.35, 1.62, 49.6], "look": [3.36, 1.56, 47.6], "fov": 17}]},
+   "subjects": [{"id": "eli", "part": "head", "in_frame": 0.95, "visible": 0.6}],
+   "axis": {"name": "chase", "kind": "heading", "of": "eli"}
+  },
+  {
+   "id": "07",
+   "t": [14, 17],
+   "beat": "He turns, walks to the bench and sits",
+   "size": "full",
+   "camera": {"keys": [{"t": 14, "eye": [4.75, 1.55, 50.4], "look": [2.6, 0.85, 46.9], "fov": 46}]},
+   "subjects": [{"id": "eli", "in_frame": 0.95, "visible": 0.6}, {"id": "bench", "in_frame": 0.95, "visible": 0.5}],
+   "axis": {"name": "to the bench", "kind": "line", "a": "eli", "b": "bench.centre"},
+   "reestablish": "New action: his path to the bench, shown whole in one wide shot"
+  },
+  {
+   "id": "08",
+   "t": [17, 19],
+   "beat": "Wet hands and the bag",
+   "size": "close",
+   "camera": {"keys": [{"t": 17, "eye": [3.1, 1.45, 46.9], "look": [2.0, 0.72, 46.7], "fov": 30}]},
+   "subjects": [{"id": "eli", "part": "hands", "in_frame": 0.95, "visible": 0.5}],
+   "axis": {"name": "bench pair", "kind": "line", "a": "bench.seat_n", "b": "bench.seat_s"},
+   "reestablish": "Hours later: new action line along the bench"
+  },
+  {
+   "id": "09",
+   "t": [19, 22],
+   "beat": "A stranger sits down",
+   "size": "full",
+   "camera": {"keys": [{"t": 19, "eye": [4.9, 1.45, 45.3], "look": [1.9, 0.82, 45.75], "fov": 46}]},
+   "subjects": [{"id": "eli", "in_frame": 0.95, "visible": 0.5}, {"id": "stranger", "in_frame": 0.95, "visible": 0.5}],
+   "axis": {"name": "bench pair", "kind": "line", "a": "bench.seat_n", "b": "bench.seat_s"}
+  },
+  {
+   "id": "10",
+   "t": [22, 25],
+   "beat": "Offer, grip, release",
+   "size": "medium",
+   "camera": {"keys": [{"t": 22, "eye": [4.3, 1.2, 46.0], "look": [1.8, 1.08, 46.2], "fov": 44}]},
+   "subjects": [
+    {"id": "umbrella", "in_frame": 0.9, "visible": 0.4},
+    {"id": "eli", "part": "hands", "in_frame": 0.5, "visible": 0.3},
+    {"id": "stranger", "part": "hands", "in_frame": 0.5, "visible": 0.3}
+   ],
+   "axis": {"name": "bench pair", "kind": "line", "a": "bench.seat_n", "b": "bench.seat_s"}
+  },
+  {
+   "id": "11",
+   "t": [25, 27],
+   "beat": "He opens it and smiles",
+   "size": "medium",
+   "camera": {"keys": [{"t": 25, "eye": [4.0, 1.35, 48.0], "look": [1.75, 1.2, 46.3], "fov": 42}]},
+   "subjects": [{"id": "eli", "part": "head", "in_frame": 0.95, "visible": 0.6}, {"id": "umbrella", "in_frame": 0.9, "visible": 0.4}],
+   "axis": {"name": "bench pair", "kind": "line", "a": "bench.seat_n", "b": "bench.seat_s"}
+  },
+  {
+   "id": "12",
+   "t": [27, 30],
+   "beat": "Dawn over the rails",
+   "size": "wide",
+   "camera": {
+    "keys": [
+     {"t": 27, "eye": [-1.8, 2.15, 46.2], "look": [1.7, 1.62, 46.2], "fov": 42},
+     {"t": 30, "eye": [-2.0, 2.15, 46.2], "look": [1.7, 1.62, 46.2], "fov": 42}
+    ]
+   },
+   "subjects": [
+    {"id": "eli", "part": "head", "in_frame": 0.95, "visible": 0.6},
+    {"id": "stranger", "part": "head", "in_frame": 0.95, "visible": 0.6},
+    {"id": "umbrella", "in_frame": 0.95, "visible": 0.6},
+    {"id": "track", "part": "rail_e", "in_frame": 0.02, "visible": 0.4}
+   ],
+   "axis": {"name": "bench pair", "kind": "line", "a": "bench.seat_n", "b": "bench.seat_s"},
+   "reestablish": "Reverse view from behind the bench, wide enough to show both people, bench and rails",
+   "level": [["track.far_a", "track.far_b"]],
+   "sky": "sun"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "duration": 7,
+ "fps": 24,
+ "actors": {
+  "runner": {
+   "height": 1.7,
+   "radius": 0.22,
+   "tone": 120,
+   "enter": "moving",
+   "path": [[0, [-9.5, 1.9]], [2.2, [-1.6, 1.9]], [3.1, [0.3, 2.25]], [3.9, [0.88, 3.06]]],
+   "yaw": [[0, 90], [2.4, 90], [3.2, 60], [3.9, 0]],
+   "gait": [[0, 3.9, "run"]],
+   "gaze": [[0, "shop_door.handle"]]
+  }
+ },
+ "motion": {},
+ "states": {"shop_door": [[0, 0], [5.0, 0], [6.4, 1]]},
+ "props": {},
+ "contacts": [{"id": "h", "actor": "runner", "hand": "R", "to": "shop_door.handle", "t": [4.6, 7]}],
+ "handoffs": [],
+ "operates": [{"actor": "runner", "state": "shop_door", "contact": "h"}],
+ "jumps": [],
+ "story": [
+  {
+   "id": "reaches",
+   "say": "The runner is at the door before pulling it",
+   "at": 4.6,
+   "fact": "distance",
+   "a": "runner",
+   "b": "shop_door.handle",
+   "op": "<",
+   "value": 1.2
+  },
+  {"id": "faces", "say": "The runner faces the door", "at": 4.6, "fact": "faces", "a": "runner", "b": "shop_door.handle", "op": "<", "value": 45}
+ ]
+}
