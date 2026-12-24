@@ -31,6 +31,13 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 09:45 ET — Sixth character pass in; my mistake about Eli's coat corrected
+- Codex's sixth pass: seated coats, bag on the bench, neck patch removed, resting hands, umbrella grips. I reran `seat_check.py --checks`: same results, 0 grip misses in 281, both coats clear the seat. Looked at stills only, nothing at full speed.
+- Codex reports standing, running and all 72 shot 05 drawings unchanged. Not rerun by me.
+- Still off: waiting hands are palms up; after the umbrella turns upright Eli holds it thumb down, so the plan needs a change of grip; finger stacking is too even; Eli's coat jumps about 13 cm at the bag around frame 342 while he turns.
+- My error: the round 003 brief said Eli's coat is dark. The approved coat is pale. I paused the request, wrote FEEDBACK-1.md and continued it in the same conversation. No drawing was lost.
+- First unfinished still already reads as a drawn place instead of boxes. Production art gate still NOT YET PASSED.
+
 ### 2026-12-24 09:40 ET — Finished art must be drawn, not outlined from the layout
 - Owner: "Communicate with dot through the drive I approve what it says in there." Dot's written direction is now approved direction; final acceptance of art still belongs to the owner.
 - Dot's correction: the shot 05 station and train were outlines of layout boxes, so the film looked 3D. True. That background is layout only from now on. Production art gate: NOT YET PASSED.

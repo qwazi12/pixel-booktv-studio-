@@ -142,3 +142,34 @@ parts = draw_parts(projected_pose, view, "eli", hands=hands, cloth=trail, lifts=
 ```
 
 Omit `lifts` for the single-pose estimate. The current baseline is the fourth delivery in `pass25/characters.py`. Use `python3 -B smooth_check.py` for all shot, stop and turn measurements and `python3 -B smooth_check.py --foot` for the close sheet. The [hem table](hem-results.md) includes the single-pose fallback.
+
+## Sixth pass · seat and hand contact
+
+Use the scene's existing seat curve. Two running thighs can briefly look bent from the camera, so a knee angle alone is a poor way to decide which drawing to use. Keep the waist attached to the upper coat, roll the back onto the seat slightly ahead of the hip, and let only the front return fall beyond the bench. Both actors use the same seat edge, 230 mm forward of the final hip and 100 mm below it. Shortening the stranger's entire pattern also moved the fold back into the bench. Shorten the free end only. Use the curved outline to clip the lining and interior folds. Seat the bag by its bottom at Eli's left side, keeping the strap on the right shoulder.
+
+The neck joins the base of the skull. When the head tips down in profile the crown travels forward. Carrying that displacement into the throat sends a rectangle beyond the nose. Ease the attachment back under the skull as the projected tilt grows. Check both directions of the turn, including the approach to the bench.
+
+Use the film's grip anchors as the centres of the closed hands. Seat the wrist inside the cuff. Group four fingertips around the shaft, then carry the thumb across the first two. Start the palm outline where a fixed ray through the wrist meets the hull so a change of hull vertex cannot change the seam. When a forearm points at the camera, take some of the sleeve direction from the upper arm. The contact stays at the joint.
+
+### Caller example
+
+For a world pose and a subject-to-camera direction, use the weight from the same contact that drives the hand target.
+
+```python
+from characters import draw_parts
+
+actor = scene.actors[who]
+shafts, contact = {}, {}
+for side in 'LR':
+    weight, _ = scene.grip(who, side, t)
+    if weight > 0:
+        shafts[side] = scene.prop('umbrella', t)[1]
+        contact[side] = weight
+
+parts = draw_parts(actor.body(t), view, who, seated=actor.sit(t),
+                   shafts=shafts, contact=contact)
+```
+
+A supplied shaft takes full grip by default. The optional contact weight eases the reach and release. The shaft points from handle towards tip. For perspective joints use the corresponding projected tangent, as in `seat_check.film`. Paint the prop between the palm and `grip.L` or `grip.R`. During the exchange paint the shaft once and put both sets of returning fingers over it. The shaft and bench in the studies are registration guides, separate from the actor. The scene and compositor are unchanged.
+
+Run `python3 -B seat_check.py` for the three sheets. Run `python3 -B seat_check.py --checks` for the measured outlines, lowered head turns and shot-camera samples. Both accept a round-local output folder. The motion report compares neighbouring exposures within shots and then subdivides the two descents and three contact changes.

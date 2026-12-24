@@ -13,7 +13,6 @@ from space import Scene
 import characters as current
 
 import shot_proof as shot
-from pass25 import characters as previous
 
 def shot_pose(frame):
     """Project the shot joints exactly as shot_proof.person does, without rasterizing."""
@@ -124,6 +123,7 @@ def shot_report():
     assert subnew[32][0]<.75*subnew[16][0] and subnew[16][0]<.75*subnew[8][0]
 
 def shot_worker(args):
+    from pass25 import characters as previous
     i,poses=args
     if i in (2,3): return refine((previous,current)[i%2],poses)
     return shot_test(previous if i==0 else current,poses,shot_lifts() if i==1 else None)
@@ -256,6 +256,7 @@ def measure(module,poses):
     return peaks,switches
 
 def run_case(case):
+    from pass25 import characters as previous
     baseline,poses=case
     return measure(previous if baseline else current,poses)
 

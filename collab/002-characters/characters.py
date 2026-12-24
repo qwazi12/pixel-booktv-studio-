@@ -882,10 +882,114 @@ def legs(parts,J,P,woman):
         trouser(parts,J,P,s,woman,i==0)
         parts.append(tread)
 
+def _contact(parts,base,side,woman,wrist,e,centre,along,across,amount,holding):
+    """Draw in a palm frame. For a grip the second axis runs down the
+    shaft, and x=0 is the centre of the 26 mm cylinder. The guide/prop
+    can pass between the palm and the returning fingers.
+    """
+    light,mid,shade=(249,231,211) if woman else (214,194,176)
+    p=Pen(parts,centre*.001,.001,along,across)
+    p.part(('grip.' if holding else 'rest.')+side,'hand'+side)
+    if holding:
+        shape='M-41 -29 Q-28 -49 -6 -44 Q23 -45 31 -34 Q43 -23 34 -9 Q42 4 34 12 Q38 25 29 30 Q26 44 7 44 Q-20 45 -40 27'
+    else:
+        shape='M-52 -24 Q-35 -37 -10 -35 Q7 -36 21 -28 L56 -13 Q69 -5 62 3 Q74 16 59 19 Q59 31 46 31 Q40 42 25 39 L-8 30 Q-37 29 -52 21'
+    # Join the palm to the two corners of the wrist inside the cuff.
+    axes=p.axes
+    axis=rot(e)*np.linalg.det(axes)
+    ends=np.array([wrist-e*22-axis*29,wrist-e*22+axis*29])
+    q=path(shape)@axes+centre
+    outline=curve([ends[0],mix(ends[0],q[0],.6),*q,mix(q[-1],ends[1],.4),ends[1]],False,.3)
+    if holding:
+        # As the prop rolls, the projecting wrist can be on either side
+        # of the fist. Wrap the palm around both instead of crossing itself.
+        hull=cv2.convexHull(np.vstack((q,ends,centre+V(-43,7)@axes)).astype('float32')).reshape(-1,2)
+        # Start at the same radial seam throughout the roll. Selecting a
+        # nearest hull vertex jumps as the wrist recedes inside the palm.
+        if np.linalg.det(axes)<0: hull=hull[::-1]
+        ray=unit(ends[0]-centre)
+        offsets=(hull-centre)@rot(ray)
+        nxt=np.roll(offsets,-1)
+        ix=np.flatnonzero((offsets>=0)!=(nxt>=0))
+        t=offsets[ix]/(offsets[ix]-nxt[ix])
+        hits=mix(hull[ix],hull[(ix+1)%len(hull)],t[:,None])
+        index=np.argmax((hits-centre)@ray)
+        outline=np.vstack([hits[index],np.roll(hull,-ix[index]-1,axis=0),hits[index]])
+    # The palm turns over during the reach. Match the direction of the
+    # wrist seam before interpolating its two endpoints.
+    for part in base:
+        for mark in part.marks:
+            if mark.clip is None:
+                old=mark.xy*1000
+                if cv2.contourArea(old.astype("float32"),oriented=True)*np.linalg.det(axes)<0:
+                    old=old[::-1]
+                edge=mix(resample(old,129),resample(outline,129),amount)
+                mark.xy=np.vstack((edge,edge[0]))*.001
+            else:
+                mark.opacity*=1-amount
+                mark.clip=base[0].marks[0].xy
+    if amount<1:
+        p.clip=base[0].marks[0].xy
+    if holding:
+        p('M-36 -21 Q-21 -38 4 -29 L14 32 Q-18 49 -38 21',0,0,mid,.34)
+        # Taper the little finger and roll each pad a different distance
+        # past the centre line. Soft short ellipses describe the nails.
+        for i,(x,y,w,r) in enumerate([(-18,32,46,10),(-21,13,55,11),(-23,-7,60,12),(-21,-27,55,12)]):
+            pts=[(x+5,y-r+2),(x+w-12,y-r-2),(x+w,y-r*.48),
+                 (x+w+1,y+3),(x+w-6,y+r-1),(x+11,y+r),(x,y+5),(x-1,y-2)]
+            p(curve(pts,True),2.9,78,light-3+i,.14)
+            p(curve([(x,y+2),(x+8,y+r-3),(x+w-6,y+r-3),(x+19,y+r-6)],True),0,0,mid,.26)
+            p(curve([(x+16,y-6),(x+5,y-5),(x+3,y+2),(x+12,y+5),(x+16,y+4)]),1.45,128)
+            p(curve([(x+w-17,y-8),(x+w-15,y-3),(x+w-16,y)]),1.38,132)
+        thumb='M-43 19 C-43 0 -41 -24 -25 -36 Q-16 -43 -5 -42 L18 -32 Q30 -24 19 -15 Q12 -11 2 -16 L-13 -20 Q-22 9 -36 12'
+        p(path(thumb)+[2,4],0,0,shade,.33)
+        p(thumb,2.75,69,light,.14)
+        p('M5 -36 Q14 -34 20 -28 Q24 -18 14 -18 L3 -23 Q0 -29 5 -36',1.5,120)
+        p('M-27 -19 Q-23 -22 -14 -21',1.7,100)
+        p('M-35 5 Q-25 4 -20 -9',1.65,112)
+    else:
+        p('M-42 -8 Q-22 0 5 15 L46 29 Q41 40 27 37 L-4 28 Q-29 26 -42 15',0,0,mid,.21)
+        for i,(x,y) in enumerate([(62,3),(59,19),(46,31)]):
+            p(curve([(x,y),(x-9,y-5),(21-i*5,y-14),(5-i*6,y-18)]),2.5,78)
+            p(curve([(x-4,y-9),(x-6,y-13),(x-14,y-15),(x-16,y-10),(x-11,y-7)]),1.52,128)
+            p(curve([(x-13,y-10),(x-9,y-8),(x-8,y-5)]),1.4,125)
+            p(curve([(7-i*7,y-19),(12-i*7,y-22),(17-i*7,y-20)]),1.8,128)
+        thumb='M-45 -10 Q-28 -39 -9 -37 Q14 -39 30 -26 Q36 -16 25 -13 C17 -12 6 -19 -1 -15 Q-10 -3 -21 -2'
+        p(path(thumb)+[1,5],0,0,shade,.32)
+        p(thumb,2.65,75,light,.12)
+        p('M-28 -18 Q-15 -13 -12 -9',1.6,116)
+        p('M14 -31 L24 -29 Q32 -23 26 -18 L13 -19 Q9 -24 14 -31',1.45,121)
+        p('M-36 11 Q-19 19 -1 15',1.65,126)
+    p.fade(amount)
+
 def arm(parts,J,P,side,woman,a_view,far,running,openness):
     a,b,c=[P(J[k+side])*1000 for k in ('sh','el','hand')]
+    seated=J['_seated']
+    shaft=J['_shafts'].get(side)
+    close=J['_contact'].get(side,1.) if shaft is not None else 0.
+    target=c.copy()
+    if seated and woman:
+        c-=P(UP)*seated*(1-close)*48
+    if seated and not woman:
+        separation=(J['handR']-J['handL'])@J['r']
+        rub=ease(separation,.29,.14)*seated*(1-close)
+        # Allow the palms to slide past one another without colliding cuffs.
+        side_axis=1 if side=='R' else -1
+        gap=.36*(.196-separation)
+        c+=P(J['r']*side_axis*gap-UP*(.038+.012*side_axis))*1000*rub
+    # Project the wrist setback with the forearm. Near end-on, let the
+    # knuckles cover the cuff instead of shortening the forearm to zero.
+    if close:
+        c-=close*.255*(c-b)
     facing=abs(J['_view']@J['f'])
     d,e=unit(b-a),unit(c-b)
+    if close:
+        # Looking almost along a forearm, its screen direction can turn
+        # through half a circle in a frame. Roll the cuff with the upper
+        # sleeve here. Neither joint nor grip centre is displaced.
+        foreshortened=ease(np.linalg.norm(c-b),186,64)
+        e=unit(c-b+d*(133*close*foreshortened))
+        c-=e*close*foreshortened*26
     n,m=rot(d),rot(e)
     k=unit(n+m)
     width=49 if woman else 57
@@ -907,6 +1011,12 @@ def arm(parts,J,P,side,woman,a_view,far,running,openness):
                 mix(b,c,.62)+m*r*1.02,c-e*41+m*r*.95,c-e*10+m*r*.99]
         q=resample(curve(long),23)
         if d@e<.94: q=mix(q,resample(curve(bent),23),ease(d@e,.94,.55))
+        if close:
+            # The folded forearm sits in front of the elbow. End both
+            # upper seams under the cuff as the visible forearm shrinks.
+            short=curve([a+d*14+n*r*.85,mix(a,c,.38)+n*r,
+                         c-e*46+m*r*.93,c-e*12+m*r*.91])
+            q=mix(q,resample(short,23),close*foreshortened)
         return list(q)
     # The outer seam starts under the collar, crosses the shoulder and
     # continues around the elbow. The inside edge fades before the shoulder.
@@ -951,6 +1061,7 @@ def arm(parts,J,P,side,woman,a_view,far,running,openness):
     p(curve([c-e*123+m*38,c-e*93+m*7,c-e*76-m*46]),2.6,123)
     p(curve([b+e*58+fore*36,b+e*91+fore*43,c-e*92+fore*11,b+e*120+fore*16],True),0,0,None,.5)
     p.clip=None
+    start=len(parts)
     h=Pen(parts,c/1000,.001,-m*hand_sign,e)
     # Match thumb web, fingertips, knuckles and wrist independently.
     fist=['M-34 -24 L-42 26 Q-51 43 -46 66','M-46 66 Q-43 92 -35 99 Q-30 106 -23 105 L-19 102',
@@ -1002,12 +1113,29 @@ def arm(parts,J,P,side,woman,a_view,far,running,openness):
     h(thumb,3.58,76,250 if woman else 216,.11)
     nail=thumb[22:30]
     h(mix(nail,thumb[38:30:-1],.32),1.63,124)
-    cuff=Pen(parts,c/1000,.001,m,e)
+    base=parts[start:]
+    depth=1-.38*close*foreshortened if close else 1
+    cuff=Pen(parts,c/1000,.001,m,e*depth)
     cuff.part('cuff.'+side,'hand'+side)
     w=width+2
     cuff(curve([(-w,-53),(-5,-67),(w,-52),(w,0),(0,-12),(-w,1)],True,.38),4.7,80,249,.23)
     cuff(curve([(-w,-45),(-5,-60),(w,-46)]),2.2,151)
     if woman: cuff.oval(33*hand_sign*(1-2*reverse),-35,10,11,3.6,85,219)
+
+    if seated:
+        # Settle the palms on the lap. Aim the fingertips inwards, then
+        # let the raised hand slide across the other as the joints move.
+        direction=unit(P(J['f']*.082+J['r']*hand_sign*.133-UP*.065))
+        across=rot(direction)
+        across*=-hand_sign
+        centre=c+direction*66
+        _contact(parts,base,side,woman,c,e,centre,direction,across,seated,False)
+    if close:
+        d=unit(P(shaft))
+        if np.linalg.norm(d)<.001: d=V(0,1)
+        if seated:
+            for m in parts[-1].marks: m.opacity*=1-close
+        _contact(parts,base,side,woman,c,e,target,-rot(d)*hand_sign,d,close,True)
 
 def buttons(p,x,ys,woman):
     for i,y in enumerate(ys):
@@ -1059,7 +1187,60 @@ def _panel_lift(joints,side,lifts):
     reach,folded=_kick(joints,side)
     return (.72*clamp((reach-.09)/.54)+.28*folded)*ease(reach,-.24,.02)
 
-def coat(parts,J,P,a,woman,sign,running,lifts=None):
+def _lap(J,P,a,sign,woman,lean,pel,hem,end):
+    """Unroll the skirt from each side seam over the seat and knee.
+    Landmarks are millimetres from the pelvis in the turning view. The seat
+    is 100 below the pelvis and its front edge is 230 forward of it.
+    """
+    front=[(-192,-38),(-207,22),(-226,109),(-224,185),(-186,194),
+           (-123,187),(-72,180),(-30,185),(0,181),(39,186),(86,181),
+           (135,190),(185,196),(224,182),(226,99),(210,19),(192,-38)]
+    quarter=[(-183,-38),(-183,33),(-163,86),(-72,96),(12,94),(73,119),
+             (105,187),(164,201),(232,184),(291,175),(340,183),(404,180),
+             (456,166),(455,53),(414,-24),(292,-58),(183,-38)]
+    profile=[(-154,-38),(-162,31),(-132,88),(-27,96),(118,95),(211,94),
+             (246,113),(264,168),(301,196),(347,180),(397,170),(455,178),
+             (489,158),(498,59),(459,-38),(323,-65),(154,-38)]
+    away=[(-187,-38),(-190,31),(-168,85),(-82,96),(43,96),(124,92),
+          (179,103),(213,164),(252,181),(296,167),(350,170),(417,169),
+          (457,146),(459,65),(417,-16),(317,-51),(187,-38)]
+    back=[(-187,-38),(-202,24),(-208,65),(-196,89),(-163,96),(-120,96),
+          (-79,95),(-43,96),(0,96),(46,96),(87,95),(133,96),(161,96),
+          (194,91),(210,68),(201,26),(187,-38)]
+    q=key(a,front,quarter,profile,away,back)
+    size=.91 if woman else 1
+    q[:,0]*=size
+    # Match the knee line in high views, leaving contact with the seat fixed.
+    knee=(P((J['kneeL']+J['kneeR'])*.5-J['hip'])*1000)*[sign,1]
+    over=key(a,[0,.45,.84,1,1,1,1,1,1,1,1,1,1,1,.84,.45,0],
+             [0,0,0,.12,.34,.49,.6,.81,1,1,1,1,1,1,.94,.6,0],
+             [0,0,0,0,.22,.45,.58,.68,.76,.85,.95,1,1,1,1,.63,0],
+             [0,0,0,0,0,.25,.45,.7,.8,.9,1,1,1,1,.86,.56,0],np.zeros(17))
+    # Resolve camera elevation separately from actual knee bend during descent.
+    k=(393 if woman else 439)*sin(radians(a))
+    q[:,0]+=over*np.clip(knee[0]-k,-50,60)
+    q[:,1]+=over*np.clip(knee[1]-37,-160,78)
+    q[:,1]-=np.clip(1-over*2,0,1)*J['_view'][1]*64
+    # The same bench supports both figures. Keep the roll at the edge
+    # independent of leg length, including the stranger's lower knee.
+    support=ease(a,45,90)*ease(a,135,90)
+    q[4:8,0]=mix(q[4:8,0],V(118,222,251,269),support)
+    q[4:7,1]=mix(q[4:7,1],V(96,95,109)+J['_view'][1]*V(117,220,249),support)
+    q=q*[sign,1]+lean
+    q[[0,-1]]=lean*(472/510)+np.array([[-pel*size*sign,0],[pel*size*sign,0]])
+    edge=curve(q,False,.75)
+    def warp(x,y):
+        h=np.clip((y-472)/(end-472),0,1)
+        u=np.clip(.5+.5*x/(pel+(hem-pel)*h),0,1)
+        def along(t):
+            return np.stack([np.interp(t,np.arange(len(edge)),v) for v in edge.T],axis=1)
+        l,r=along(h*27),along(144-h*27)
+        # Both side seams and the scalloped hem constrain the cloth between.
+        b=along(27+u*90)-mix(edge[27],edge[117],u[:,None])
+        return mix(l,r,u[:,None])+b*h[:,None]**2
+    return edge,warp
+
+def coat(parts,J,P,a,woman,sign,running,lifts=None,seated=0):
     sh=(J['shL']+J['shR'])*.5
     sh=mix(sh,J['neck']-.034*unit(J['neck']-J['hip']),.45)
     hip=J['hip']
@@ -1088,7 +1269,7 @@ def coat(parts,J,P,a,woman,sign,running,lifts=None):
         if curl: heels.append((ankle[0]*1000,curl))
     drift=-push*t*304*sign+31*(L-R)
     drift*=1-.67*max((curl for _,curl in heels),default=0)
-    def warp(pts):
+    def warp(pts,fold=True):
         x,y=pts.T
         h=np.minimum(y/510,1)
         flutter=np.clip((y-425)/650,0,1)**1.6
@@ -1113,13 +1294,19 @@ def coat(parts,J,P,a,woman,sign,running,lifts=None):
                 xx-=curl*drop**2*side*across*.27
                 offset=(xx-lean[0]-centre)/159
                 yy-=fall*curl*215*np.exp(-offset**2)
-        return np.stack([xx,yy],axis=-1)
+        plain=np.stack([xx,yy],axis=-1)
+        if seated and fold and np.any(y>472):
+            below=y>472
+            plain[below]=mix(plain[below],lap(x[below],y[below]),seated)
+        return plain
     p=Pen(parts,base,.001,warp=warp)
     b=key(a,[218,180,192,238],[196,168,183,220],[144,123,154,194],[197,173,187,231],[218,180,192,237])
     shoulder,waist,pel,hem=b
     end=998 if woman else 1060
     waist-=17*woman
     hem+=29*woman
+    if seated:
+        drape,lap=_lap(J,P,a,sign,woman,lean,pel,hem,end)
     def panel(s):
         return [(s*77,-84),(s*shoulder*.82,-27),(s*shoulder,10),(s*shoulder*.98,133),
                 (s*waist,291),(s*(waist+8),352),(s*pel,472),(s*(pel+18),680),
@@ -1170,11 +1357,21 @@ def coat(parts,J,P,a,woman,sign,running,lifts=None):
         lining=curve([left[6],(-170,683),(-135,884),(-61-41*drive,1060-50*drive),(7,1013-55*drive),
                       (82,820),(123,680),right[6]],False,.68)
         p(mix(resample(panel,120),resample(lining,120),lift),4.9,78,207,.63)
-        p.fade(ease(lift,0,.2))
+        p.fade(ease(lift,0,.2)*(1-ease(seated,0,.15)))
+        lining_mark=p.current.marks[0]
     front_view=0 if woman else ease(a,75,46)
     p.part('coat skirts','hip')
     panel[:,1]-=front_view*45*np.clip((panel[:,1]-875)/160,0,1)
+    # Blend matching seam landmarks before drawing. The lining, button
+    # band and crease marks use the same coordinates inside this edge.
     rim=p(panel,5.8,72,round(249-54*front_view),.36+.3*front_view)
+    if seated:
+        standing=base+warp(panel,False)*.001
+        # Gather the lower back before weight reaches the bench.
+        u=np.arange(len(rim))
+        preload=seated*(1-seated)*.65*ease(a,25,80)
+        back=np.clip((66-u)/29,0,1)
+        rim[:]=mix(standing,base+drape*.001,(seated+preload*back)[:,None])
     if rounding:
         # The first corner lies three Hermite spans below the waist.
         u=np.arange(len(rim))
@@ -1185,10 +1382,12 @@ def coat(parts,J,P,a,woman,sign,running,lifts=None):
         blend=rounding*np.clip(np.minimum(u,u[::-1])/18,0,1)**2
         rim[:]=mix(rim,soft,blend[:,None])
     mask=p.map(curve(left+mid+right[::-1],True,.53))
-    if rounding:
+    if rounding or seated:
         # Six spans from the shoulder to the top of the skirt.
         start=6*9
         mask[start:start+len(panel)]=rim
+    if seated and lift>0:
+        lining_mark.clip=mask
     if front_view>0:
         cx=key(a,[0,0],[115,134],[152,188])[0]
         gap=(67*front+running*95)*front_view
@@ -1216,10 +1415,11 @@ def coat(parts,J,P,a,woman,sign,running,lifts=None):
             # of the vertical edge must not carry a pointed tip below it.
             edge=curve(line,True,.39)
             edge[:,1]=np.minimum(edge[:,1],y+2)
+            if seated: p.clip=mask
             p(edge,5.75,69,249,.35)
-            p.clip=None
             p(curve([(points[2][0]*.84,21),(points[4][0]*.86,315),(points[7][0]*.78,719),(points[9][0]*.8,1012)]),2.5,150)
             p.fade(ease(a,75,61))
+            p.clip=None
         buttons(p,cx-78*front,[246,403,559],False)
         for mark in p.current.marks[-12:]: mark.opacity=front_view
     p.part('coat folds','hip')
@@ -1290,6 +1490,46 @@ def coat(parts,J,P,a,woman,sign,running,lifts=None):
             x=-110*front+12*t
             p(curve([(x,382),(x+26,392),(x-26,515),(x-53,504)],True,.12),3.4,108,251)
             for mark in p.current.marks[-4:]: mark.opacity=ease(a,94,61)
+    if seated:
+        p.part('lap folds','hip')
+        p.clip=mask
+        for s in [-1,1]:
+            x=s*pel
+            for i in range(3):
+                root=(x*(.86-.08*i),475+i*25)
+                middle=(x*(.55-.11*i),515+i*61)
+                tip=(x*(.24-.09*i),565+i*47)
+                p(curve([root,middle,tip,(middle[0],middle[1]+19-i*4)],True),0,0,228,.44)
+                p(curve([root,middle,tip]),3.2-i*.4,98+i*12)
+        p.fade(seated*(1-rear)*.74)
+        # Tension runs over the bent knee. On the inside it doubles back
+        # in short creases rising from the point of contact with the bench.
+        lap_pen=Pen(parts,P(hip),.001,V(sign,0),V(0,1))
+        lap_pen.part('knee folds','hip')
+        lap_pen.clip=mask
+        k=(rim[13*9]-P(hip))*[1000*sign,1000]
+        h=(rim[8*9]-P(hip))*[1000*sign,1000]
+        for start,bend,endpt in [
+            ((-94,48),(83,61),h+(-5,-15)), ((5,37),(140,16),k+(-78,-71)),
+            (h+(-58,-101),h+(28,-150),h+(65,-27)),
+            (k+(-117,-92),k+(-51,-61),k+(-48,54)),
+            (k+(-63,-84),k+(-21,-47),k+(-23,69))]:
+            arc=curve([start,bend,endpt])
+            lap_pen(np.vstack([arc,arc[::-1]+np.sin(np.linspace(0,pi,len(arc)))[:,None]*[-12,15]]),0,0,232,.5)
+            lap_pen(arc,2.95,116)
+        lap_pen.fade(seated*ease(a,16,71)*ease(a,164,122))
+        # Break the vertical fall across the upper planes of both knees.
+        lap_pen.part('lap returns','hip')
+        for s in (-1,1):
+            knee=P(J['knee'+('L' if s==sign else 'R')]-hip)*[1000*sign,1000]
+            def crease(pts):
+                return curve([knee+V(x*s,y) for x,y in pts])
+            for arc in [crease([(-63,-32),(-39,-69),(12,-80),(63,-55)]),
+                        crease([(-36,-124),(20,-94),(54,-66),(71,-15)]),
+                        crease([(-76,-8),(-51,-30),(-42,15),(-30,59)])]:
+                lap_pen(np.vstack([arc,arc[::-1]+[7*s,9]]),0,0,231,.35)
+                lap_pen(arc,2.6,127)
+        lap_pen.fade(seated*ease(a,52,23))
     p.clip=None
     return p
 
@@ -1300,10 +1540,18 @@ def neckline(p,J,P,a,woman,sign,headscale,headtop):
     # join the head to the moving shoulder base in screen coordinates
     pivot=J['neck']-.034*unit(J['neck']-J['hip'])
     base=P(pivot)
+    # The crown swings forward in projection when looking down. The
+    # throat stays at the base of the skull, behind the turned cheek.
+    sideways=ease(abs(P(J['hu'])[0]),.05,.29)
+    tilt=ease(-J['hf'][1],.12,.36)*max(sideways,ease(J['_seated'],0,.18))
+    if tilt:
+        centre=P(J['head'])
+        socket=mix(centre,base,.28)-V(0,headscale*128)
+        headtop=mix(headtop,socket,tilt)
     origin=(headtop-base)*1000
     dx=origin[0]*sign+6*t
     top=origin[1]+headscale*1000*119
-    r=46 if woman else 52
+    r=(46 if woman else 52)-tilt*9
     neck=Pen(p.parts,base,.001,V(sign,0),V(0,1))
     contour=curve([(dx-r,top),(dx-r,top+50),(-r,-80),(-r-21,-82),(-43,-56),(c,-44),
                 (62,-57),(55,-79),(dx+r,top+47),(dx+r,top)],True,.45)
@@ -1363,7 +1611,7 @@ def neckline(p,J,P,a,woman,sign,headscale,headtop):
     p(curve([(-134,21),(x,10),(135,16)]),(1.9 if woman else 2.9)*rear,122)
     p.warp=original
 
-def satchel(parts,J,P,a,sign,running):
+def satchel(parts,J,P,a,sign,running,seated=0):
     t=sin(radians(a))
     top=P(J['shR']-J['r']*.052+UP*.048)
     if sign>0:
@@ -1377,7 +1625,14 @@ def satchel(parts,J,P,a,sign,running):
     # the silhouette on each side of the body.
     hidden=ease(a,47,79)*ease(a,137,107) if sign>0 else 0
     b.origin+=V(-.04*hidden,0)
+    if sign>0 and seated:
+        hidden=mix(hidden,ease(a,14,42)*ease(a,134,110),seated)
     dx=-running*t*54-12*t+quarter*28
+    if seated:
+        # Keep the bottom on the seat beside the anatomical left hip.
+        rest=P(J['hip']-J['r']*.284-J['f']*.097-UP*.100)
+        b.origin=mix(b.origin,rest-V(0,.268),seated)
+        dx*=1-seated
     b.part('bag','hipL')
     def bagline(pts):
         return curve([(x+y*dx/260,y) for x,y in pts],True,.66)
@@ -1403,23 +1658,35 @@ def satchel(parts,J,P,a,sign,running):
     p(line+normal*.68,2.1,105)
     p(np.vstack((line[-4]-normal[-4],line[-4]+normal[-4])),4*(1-wrap),82)
     # The exposed ribbon loses pressure as the anchor rounds the flank.
-    p.fade(ease(hidden,.96,.27))
+    p.fade(max(ease(hidden,.96,.27),seated*ease(a,77,42)))
     return hidden
 
-def draw_parts(joints,camera,character='eli',hands=None,cloth=None,lifts=None):
+def draw_parts(joints,camera,character='eli',hands=None,cloth=None,lifts=None,seated=0,shafts=None,contact=None):
     """Return named Part objects in painter order. Accept Actor.body's dictionary
     and a subject-to-viewer vector in world axes. No input arrays are modified.
     hands maps L/R to fist (0) through relaxed (1, default). cloth sets
     independent skirt trail from settled (0) to full stride (1). With None
     infer it from the current pose. lifts optionally supplies independent
-    L/R rear hem responses in [0,1] from hem_lifts. The caller owns history.
+    L/R rear hem responses in [0,1] from hem_lifts. Pass Actor.sit(t) as
+    seated and optionally map hand sides to world shaft directions in shafts.
+    contact optionally maps each of those sides to its grip weight (0..1,
+    default 1). Insert a prop immediately before grip.L or grip.R.
     """
     hands={} if hands is None else hands
     def amount(x):
         if not np.isfinite(x): raise ValueError('expected a finite amount')
         return clamp(float(x))
+    seated=amount(seated)
     grip={s:amount(hands.get(s,1)) for s in 'LR'}
     J={k:np.asarray(v,float) for k,v in joints.items() if isinstance(v,(list,tuple,np.ndarray))}
+    J['_seated']=seated
+    J['_contact']={side:amount(value) for side,value in (contact or {}).items()}
+    J['_shafts']={}
+    for side,direction in (shafts or {}).items():
+        d=np.asarray(direction,float)
+        if side not in ('L','R') or d.shape!=(3,) or not np.isfinite(d).all() or np.linalg.norm(d)<1e-9:
+            raise ValueError('expected L/R and nonzero finite shaft directions')
+        J['_shafts'][side]=unit(d)
     woman=character.lower()=='stranger'
     if character.lower() not in ('eli','stranger'): raise ValueError(character)
     direction=np.asarray(camera,float)
@@ -1444,6 +1711,7 @@ def draw_parts(joints,camera,character='eli',hands=None,cloth=None,lifts=None):
     # A trailing ankle still holds the skirt out as the knees pass.
     extension=clamp((max((J['hip']-J['ank'+s])@J['f'] for s in 'LR')-.08)/.56)
     trail=amount(cloth) if cloth is not None else .33*motion+.67*extension
+    if seated: trail*=1-seated
     parts=[]
     legs(parts,J,P,woman)
     far='L' if sign>0 else 'R'
@@ -1458,7 +1726,7 @@ def draw_parts(joints,camera,character='eli',hands=None,cloth=None,lifts=None):
             parts.append(parts.pop(start))
     accessories=[]
     if not woman:
-        hidden=satchel(accessories,J,P,a,sign,motion)
+        hidden=satchel(accessories,J,P,a,sign,motion,seated)
         bag,strap=accessories
         # Let the coat cover a progressively wider part of the bag.
         # A second, clipped foreground pass preserves the outer sliver.
@@ -1484,7 +1752,7 @@ def draw_parts(joints,camera,character='eli',hands=None,cloth=None,lifts=None):
             inset=mix(.048,.011,4*hidden*(1-hidden))
             rim.marks.append(Mark(np.array([[edge,y0+inset],[edge,y1-inset]]),
                                   .0038,97,opacity=4*hidden*(1-hidden)))
-    p=coat(parts,J,P,a,woman,sign,trail,lifts)
+    p=coat(parts,J,P,a,woman,sign,trail,lifts,seated)
     if not woman:
         if hidden<1: parts.append(rim)
         if sign<0: parts.append(strap)

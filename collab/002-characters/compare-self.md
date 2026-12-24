@@ -1,29 +1,21 @@
-# Round 002 · fifth review · coat hem
+# Round 002 · sixth review
 
-[Fourth and fifth passes at 24 fps](pass36/hem.mp4) · [Feet and hem](foot.png) · [Run](moving.png) · [All 72 drawings](hem-results.md)
+[Seated](seated.png) · [Descent](sitting.png) · [Hands](grip.png) · [Camera measurements](seat-results.md)
 
-Only the rear skirt, its vent and the folds that follow them changed. In the clip and the close sheet, the camera projects the film poses and the hip stays fixed on the page. The run sheet still uses the four cycle poses and the single-pose call. The side row is pixel-identical to the fourth delivery.
+## What changed
 
-The maximum hip-relative distance across all 145 skirt vertices fell from **23.92 cm to 4.60 cm**. The single-pose peak is **7.31 cm**. Both stay below 9 cm on ones. The values below include horizontal swing. Sampling at fixed material points can give different numbers from sampling at fixed screen positions.
+- The coats gather at the hip, lie over the thighs and turn down outside the front edge. The first profile pass let the stranger's smaller pattern turn too soon. Matching that fold to the bench corrected a 60.88 mm intrusion. In the final side test the bare contour clears by at least 3.53 mm for each actor over 41 samples per descent. The stroke takes up most of that space.
+- The caller supplies the existing seat weight. Omitting it keeps the standing skirt and run. Eli's bag rests beside his left hip with its bottom within 0.23 mm of the seat in profile. The far-side bag is largely hidden in the right three-quarter view.
+- The grey patch came from the neck following the tilted crown. It also appeared on the approach before the seat weight rose. The attachment now stays under the skull. Check the lowered heads in profile at 16.5 and 18 seconds and in the film camera around 19.5 and 20.6 seconds. Both seated neck outlines stayed fixed through 360 one-degree samples at 36 degrees down. The facial construction is unchanged.
+- The waiting hands follow the scene's sliding offsets. Keeping the wrists apart gives the two thumbs room to pass. In the close view the return still reads more like brushing the fingers together than rubbing the full palms.
+- The stranger's left hand and Eli's right hand use separate contacts 130 mm apart. Four fingers clear both edges of the 26 mm guide and the thumb crosses on top. The shared hold runs from 23.7 to 24.3 seconds. The shaft stays on a separate layer. The little finger and ring finger still look rather evenly stacked in close-up.
 
-| Drawings | Fourth pass | Fifth pass with neighbouring poses |
-|---|---:|---:|
-| 0–1 | 17.42 cm | 4.43 cm |
-| 2–3 | 15.80 cm | 1.51 cm |
-| 7–8 | 0.38 cm | 4.60 cm |
-| 8–9 | 23.92 cm | 3.96 cm |
-| 9–10 | 3.96 cm | 1.75 cm |
-| 10–11 | 17.80 cm | 1.78 cm |
+## Motion review
 
-The left panel starts rising before drawing 9, peaks at 10 and lowers over the following drawings. At 8–9 the left panel sample travels 3.85 cm while the opposite corner travels 0.85 cm. Both panels have a rounded return at the vent.
+The camera check covers both characters at 24 fps from 14 through 30 seconds, including the endpoint. It includes the stranger before her entrance and skips comparisons across camera cuts. All 281 active hand samples met the anchor and finger coverage checks. This measures drawing geometry. The final scene must still composite the umbrella at the indicated depth.
 
-The [shoe and coverage checks](shot-results.md) found contact at all 144 placements and no disconnected patches after subtracting the coat. The minimum remaining cuff overlap was 1,893.67 projected mm² at 9L. Shoe outline measurements stayed identical at all three subdivisions. The [smoothness checks](smooth-results.md) also cover 230 stop intervals and 180 intervals per standing turn.
+At two, four and eight subdivisions per drawing the peak skirt steps during descent were 18.77, 9.43 and 4.72 mm for Eli and 5.99, 3.03 and 1.54 mm for the stranger. Near release the first cuff turned abruptly as the projected forearm shortened. With the revised sleeve the cuff peak at eighth steps fell from 39.5 to 17.0 mm. The release still travels quickly on ones. The hand joint itself travels 115.61 mm in one drawing there.
 
-## Visual review
+The largest contour readings deserve context. The bag overlap changes its clipping edge in the turn before sitting. Near and far ears exchange labels as the head crosses front. The original walking skirt also retains a small step near 18.79 seconds. The names and raw distances are in the report. In straight front views the lap is quite foreshortened, and at the rear the silhouette relies on the bench to show support.
 
-- In the [first attempt](pass26/hem.png) the vent moved away from the projected kick, hiding most of the sole at 9.
-- The [next attempt](pass27/hem.png) put it over the calf. The outer turn at 2 was sharp and a sliver of trouser showed outside the returning side at 13–14.
-- The [rounded panels](pass30/hem.png) drape over that knee. The higher kick in the separate cycle still hid the shoe. A [local fold](pass35/rear.png) now reveals the tread.
-- The free return still looks a little too round at 11–12. At 9 the coat covers much of the sole, with the lower tread visible. I inspected sampled frames of the comparison clip. The timing still needs owner review.
-
-The [fourth review](pass25/compare-self.md) is archived with its measurements. The caller can use the [panel controls](LESSON.md#fifth-review--rear-hem) without changing the skeleton, camera or existing trail control.
+The fifth pass is preserved in the round's working copies. All mark attributes matched on 30 standing poses, eight run views and 72 shot 05 drawings. The [hem](hem-results.md) and [shoe](shot-results.md) reports remain the run checks. No approval is implied.
