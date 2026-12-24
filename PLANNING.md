@@ -16,6 +16,7 @@ Nothing is drawn until steps 1 to 10 are done. Each step leaves a sheet in this 
 | 10. Silent test | Can someone who does not know the story follow it without labels or sound? | `SILENT-TEST.md` |
 | **Owner looks at the grey film** | **Go, or change it** | recorded in `PROGRESS.md` |
 | 11. Character sheets | Who are they, from every side? | made by Codex and Dot |
+| 11b. Place and prop sheets | Do the station, train, bench and umbrella agree from every side, at the planned sizes? | designed by Dot; checked on paper before anything moves |
 | 12. Pose plan | Which drawings are the key poses, and which go between? | not built yet |
 | 13. Layer plan | What is drawn separately, and what sits in front? | not built yet |
 | 14. Short pencil test | Does the hardest few seconds work when drawn? | not built yet |

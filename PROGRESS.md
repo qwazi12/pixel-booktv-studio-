@@ -17,6 +17,7 @@ The current state of the work, updated with every save. History is in the commit
 | 10. Silent test | Two rounds. Main story understood; the train leaving and the hours passing are not clear enough. See `SILENT-TEST.md` |
 | Owner's go on version 2 | Waiting |
 | 11. Character sheets | Codex and Dot. Request written, not started |
+| 11b. Place and prop sheets | Dot has posted revised station, train and prop drawings. Waiting for the owner |
 | 12 to 14 | Not started |
 
 Sheets: `pillar-08-space/plans/last_train/`
@@ -42,3 +43,9 @@ Sheets: `pillar-08-space/plans/last_train/`
 | Camera, hands and mouths, joints, face and shoulders, body | Built, not approved |
 | Heads by Codex, third pass | Not approved. Faults listed in `collab/002-characters/REQUEST.md` |
 | Second place through the same planner (The Shop Door) | 38 checks pass |
+
+## To do, passed on by Dot on 2026-12-24
+- Paper must be neutral white with black pencil. Our pencil sheets and the run videos still use a warm cream paper.
+- New check: the train must line up with its rails and its wheels must sit on them. Add a broken example that must be refused.
+- Look into a possible mismatch between the station exit marker and the actual door.
+- Grey layout faults listed in `pillar-08-space/plans/last_train/SILENT-TEST.md`.
