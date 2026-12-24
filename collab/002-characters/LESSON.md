@@ -103,3 +103,24 @@ python3 -B ../../pillar-08-space/drawn_test.py pass15/film
 ```
 
 The comparison imports the frozen second delivery in `pass11`. See `compare-self.md` for the review and `smooth-results.md` for all part measurements.
+
+## Fourth review · drawing a kick toward the camera
+
+1. Place the opening of the shoe at the ankle. Take length from the heel-to-toe direction and width from the actor's right axis projected across it. Build a single outline from neighbouring cross sections. Lift the leather at the ankle along the projected shin so there is material under the cuff throughout the kick.
+2. Draw the upper behind the trouser. Project the same sole again over the cuff as the bottom turns toward the lens. Clip that pass to the shoe outline. Keep the names `shoes.L`, `shoes.R`, `tread.L` and `tread.R` through the whole movement. A heel facing the lens can hide the ankle without changing which foot is drawn.
+3. Measure the clearance the near calf needs. Raise that side of the skirt across a broad area, carrying the vent, seam and hatch with it. Keep a single connected shape of trouser below the coat. Let the upper thigh disappear under the cloth. Shorten the folds at the cuff when the knee and ankle project close together.
+4. Compare consecutive shoe outlines twice. Keep the camera in the first measurement and remove ankle translation in the second. Subdivide the same pose pairs. A kick covers less distance in a shorter step. A drawing switch keeps a large residual step.
+5. Tip the face around the ears. Show the plane under the chin while the throat stays inside the collar. Shade the socket and the underside of the cheek before placing the lid. Put a few directed lines in each brow and leave gaps in the curl groups. At the nape, stagger where each short wave turns under the next.
+6. Build the hand around the knuckle arc. Curl each fingertip separately, then lay the thumb over the folded fingers. Clip palm detail and compressed elbow folds to the part receiving the marks.
+
+The drawing code uses Shapely for projected outlines. Keep `pass16/characters.py` with the check as its frozen third-delivery baseline. The previous review's measurements are in `pass16/smooth-results.md`. Run these commands in this round for the current six sheets and reports.
+
+```sh
+python3 -B characters.py
+python3 -B smooth_check.py --foot
+python3 -B smooth_check.py --sheet
+python3 -B smooth_check.py --controls
+python3 -B smooth_check.py
+```
+
+Use `--shot` for just the 72 camera poses and their subdivisions. The default also checks the stop and both turns. The film controls in `shot_pose` mirror the camera adapter in `shot_proof.person`. Keep the two in sync when the shot changes.

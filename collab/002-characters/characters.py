@@ -10,6 +10,8 @@ import sys
 import numpy as np
 import cv2
 from PIL import Image
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
 V = lambda *v: np.array(v, float)
@@ -183,7 +185,7 @@ def skin_tone(p, name, joint, outline, woman, light=251):
     """
     if not woman:
         p.part('skin tone.'+name,joint)
-        p(outline,0,0,210,.105)
+        p(outline,0,0,211,.04 if name=='head' else .085)
     p.part(name,joint)
     if woman: p(outline,0,0,light,.1)
 
@@ -192,7 +194,8 @@ def eye(p,x,y,side,wide,woman,turn,up):
     if wide<.045: return
     e=Pen(p.parts,p.map(V(x,y)),p.scale,p.axes[0]*side*wide,p.axes[1])
     e.current=p.current
-    h=.97-.15*abs(up)-.045*woman-.09*max(0,-up)
+    e.clip=p.clip
+    h=.95-.15*abs(up)-.045*woman-.09*max(0,-up)+side*(.043 if woman else -.038)
     def lid(pts):
         a=np.array(pts,float)
         a[:,1]*=h
@@ -203,7 +206,7 @@ def eye(p,x,y,side,wide,woman,turn,up):
         top=lid([(-14,1),(-9,-1.6),(-2,-4.3),(5,-4),(11,-.6),(15,0)])
     top[:,1]+=max(0,-up)*1.05
     if not woman:
-        top[:,1]+=1.24*np.sin(np.linspace(0,pi,len(top)))**.8
+        top[:,1]+=(1.46+.16*side)*np.sin(np.linspace(0,pi,len(top)))**.8
         e('M-11 6 Q-1 14 10 6 Q-3 11 -11 6',0,0,194,.32)
     bottom=lid([(15,-1 if woman else 1),(7,3),(1,4.9),(-6,4),(-14,2)])
     if turn:
@@ -212,13 +215,13 @@ def eye(p,x,y,side,wide,woman,turn,up):
     outline=np.vstack((top,bottom))
     if not woman:
         e(np.vstack((top,top[::-1]-[0,4])),0,0,191,.29)
-    e.clip=e(outline,0,0,247 if not woman else 254)
+    e.clip=e(outline,0,0,242 if not woman else 254)
     ix=side*(.85+turn*4)-.5
     gaze=2.3*max(0,-up)-.6*max(0,up)+.28-.68*woman
     e.oval(ix,-1+gaze,5.45-turn*2,6.25,1,58,91)
     e.oval(ix-.2,-1+gaze,3.1-turn,4.3,0,0,45)
     e.oval(ix+2,-2+gaze,1.1,1.2,0,0,253)
-    e.clip=None
+    e.clip=p.clip
     e(top,2.25 if woman else 2.12,47)
     e(bottom[7:-11],.65,151)
     e(curve([(-15,1),(-10,-5),(-2,-8.5),(7,-7),(15,-2)]),.95,131 if woman else 103)
@@ -233,16 +236,34 @@ def brow(p,x,y,side,wide,woman,turn):
     if wide<.07: return
     e=Pen(p.parts,p.map(V(x,y)),p.scale,p.axes[0]*side*wide,p.axes[1])
     e.current=p.current
+    e.clip=p.clip
     if woman:
         e('M-14 1 Q-8 -5 2 -6 Q12 -7 19 2 Q8 -4 -2 -1 Q-10 1 -14 1',.52,123,151,.2)
         for i in range(3):
             e(curve([(-13+i,1-i),(-4,-1-i),(5,-2-i*1.3),(16+i,1.1)]),.7,107+i*10)
     else:
-        rise=.4*side
-        e(curve([(-16,-1),(-13,-5.7),(-4,-5.5+rise),(8,-6.1),(15,-4.7),(22,4.5),
-                 (12,.9),(1,1.3),(-10,1.6)],True,.74),.62,69,73,.18)
-        for i in range(6):
-            e(curve([(-16+i*.4,1-i*.7),(-7,.4-i*.95),(9,.3-i*1.1),(17+i,2.6)]),.76,52+i*3)
+        rise=1.1*side
+        guide=curve([(-16,-1.2),(-11,-2.3),(-2,-2.7+rise),(8,-3.5),(14,-2.6),(21,3.8)])
+        t=np.linspace(0,1,len(guide))
+        thick=3.35*(1-t**3)*(.47+.53*np.sin(np.pi*t)**.36)
+        edge=np.column_stack([np.zeros_like(t),thick])
+        e(np.vstack((guide+edge,(guide-edge)[::-1])),0,0,105,.2)
+        # Rise at the root, comb outward over the ridge, taper at the tail.
+        for i in range(20):
+            j=2*i
+            root=guide[j]+V(-.7,thick[j]*(.83+.16*sin(i*2)))
+            end=guide[min(j+6+i//6,len(guide)-1)]-V(0,thick[j]*.78)
+            e(curve([root,mix(root,end,.50)+V(-1,-.9),end]),.84+.57*(1-t[j]),63+i%3*9)
+        for i in range(4):
+            e(guide[3+i:44-i]+edge[3+i:44-i]*(.49*i-.85),.85,60+i*6)
+
+def graphite(p,points,value,strength):
+    """Interrupted edge on a single pencil mass, kept within the skin."""
+    q=curve(points,True,.78)
+    centre=q.mean(axis=0)
+    for scale,alpha in [(1.14,.27),(.95,.43),(.75,.34)]:
+        p(mix(centre,q,scale),0,0,value,.12)
+        p.current.marks[-1].opacity=alpha*strength*.78
 
 def face(p,a,woman,up):
     if a>109: return
@@ -267,10 +288,22 @@ def face(p,a,woman,up):
         p.part('brows')
         p(curve([(edge-5,y-13),(edge-2,y-14),(edge,y-14)]),2.5 if not woman else 1.6,99)
         return
+    if not woman:
+        p.part('face planes')
+        for side,x,span in [(-1,near,nw),(1,far,fw)]:
+            plane=Pen(p.parts,p.map(V(x,y)),p.scale,p.axes[0]*side*span,p.axes[1])
+            plane.clip=p.clip
+            plane.current=p.current
+            graphite(plane,[(-19,3),(-17,-13),(-5,-16),(15,-11),(19,-4),(6,-7),(-8,-4)],171,clamp(span*1.65))
+            graphite(plane,[(-8,10),(3,6),(20,3),(27,10),(15,11),(2,14)],178,.68*span)
+            graphite(plane,[(8,18),(23,11),(28,21),(19,35),(11,39),(13,29)],187,.73*span)
+            graphite(plane,[(-8,14),(4,12),(14,14),(5,17)],236,.77*span)
+        graphite(p,[(n-9,y+17),(n-4,y+9),(n-2,y+24),(n-8,y+26)],238,.81)
+        graphite(p,[(near-4,y-36),(near+10,y-41),(near+25,y-35),(near+14,y-32)],225,.45)
     p.part('eyes')
     for side,x,s in [(-1,near,nw),(1,far,fw)]:
         start=len(p.current.marks)
-        eye(p,x,y+(0 if side<0 else -.6),side,s,woman,turn if side<0 else 0,up)
+        eye(p,x,y+(.65 if side<0 else -1.05),side,s,woman,turn if side<0 else 0,up)
         if side==1:
             for mark in p.current.marks[start:]: mark.opacity=ease(a,74,60)
     p.part('brows')
@@ -311,9 +344,11 @@ def face(p,a,woman,up):
     lip=Pen(p.parts,p.map(V(m,my)),p.scale,p.axes[0],p.axes[1])
     lip.current=p.current
     lip.clip=p.clip
+    if woman:
+        lip.axes[0]+=p.axes[1]*(-.036+.02*turn)
     L=23+woman*4-9*turn
     R=(23+woman*4)*(1-.34*clamp(a/45))*(1-turn)+turn*6
-    lift=3.4*woman
+    lift=3.15*woman
     seam=curve([(-L,-lift-.15),(-.6*L,.25),(-4,-.58),(1,-.05),(.55*R,-.56),(R,-lift-1.33)])
     upper=curve([(R,-lift-1.2),(R*.48,-3.7),(4,-5.9),(0,-4.9),(-6,-5.8),(-L,-lift-.15)])
     lower=curve([(R,-lift-1),(.55*R,4.9),(3,7.4),(-7,7.1),(-L*.74,3.9),(-L,-lift-.15)])
@@ -323,7 +358,8 @@ def face(p,a,woman,up):
     lip(curve([(-11,10),(-3,11),(5-4*turn,10.7),(9-7*turn,9.3),(-2,14)],True),0,0,233 if woman else 184,.47)
     lip(curve([(-10,10),(-3,10.6),(5-4*turn,10.2),(9-7*turn,9.5)]),.9,126)
     if woman:
-        lip('M-17 -15 Q-32 -7 -27 4',.93,141)
+        lip('M-17 -14 Q-33 -7 -28 5',.83,146)
+        lip('M-28 -2 Q-32 0 -30 5',.6,181)
         width=ease(a,61,30)
         lip(mix(V(R,-2),path('M18 -15 Q31 -6 27 3'),width),.88*width,147)
 
@@ -375,38 +411,46 @@ def curls(p,a,up):
     anchor_crown(outline)
     p.clip=p(outline,1.3,66,85,.14)
     boundary=outline.astype('float32')
-    # Project irregularly spaced roots around the skull. A loose group of
-    # bends shares a direction, but each turns through a different angle.
+    # Related clumps share a light or dark plane. Break an occasional
+    # curl out of that plane and leave most of its arc unmarked.
     rng=np.random.default_rng(431)
-    for row in range(16):
-        height=6+10.6*row
-        rx=81*np.sqrt(max(.09,1-((height-85)/92)**2))
-        count=int(2*pi*rx/12)
-        offset=rng.uniform()
-        for j in range(count):
-            longitude=(j+offset+rng.uniform(-.31,.31))*2*pi/count+radians(a)
-            centre=V(rx*sin(longitude)-5*sin(radians(a)),height+rng.uniform(-4,4))
-            seed=int(rng.integers(0,2**30))
-            if cos(longitude)<-.14 or cv2.pointPolygonTest(boundary,tuple(centre),True)<-11:
-                continue
-            g=np.random.default_rng(seed)
-            tilt=g.uniform(-1.25,.4)+.36*sin(row+longitude)
-            radius=g.uniform(5.1,10.7)
-            axes=np.array([[cos(tilt),sin(tilt)],[-sin(tilt),cos(tilt)]])
-            start=g.uniform(-3.2,-.45)
-            for i in range(9):
-                phase=start+g.uniform(-.85,.66)
-                arc=g.uniform(1.38,4.8) if i!=3 else g.uniform(4.9,7.8)
-                u=np.linspace(0,1,22)
-                theta=phase+u*arc
-                r=radius*(1.17-i*.082)*g.uniform(.86,1.2)*(1-u*.26+.095*np.cos(theta*3+phase))
-                v=np.column_stack((r*np.cos(theta),.82*r*np.sin(theta)+u*g.uniform(-2,3)))
-                v+=g.normal(0,.22,v.shape)
-                shade=g.uniform(62,81) if i in (0,1,5,8) else g.uniform(88,111)
-                p(centre+v@axes,g.uniform(.68,1.32),int(shade))
-            for i in range(2):
-                tip=centre+V(g.uniform(-6,2),g.uniform(-6,6))
-                p(tip+curve([(-8,5),(-3,1),(4,-2),(10,-3)])@axes,.87,int(g.uniform(76,128)))
+    for i in range(166):
+        # Stratify roots around the cap to avoid a bare wedge on top.
+        h=1+168*((i*.618033989+rng.uniform(-.027,.027))%1)
+        rx=79*np.sqrt(max(.13,1-((h-83)/93)**2))
+        longitude=2*pi*(i*.414213562+rng.uniform(-.033,.033))+radians(a)
+        centre=V(rx*sin(longitude)-5*sin(radians(a)),h)
+        seed=rng.integers(1,2**30)
+        if cos(longitude)<-.14 or cv2.pointPolygonTest(boundary,tuple(centre),True)<-24: continue
+        g=np.random.default_rng(seed)
+        tilt=g.uniform(-1.3,.05)
+        axes=np.array([[cos(tilt),sin(tilt)],[-sin(tilt),cos(tilt)]])
+        size=g.uniform(.73,1.21)
+        tone=sin(longitude*4+h*.06)+.7*cos(h*.17)-.006*(h-60)
+        mass=curve([(-21,0),(-13,-9),(-2,-11),(11,-8),(19,-2),(13,6),(4,8),(-11,7)],True)
+        p(centre+(mass*size)@axes,0,0,int(86+tone*13),.11)
+        p.current.marks[-1].opacity=.43
+        for j in range(g.integers(3,6)):
+            c=centre+V(g.uniform(-13,13),g.uniform(-7,7))@axes
+            r=g.uniform(4.8,10.4)*size
+            start=g.uniform(-3.6,.4)
+            arc=g.uniform(1.18,3.8)
+            for k in range(g.integers(1,4)):
+                t=np.linspace(0,1,18)
+                theta=start+g.uniform(-.4,.4)+t*(arc+.25*k)
+                rad=r*(1-k*.12+.09*np.sin(3*theta)+g.uniform(-.17,.12))
+                q=np.column_stack([rad*np.cos(theta),.77*rad*np.sin(theta)])
+                q+=g.normal(0,.16,q.shape)
+                shade=61 if j%3==0 else int(100+tone*8+g.uniform(-7,15))
+                p(c+q@axes,g.uniform(.67,1.36),shade)
+    for i in range(36):
+        centre=V(rng.uniform(-77,77),rng.uniform(0,155))
+        if cv2.pointPolygonTest(boundary,tuple(centre),True)<-5: continue
+        turn=rng.uniform(-.64,.65)
+        bend=V(rng.uniform(0,6),rng.uniform(-4,4))
+        for j in range(3):
+            q=curve([(-13,7),(-5,-1),V(2,-4)+bend,(10,-5)])@np.array([[cos(turn),sin(turn)],[-sin(turn),cos(turn)]])+centre+V(0,2*j)
+            p(q,rng.uniform(.6,1.23),int(rng.integers(95,120)))
     p.clip=None
     for i in range(0,len(guide)-8,6):
         tuft=outline[i:i+8]+norm[i:i+8]*rng.uniform(.46,1.54)
@@ -446,7 +490,7 @@ def waves(p,a,up):
     anchor_crown(outline)
     p.clip=p(outline,1.32,107,239,.19)
     rng=np.random.default_rng(990)
-    def wave(points,width,weight=1):
+    def wave(points,width,weight=1,soft=False):
         # Drift across a curved centreline, letting groups of strands
         # converge, split and taper on the return bend.
         centre=curve(points,tension=1.13)
@@ -461,6 +505,7 @@ def waves(p,a,up):
         spread=np.convolve(spread,[.12,.2,.36,.2,.12],mode='same')
         strand=perp*spread[:,None]
         p(np.vstack((centre+strand*.88,(centre-strand*.88)[::-1])),0,0,243,.09)
+        if soft: p.current.marks[-1].opacity=.74
         for i in range(21):
             v=(i+rng.uniform(-.4,.4))/10-1
             k=rng.uniform(-1,1)
@@ -468,9 +513,10 @@ def waves(p,a,up):
             q=centre+perp*distance[:,None]
             lo=int(rng.uniform(0,.27)*len(u))
             hi=int(rng.uniform(.68,1)*len(u))
-            strength=abs(v)**1.5
+            strength=abs(v)**1.5 if not soft else .15+.48*abs(v-.23)
             shade=219-88*strength+rng.uniform(-27,19)
             p(q[lo:hi],weight*(.48+strength*.54),int(shade))
+        if soft: return
         for i in range(2):
             r=centre+perp*(spread*(.8+.05*i)+i*.6)[:,None]
             p(r[-len(u)//2:],.67,139+i*12)
@@ -537,42 +583,41 @@ def waves(p,a,up):
     for mark in p.current.marks[first:]: mark.opacity=1-coverage(mark)
     if rear:
         start=len(p.current.marks)
-        # Each strand is a variation of one fall from parting to nape.
-        # Adjacent guides remain in order across the entire back.
-        guides=np.array([
-            [(-77,25),(-99,63),(-114,92),(-113,131),(-88,161),(-54,178)],
-            [(-49,17),(-76,53),(-93,102),(-87,127),(-68,143),(-53,161)],
-            [(-29,11),(-46,46),(-69,95),(-62,122),(-40,144),(-29,173)],
-            [(-7,6),(-12,43),(-27,90),(-21,119),(-4,145),(-5,176)],
-            [(15,6),(25,42),(15,86),(17,115),(25,143),(16,171)],
-            [(33,11),(57,46),(54,85),(51,110),(53,138),(40,169)],
-            [(55,24),(77,55),(86,89),(85,116),(79,134),(61,155)],
-            [(72,17),(89,52),(113,88),(113,117),(105,144),(68,169)]],float)
-        guides[:,:,0]-=26*ease(a,180,107)
-        guides[:,:,0]+=np.array([0,-5,3,7,1,0])
-        guides[:,0,1]-=10
-        guides[:,0,0]*=.8
-        guides[-2:,0:2,0]+=12*ease(a,173,129)
-        guides[:,4:,0]*=.85
-        p(curve([(-100,109),(-68,131),(-10,153),(74,118),(98,102),
-                 (86,190),(-57,189)],True),0,0,217,.34)
-        for k in range(len(guides)-1):
-            l,r=guides[k:k+2]
-            for j in range(30):
-                v=(j+rng.uniform(-.25,.25))/30
-                q=mix(l,r,v)
-                q[:,0]+=rng.normal(0,1.5,6)+np.sin(np.arange(6)*1.6+k)*sin(v*pi)*7
-                stroke=curve(q,tension=1.07)
-                dark=abs(2*v-1)**1.9
-                lo=int(rng.uniform(0,11))
-                hi=int(rng.uniform(33,46))
-                shade=int(218-dark*74+rng.uniform(-17,19))
-                p(stroke[lo:hi],.57+dark*.56,shade)
-                p(stroke[31+lo//2:],.74,shade-31)
-            # A broken reflected light high on each bend.
-            shine=curve(mix(l,r,.38))
-            p(shine[8:22],2.6,252)
-        for mark in p.current.marks[start:]: mark.opacity=coverage(mark)
+        # Tuck the lower ends first, then sweep shorter layers over them.
+        # Stagger the turns and vary the radius and length of each lock.
+        p(curve([(-105,96),(-52,115),(24,134),(91,96),(81,179),(-71,184)],True),0,0,217,.24)
+        shift=V(-19*ease(a,177,104),0)
+        locks=[
+          ([(-91,88),(-88,123),(-62,145),(-38,155),(-23,178)],16),
+          ([(93,84),(88,117),(68,139),(43,146),(31,171)],17),
+          ([(-57,100),(-42,128),(-16,144),(-6,158),(-10,181)],19),
+          ([(67,110),(48,133),(22,142),(11,162),(17,183)],16),
+          ([(-95,69),(-98,101),(-82,121),(-55,130),(-43,150)],16),
+          ([(77,55),(86,82),(93,102),(82,127),(62,134)],13),
+          ([(-48,55),(-62,92),(-47,113),(-17,126),(-3,153)],22),
+          ([(42,63),(53,89),(50,111),(24,134),(13,159)],21),
+          ([(-33,13),(-58,36),(-69,65),(-83,86),(-84,107)],17),
+          ([(31,8),(59,34),(64,65),(79,83),(82,106)],18),
+          ([(8,1),(-25,20),(-39,48),(-41,79),(-22,109)],24),
+          ([(1,0),(30,19),(41,46),(37,79),(17,107)],22),
+          ([(8,8),(-7,40),(-6,69),(7,91),(4,126)],20)]
+        for i,(lock,width) in enumerate(locks):
+            q=np.array(lock,float)+shift
+            q[:,0]+=np.array([0,3,8,4,-6])*sin(i*2.3)
+            q[:,1]+=np.array([0,3,-4,3,-1])*cos(i*1.55)
+            wave(q,width,.81,soft=True)
+        # Short fibres bridge overlaps and obscure the joins of the rolls.
+        for x,y,dx,dy in [(-82,87,18,47),(-54,116,35,34),(-37,135,24,32),
+                          (63,106,-34,25),(82,120,-27,28),(24,130,-13,41),
+                          (-22,52,19,57),(29,83,-16,37),(-28,96,33,51)]:
+            for i in range(12):
+                offset=shift+V(x+rng.uniform(-9,9),y+rng.uniform(-9,9))
+                p(curve([(0,0),(dx*.25,dy*.45),(dx,dy)])+offset,.82,int(rng.uniform(149,231)))
+        for i in range(23):
+            x=rng.uniform(-58,52)
+            y=178-abs(x)*.2+rng.uniform(-6,6)
+            p(curve([(x*1.32,y-22),(x*.98,y-10),(x*.84,y)])+shift,.78,int(rng.uniform(136,202)))
+        for mark in p.current.marks[start:]: mark.opacity*=coverage(mark)
     p.clip=None
     for i in range(0,len(outline)-14,9):
         segment=outline[i:i+14]
@@ -608,9 +653,9 @@ def portrait(parts,origin,scale,a,woman,up,right,down):
         profile[2:8,0]+=V(-2,-3,-2,1,2,1)*sin(radians(a))
         profile[2:8,1]+=V(4,3,2,2,1,0)*sin(radians(a))
     else:
-        profile[1:10,0]+=V(2,1,-4,-3,-6,2,4,4,1)*(1-clamp(a/80))
-        profile[2:10,1]+=V(4,1,-2,0,0,-2,0,2)*(1-clamp(a/80))
-        profile[3:8,1]+=V(1,4,4,4,1)*sin(radians(a))
+        profile[1:10,0]+=V(2,1,-3,-3,-5,1,4,4,1)*(1-clamp(a/80))
+        profile[2:10,1]+=V(4,1,-3,2,1,-3,0,2)*(1-clamp(a/80))
+        profile[3:8,1]+=V(-1,3,6,4,0)*sin(radians(a))
         profile[3:8,0]+=V(-1,-1,0,2,1)*sin(radians(a))
     profile[1:18,1]-=up*np.array([3,10,21,33,36,36,35,32,33,34,36,38,43,43,36,34,29])
     if up<0:
@@ -625,7 +670,7 @@ def portrait(parts,origin,scale,a,woman,up,right,down):
     p=Pen(parts,origin,scale,right,down)
     if up>0 and a<48:
         lift=up*clamp(1-a/48)
-        jaw=np.array([[-57,110],[-50,138],[-38,151],[-18,160],[-1,162],[19,160],[38,151],[49,138]])
+        jaw=np.array([[-57,112],[-50,148],[-38,161],[-18,170],[-1,173],[18,170],[38,159],[50,145]])
         if woman: jaw[:,0]=jaw[:,0]*1.06
         profile[1:9]=mix(profile[1:9],jaw,lift)
         profile[9:13,0]=mix(profile[9:13,0],np.array([51,53,55,56])*(1.05 if woman else 1),lift)
@@ -633,6 +678,10 @@ def portrait(parts,origin,scale,a,woman,up,right,down):
         profile[17:]=mix(profile[17:],np.array([[55,44],[35,19],[0,11],[-46,21]]),lift)
     skin=curve(profile,True,.76)
     skin_tone(p,'head','head',skin,woman,254)
+    if not woman:
+        p.clip=p.map(skin)
+        graphite(p,[*profile[1:7],profile[5]+V(-3,-7),profile[3]+V(12,-5),profile[1]+V(9,-13)],178,.57*ease(a,134,99))
+        p.clip=None
     p(skin[:9*18+1],2.05,53)
     p(curve(profile[2:8]),1.46,58)
     if not woman and a<143:
@@ -645,9 +694,15 @@ def portrait(parts,origin,scale,a,woman,up,right,down):
             below=jaw+np.column_stack((-u*8,extent*np.sin(u*pi)**.74))*strength
             throat.marks.append(Mark(p.map(np.vstack((jaw,below[::-1]))),0,0,grey,.32,throat.marks[0].xy))
     if up>0 and a<65:
-        plane=curve([(-48,147-10*up),(-25,173-22*up),(1,179-25*up),(28,173-23*up),(48,143-9*up)])
-        p(np.vstack([plane,curve(profile[2:9])[::-1]]),0,0,None,.46)
-        p(plane[9:-10],.69,158)
+        amount=up*ease(a,65,29)
+        start=len(p.current.marks)
+        p.clip=p.map(skin)
+        plane=curve([(-51,157),(-28,154),(-5,148),(14,149),(32,155),(51,158)])
+        p(np.vstack([plane,curve(profile[2:9])[::-1]]),0,0,226 if woman else 175,.42)
+        p(plane[8:-12],.93,139)
+        p(curve([(-12,142),(-5,143),(7,142)]),.86,147)
+        for mark in p.current.marks[start:]: mark.opacity=amount
+        p.clip=None
     if a<110:
         p.clip=p.map(skin)
         face(p,a,woman,up)
@@ -656,6 +711,14 @@ def portrait(parts,origin,scale,a,woman,up,right,down):
     if woman: waves(p,a,up)
     else: curls(p,a,up)
     if a<129 or not woman: ears(p,a,woman,up)
+
+def outer_edge(q):
+    """At a folded knee or elbow, discard the interior loop of the seam."""
+    polygon=Polygon(q)
+    if polygon.is_valid: return q
+    clean=polygon.buffer(0)
+    if clean.geom_type!='Polygon': clean=max(clean.geoms,key=lambda g:g.area)
+    return np.array(clean.exterior.coords)
 
 def trouser(parts,J,P,side,woman,far):
     j='hip'+side
@@ -683,66 +746,141 @@ def trouser(parts,J,P,side,woman,far):
         return list(q)
     p=Pen(parts,V(0,0),.001)
     p.part('trousers.'+side,j)
-    p.clip=p(curve(edge(-1)+[cuff+e*6]+edge(1)[::-1],True,.65),5.6,77,232 if far else 241,.54 if far else .43)
-    p.lines([curve([a+n*17,mix(a,b,.53)+n*29,b-n*15,b+e*126-m*22]),
-             curve([b+m*48,b+e*22,b+e*98-m*42]),
-             curve([b-d*44-n*43,b+k*6,b-e*16+m*37]),
-             curve([cuff-e*38-m*54,cuff-e*58-m*9,cuff-e*95+m*11]),
-             curve([cuff-e*37+m*52,cuff-e*32+m*12,cuff-e*23-m*25])],2.4,137)
-    p(curve([cuff-e*73-m*48,cuff-e*104-m*17,cuff-e*146+m*5,cuff-e*88-m*25],True),0,0,None,.59)
-    p(curve([b+m*55,b+e*65+m*38,b+e*122-m*15,b+e*51],True),0,0,None,.54)
-    p(curve([cuff-e*68+m*52,cuff-e*106+m*24,cuff-e*185+m*41]),2.7,135)
-    p(curve([cuff-e*47-m*44,cuff-e*85-m*18,cuff-e*159+m*25]),2.4,146)
-    p(curve([b-d*19-k*49,b+e*9-k*52,b+e*53+k*27,b+e*17-k*22],True),0,0,None,.7)
+    outline=outer_edge(curve(edge(-1)+[cuff+e*6]+edge(1)[::-1],True,.65))
+    # Close the narrow notch between the inside knee and a doubled-back cuff.
+    tuck=14*ease(np.linalg.norm(cuff-b),177,72)*ease(bend,.48,-.33)
+    if tuck>1e-4:
+        cloth=Polygon(outline).buffer(tuck).buffer(-tuck)
+        outline=np.array(cloth.exterior.coords)
+    p.clip=p(outline,5.6,77,232 if far else 241,.54 if far else .43)
+    # In deep foreshortening the knee and cuff share the same narrow
+    # strip of paper. Shorten crease lengths with available shin length.
+    length=np.linalg.norm(cuff-b)
+    space=ease(length,60,257)
+    shin=e*min(1,length/238)
+    p.lines([curve([a+n*17,mix(a,b,.53)+n*29,b-n*15,b+shin*126-m*22]),
+             curve([b-d*44-n*43,b+k*6,b-shin*16+m*37]),
+             curve([cuff-shin*38-m*54,cuff-shin*58-m*9,cuff-shin*95+m*11])],2.4,137)
+    detail=len(p.current.marks)
+    p(curve([b+m*48,b+shin*22,b+shin*98-m*42]),2.4,137)
+    p(curve([cuff-shin*37+m*52,cuff-shin*32+m*12,cuff-shin*23-m*25]),2.4,137)
+    p(curve([cuff-shin*73-m*48,cuff-shin*104-m*17,cuff-shin*146+m*5,cuff-shin*88-m*25],True),0,0,None,.59)
+    p(curve([b+m*55,b+shin*65+m*38,b+shin*122-m*15,b+shin*51],True),0,0,None,.54)
+    p(curve([cuff-shin*68+m*52,cuff-shin*106+m*24,cuff-shin*185+m*41]),2.7,135)
+    p(curve([cuff-shin*47-m*44,cuff-shin*85-m*18,cuff-shin*159+m*25]),2.4,146)
+    p(curve([b-d*19-k*49,b+shin*9-k*52,b+shin*53+k*27,b+shin*17-k*22],True),0,0,None,.7)
+    for mark in p.current.marks[detail:]: mark.opacity=space
     if not woman:
-        p(curve([b-d*81-n*53,b-d*12-k*39,b+e*25+m*38,b-k*8],True),0,0,220,.64)
-        p(curve([b-d*67-n*52,b-d*9-n*16,b+e*18+m*31]),2.6,108)
-        p(curve([cuff-e*63+m*47,cuff-e*36+m*4,cuff-e*15-m*47,cuff-e*23+m*13],True),0,0,222,.56)
-        p(curve([cuff-e*21-m*52,cuff-e*37-m*3,cuff-e*20+m*59]),2.8,98)
+        p(curve([b-d*81-n*53,b-d*12-k*39,b+shin*25+m*38,b-k*8],True),0,0,220,.64)
+        p(curve([b-d*67-n*52,b-d*9-n*16,b+shin*18+m*31]),2.6,108)
+        p(curve([cuff-shin*63+m*47,cuff-shin*36+m*4,cuff-shin*15-m*47,cuff-shin*23+m*13],True),0,0,222,.56)
+        p(curve([cuff-shin*21-m*52,cuff-shin*37-m*3,cuff-shin*20+m*59]),2.8,98)
 
 def shoe(parts,J,P,side,woman):
+    """Project one last from the ankle. A heel can turn past vertical.
+    The body's right axis keeps the instep on the right side of the sole."""
     a=J['ank'+side]
-    toe,heel=J['toe'+side],J['heel'+side]
-    axis=unit(toe-heel)
-    horizontal=unit(axis-UP*axis[1])
-    if 'footUp'+side in J: up=J['footUp'+side]
-    else: up=unit(UP-axis[1]*axis)
-    down=unit(P(-up))
-    right=-rot(down)
-    profile=np.dot(P(axis),right)
-    if profile<0: right=-right
-    t=abs(profile)
-    rear=J['_view']@horizontal<0
-    p=Pen(parts,P(a-.07*up),.001,right,down)
+    v=J['_view']
+    f=unit(J['toe'+side]-J['heel'+side])
+    r=unit(J['r']-f*(J['r']@f))
+    u=unit(np.cross(f,r))
+    width=.89 if woman else 1.
+    X,Y,Z=P(r)*width,P(f)*(.92 if woman else 1.),P(u)
+    def at(x,y,z):
+        return x*X+y*Y+z*Z
+    # Each transverse section has a station, half width, top and bottom.
+    stations=[(-63,5,-35,-66),(-58,29,-13,-69),(-43,43,6,-70),
+              (-17,48,14,-70),(10,47,15,-70),(39,43,30,-66),
+              (68,46,10,-63),(99,54,-15,-67),(127,57,-24,-70),
+              (152,54,-27,-69),(176,42,-31,-66),(189,25,-40,-62),(194,4,-47,-58)]
+    def hull(points):
+        q=cv2.convexHull(np.array(points,np.float32)).reshape(-1,2)
+        return np.vstack((q,q[0])).astype(float)
+    sole=[]
+    sections=[]
+    for y,w,h,z in stations:
+        h=(h*.78-14) if woman else h
+        ring=[]
+        for d in (-1,1):
+            sole.extend([at(w*d,y,z),at(w*d,y,z+13)])
+            ring.extend([at(w*d,y,z),at(w*d,y,z+13),at(.96*w*d,y,z+20),
+                         at(.83*w*d,y,h-13),at(.52*w*d,y,h)])
+        sections.append(ring)
+    along=unit(P(J['knee'+side]-a))
+    p=Pen(parts,P(a),.001)
     p.part('shoes.'+side,'ank'+side)
-    if not woman:
-        p('M-36 -121 L-38 -58 Q-15 -40 32 -60 L34 -110',3.5,88,236,.47)
     if woman:
-        p('M-35 -147 Q-22 -103 -36 -48 L32 -36 Q19 -90 32 -143',4,86,250,.2)
-    front=np.array([[-57,-6],[-56,-29],[-48,-56],[-40,-91],[-26,-102],[5,-107],[34,-95],
-                    [45,-69],[51,-52],[60,-32],[61,-11],[50,-4],[0,-2],[-38,-3]])
-    if rear:
-        front[:,1]=[-4,-30,-47,-71,-81,-84,-80,-70,-53,-30,-4,-2,-2,-2]
-    sideview=np.array([[-63,-3],[-66,-29],[-59,-61],[-44,-87],[-19,-76],[12,-82],[41,-102],
-                      [91,-64],[123,-49],[173,-41],[194,-26],[197,-11],[137,-6],[49,-14]])
-    outline=mix(front,sideview,t)
-    outline[:,0]*=1 if not woman else .91
-    if woman: outline[:,1]*=.77
-    p(curve(outline,True,.63),5.6,72,243,.36)
-    left=-57-7*t
-    end=(60+136*t)*(.91 if woman else 1)
-    p(curve([(left,-16),(left,0),(-10,0),(10,-7*t),(end*.61,0),(end,-4),
-             (end,-16),(end*.69,-13),(11,-20*t-11*(1-t)),(left,-16)],False,.48),4.5,72,218,.42)
-    if t>.32:
-        p(curve([(left+4,-59),(left+33,-43),(-4,-19)]),2.5,132)
-        p(curve([(end*.47,-12),(end*.56,-36),(end*.66,-49)]),2.7,119)
-    else: p('M-53 -32 Q-4 -49 56 -31',2.8,116)
-    if not woman and (not rear or t>.72):
+        p(curve([along*82-rot(along)*31,along*80+rot(along)*30,
+                 -along*31+rot(along)*33,-along*31-rot(along)*32],True,.25),4,89,248,.2)
+    else:
+        # The leather collar sits under the trouser break, even if the
+        # shank points almost into the lens. Leave room for the ankle bone.
+        for d in (-1,1):
+            sections[3].extend([along*38+rot(along)*32*d,along*14+rot(along)*39*d])
+    # Bridge adjacent cross sections only, retaining the dip between
+    # tongue and toe box and the slight rise under the arch.
+    shell=unary_union([Polygon(hull(l+r)) for l,r in zip(sections,sections[1:])])
+    outline=np.array(shell.buffer(3,quad_segs=3).buffer(-3,quad_segs=3).exterior.coords)
+    p.clip=p(outline,5.3,67,241,.39)
+    flank=v@r
+    for d in (-1,1):
+        visible=ease(d*flank,.12,.69)
+        p(curve([at(41*d,-45,-12),at(46*d,-15,-26),at(44*d,5,-52)]),2.7*visible,114)
+        p(curve([at(44*d,62,-51),at(48*d,83,-27),at(26*d,118,-24)]),2.5*visible,119)
+        p(curve([at(42*d,-41,4),at(47*d,-8,-4),at(41*d,29,15)]),3.1*visible,93)
+    back=ease(-v@f,.15,.81)
+    p(curve([at(-39,-47,-33),at(0,-64,-26),at(39,-47,-33)]),2.7*back,110)
+    if not woman:
+        seen=ease(v@u,-.35,.12)*ease(v@f,-.81,-.09)
         for i in range(4):
-            x=t*(31+i*11)
-            y=-91+i*9
-            p(curve([(x-21,y+4),(x-9,y-3),(x+8,y-4),(x+19,y+1)]),3.6,77)
-            p.oval(x-18,y+4,3,3,2,73,133)
+            y=41+12*i
+            z=22-9*i
+            p(curve([at(-29,y-5,z-7),at(0,y+2,z+2),at(29,y+6,z-9)]),3.9*seen,64)
+            p(curve([at(-27,y+6,z-9),at(0,y,z),at(28,y-3,z-6)]),2.2*seen,93)
+            for d in (-1,1):
+                p.oval(*at(24*d,y,z-3),3,3,2*seen,78)
+    # Side of the welt. On the upper side its far edge disappears under
+    # the vamp. The underside gains width through the same projection.
+    bottom=-v@u
+    rim=hull(sole)
+    under=ease(bottom,-.02,.25)
+    p(rim,4.2,74,222,.34)
+    p.current.marks[-1].opacity=under
+    for d in (-1,1):
+        edge=[at(w*d,y,z+13) for y,w,h,z in stations]
+        foot=[at(w*d,y,z) for y,w,h,z in stations]
+        p(curve(edge+foot[::-1],True,.48),3.6,79,219,.36)
+        p.current.marks[-1].opacity=(1-under)*ease(d*flank,.15,.72)
+    # Short horizontal counter welt on end views.
+    y0=mix(191,-61,ease(-v@f,-.2,.2))
+    p(curve([at(-48,y0*.79,-50),at(0,y0,-55),at(48,y0*.79,-50)]),3.8,82)
+    p.current.marks[-1].opacity=(1-under)*ease(abs(v@f),.46,.86)
+    p(curve([at(-42,y0*.76,-52),at(0,y0,-56),at(42,y0*.76,-52),
+             at(42,y0*.79,-67),at(0,y0,-69),at(-42,y0*.79,-67)],True,.39),2.7,83,213,.36)
+    p.current.marks[-1].opacity=(1-under)*ease(abs(v@f),.44,.88)
+    # The tread turns in front of the cuff when the heel lifts.
+    start=len(p.current.marks)
+    p(curve([at(-34,-48,-70),at(0,-57,-70),at(34,-48,-70),
+             at(38,9,-70),at(0,15,-70),at(-38,9,-70)],True,.5),3.5,98,211,.44)
+    p(curve([at(-40,82,-67),at(0,89,-68),at(40,82,-67),at(47,133,-70),
+             at(36,161,-69),at(0,183,-65),at(-38,162,-69),at(-46,126,-70)],True),3.4,91,217,.4)
+    for y,w in [(103,39),(119,41),(135,41),(150,36),(164,25)]:
+        p(curve([at(-w,y,-70),at(0,y+6,-70),at(w,y,-70)]),2.4,113)
+    for mark in p.current.marks[start:]: mark.opacity=ease(bottom,.22,.62)
+    # The visibly turning bottom covers the far edge of the cuff.
+    # It uses the very same projected welt and never replaces the upper.
+    sole=Part('tread.'+side,'ank'+side,0)
+    sole.marks.append(Mark(p.map(rim),.0042,72,222,.34,p.clip,ease(bottom,.20,.74)))
+    sole.marks.extend(p.current.marks[start:])
+    del p.current.marks[start:]
+    return sole
+
+def legs(parts,J,P,woman):
+    v=J['_view']
+    for i,s in enumerate(sorted('LR',key=lambda s:v@(J['hip'+s]+J['knee'+s]+J['ank'+s]))):
+        tread=shoe(parts,J,P,s,woman)
+        trouser(parts,J,P,s,woman,i==0)
+        parts.append(tread)
 
 def arm(parts,J,P,side,woman,a_view,far,running,openness):
     a,b,c=[P(J[k+side])*1000 for k in ('sh','el','hand')]
@@ -788,65 +926,82 @@ def arm(parts,J,P,side,woman,a_view,far,running,openness):
              np.array([high,middle,ridge]),slope)
     last=mix(a-d*15-across*.67,a-d*6-across*.8,slope)
     silhouette=curve(list(root)+outer+[c+e*4]+inner[::-1]+[last],True,.76)
-    p.clip=p(silhouette,0,0,247 if far else 250,.36)
-    p(silhouette[:-27],5.35,73)
-    p(silhouette[-28:],2.12*(1-slope),137)
-    p(curve([a-d*10+across*.32,a+d*64-across*.4,
-             a+d*135-across*.7]),2.62,129)
-    if not woman:
-        p(curve([b-d*70-n*49,b-d*18-n*16,b+e*26+m*43,b+e*5-n*32],True),0,0,220,.61)
-        p(curve([b-d*41+n*44,b-d*14+n*10,b+e*37-m*46]),2.9,111)
-        p(curve([b+e*22+m*48,b+e*53+m*18,b+e*121-m*38,b+e*74+m*15],True),0,0,233,.57)
-    p(curve([a+d*63-n*outward*width*.57,a+d*156-n*outward*width*.88,
-             b-d*18-n*outward*width*.84,a+d*159-n*outward*width*.47],True),0,0,242,.46)
-    p(curve([a-d*4+n*width*.76,a+d*98+n*width*.7,b-d*119+n*width*.38,
-             a+d*67+n*width*.41],True),0,0,None,.52)
-    p(curve([b+e*27-m*width*.86,b+e*72-m*width*.88,c-e*79-m*width*.74,
-             b+e*87-m*width*.36],True),0,0,None,.46)
-    p.lines([curve([b-d*52-n*width*.79,b-d*26+n*8,b+e*26+m*width*.78]),
-             curve([b+e*34-m*width*.73,b+e*48-m*18,b+e*92+m*24])],2.1,148)
-    p.lines([curve([a-d*18-n*26,a+d*9-n*43,a+d*117-n*45]),
-             curve([a+n*33,a+d*71+n*35,b-d*62-n*18]),
-             curve([b-e*51-m*37,b-e*4+m*2,b+e*34+m*41]),
-             curve([b+e*12-m*46,b+e*31-m*9,b+e*73+m*28]),
-             curve([c-e*102+m*48,c-e*78,c-e*64-m*47])],2.45,133)
-    p(curve([b+n*45-d*110,b+n*26-d*12,b+e*86+m*12,b+e*13+m*8],True),0,0,None,.55)
+    shell=outer_edge(silhouette)
+    p.clip=p(shell,0,0,247 if far else 250,.36)
+    if len(shell)==len(silhouette):
+        p(silhouette[:-27],5.35,73)
+    else:
+        p(shell,4.9,76)
+    # Pull along the outside of the elbow. Gather short converging
+    # creases at the compressed edge, giving them a shaded underside.
+    pinch=clamp((1-d@e)*.89)
+    turn=np.tanh(5*(e@n))
+    inside=n*turn-across*(1-abs(turn))/width
+    fore=m*turn-m*outward*(1-abs(turn))
+    root=b+inside*width*.74
+    p(curve([a+d*56-across*.28,mix(a,b,.62)-across*.72,b-inside*37-d*37]),2.53,126)
+    p(curve([a+d*95-across*.50,b-d*115-across*.77,b-d*34-inside*34,b-d*98-across*.4],True),0,0,234,.43)
+    p(curve([b+e*74-fore*45,mix(b,c,.53)-fore*34,c-e*56+fore*18]),2.4,129)
+    for i,offset in enumerate((-36,-10,16)):
+        start=root+d*offset*(1-.38*pinch)
+        tip=b+e*(i*29-9)-fore*(21+12*(1-i))
+        bend=mix(start,tip,.43)+d*(6+pinch*9)-inside*9
+        p(curve([start,bend,tip,bend+d*(5+i*2)],True),0,0,227,.49+.14*pinch)
+        p(curve([start,bend,tip]),2.5+i*.33,121-i*7)
+    p(curve([c-e*123+m*38,c-e*93+m*7,c-e*76-m*46]),2.6,123)
+    p(curve([b+e*58+fore*36,b+e*91+fore*43,c-e*92+fore*11,b+e*120+fore*16],True),0,0,None,.5)
     p.clip=None
     h=Pen(parts,c/1000,.001,-m*hand_sign,e)
     # Match thumb web, fingertips, knuckles and wrist independently.
-    fist=['M-34 -24 L-42 26 Q-51 43 -46 66','M-46 66 Q-42 86 -32 99 Q-19 105 -15 90 L-17 78',
-          'M-17 78 Q-6 87 -7 107 L-9 116 Q-7 123 3 120',
-          'M3 120 Q12 119 14 115 Q30 118 32 105 Q46 102 44 86 L38 47 Q36 38 29 30 L28 -22']
+    fist=['M-34 -24 L-42 26 Q-51 43 -46 66','M-46 66 Q-43 92 -35 99 Q-30 106 -23 105 L-19 102',
+          'M-19 102 Q-17 111 -12 115 Q-8 119 3 117',
+          'M3 117 Q12 119 14 115 Q30 118 32 105 Q46 102 44 86 L38 47 Q36 38 29 30 L28 -22']
     open_hand=['M-31 -26 C-28 14 -46 35 -42 77','M-42 77 L-38 107 Q-28 123 -23 106 L-22 74',
                'M-22 74 Q-8 85 -13 124 L-29 149 Q-34 161 -21 158',
-               'M-21 158 Q-9 161 2 152 L22 134 Q28 128 29 118 L39 76 Q38 50 30 30 L30 -26']
+               'M-21 158 Q-9 157 -6 149 Q3 150 10 138 Q20 137 26 119 L39 76 Q38 50 30 30 L30 -26']
     line=np.vstack([mix(resample(x,30),resample(y,30),openness) for x,y in zip(fist,open_hand)])
     # Roll the silhouette around the wrist as we see the far side.
     reverse=ease(a_view,68,112)
     line=resample(line,141)
-    profile=resample('M-31 -24 L-39 55 Q-40 79 -27 104 L-14 117 Q-3 124 7 117 Q17 120 23 108 Q36 104 36 79 L32 -23',141)
-    long_profile=resample('M-31 -24 L-40 57 Q-42 83 -30 115 L-16 147 Q-10 155 -4 150 Q6 155 11 144 Q21 145 24 134 L35 76 L30 -23',141)
+    profile=resample('M-31 -24 L-39 26 Q-52 39 -46 70 Q-44 88 -29 99 Q-25 112 -10 109 Q-1 122 13 112 Q27 115 32 98 Q42 91 38 63 L31 29 L32 -23',141)
+    long_profile=resample('M-31 -24 Q-31 14 -39 39 Q-44 67 -35 83 L-25 89 Q-28 109 -15 129 Q-8 140 -2 136 Q10 143 16 131 Q25 131 29 113 L37 86 Q39 51 29 16 L30 -23',141)
     across=mix(profile,long_profile,openness)
     line=mix(line,line[::-1]*[-1,1],reverse)
     line=mix(line,across,4*reverse*(1-reverse))
-    outline=np.vstack([line,line[0]])
+    line[:,1]-=np.maximum(0,line[:,1]-77)*openness*.15
+    outline=outer_edge(np.vstack([line,line[0]]))
     skin_tone(h,'hand.'+side,'hand'+side,outline,woman)
     h(outline,5,65)
-    curled=['M-16 79 Q-20 67 -35 68','M10 81 Q16 97 13 115','M28 77 Q34 91 31 107','M-39 41 Q-18 35 5 59 Q13 76 -6 79']
-    relaxed=['M-24 75 Q-29 65 -21 53','M10 75 Q8 112 -1 130 L-25 157',
-             'M25 77 L15 125 L-11 154','M-13 38 Q-7 51 -9 67']
     h.clip=h.map(outline)
-    weight=4*reverse*(1-reverse)
-    h(mix(path('M-41 50 Q-21 36 3 57 Q17 81 -7 89 Q-20 82 -30 83'),
-          path('M-36 43 Q-21 56 -22 80 Q-23 102 -29 112 Q-35 111 -37 102'),openness),
-      3.4*weight,80)
-    for i in (-1,0,1):
-        h(curve([(i*13+5,85-13*openness),(i*14+5,96+openness*22),(i*14,119+openness*34)]),
-          3*4*reverse*(1-reverse),96)
-    for x,y in zip(curled,relaxed):
-        q=mix(resample(x,24),resample(y,24),openness)
-        for side_sign,amount in [(1,1-reverse),(-1,reverse)]:
-            h(q*[side_sign,1],3.2*amount*(1-4*reverse*(1-reverse)),87)
+    # One palm plane runs from wrist to the arc of knuckles. Stagger the
+    # finger joints and carry the thumb over them as the grasp closes.
+    roll=4*reverse*(1-reverse)
+    def orient(front,side,rear=None):
+        q=resample(front,45)
+        return mix(mix(q,resample(rear,45) if rear else q*[-1,1],reverse),resample(side,45),roll)
+    plane=orient('M-29 9 Q-11 22 4 43 Q23 59 32 46 L38 86 Q0 61 -17 94 Q-26 41 -29 9',
+                 'M-28 9 Q-8 28 -3 51 L31 62 L22 103 Q9 85 -23 84 Q-31 56 -28 9')
+    h(plane,0,0,238 if woman else 195,.34)
+    h('M-26 12 Q-10 24 -9 41 L-14 55',1.87,137)
+    h('M22 6 Q21 35 28 55',1.9,128)
+    for i,(closed,relaxed,edge) in enumerate([
+        ('M-22 74 Q-24 91 -19 102','M-18 80 Q-6 101 -16 116 L-27 139','M-20 82 Q-18 108 -6 132'),
+        ('M-3 75 Q8 96 3 117','M3 80 Q9 98 -1 116 L-19 142','M-3 78 Q7 103 4 113 L1 136'),
+        ('M20 69 Q30 92 24 109','M20 77 Q24 99 15 114 L-4 139','M16 71 Q24 96 20 110 L12 131')]):
+        a0=orient(closed,closed)
+        a1=orient(relaxed,edge)
+        h(mix(a0,a1,openness),3.1,84)
+        arch=V(i*17-16,72-i*4)
+        h(curve([arch+(-5,3),arch+(0,-2),arch+(6,0)]),1.91,121)
+    closed=orient('M-42 44 C-29 35 3 43 14 60 Q24 80 4 82 Q-13 72 -27 75 L-39 86',
+                  'M-45 42 Q-25 30 -5 44 L20 63 Q25 81 9 83 L-15 71 Q-24 71 -31 85')
+    relaxed=orient('M-37 36 Q-21 39 -20 65 L-21 91 Q-26 110 -35 101 L-41 78',
+                   'M-36 35 Q-13 46 -12 59 L-12 84 Q-13 98 -25 92 L-38 77')
+    thumb=mix(closed,relaxed,openness)
+    h(thumb+[2,6],0,0,230 if woman else 172,.31)
+    h(thumb,3.58,76,250 if woman else 216,.11)
+    nail=thumb[22:30]
+    h(mix(nail,thumb[38:30:-1],.32),1.63,124)
     cuff=Pen(parts,c/1000,.001,m,e)
     cuff.part('cuff.'+side,'hand'+side)
     w=width+2
@@ -877,12 +1032,37 @@ def coat(parts,J,P,a,woman,sign,running):
     # pelvis even when the lead knee has already started down.
     stretch=clamp(max((hip-J['ank'+s])@J['f'] for s in 'LR')/.65)
     trail=running*(117+69*drive+88*stretch)*t
+    # The near calf lifts its own side of the skirt. Build a smooth
+    # clearance envelope from the projected ankle, lower shin and shoe.
+    # Bend the whole cloth field, including its seam, vent and shadow.
+    clearance=[]
+    for side in 'LR':
+        depth=J['_view']@(J['ank'+side]-hip)
+        amount=ease(a,119,150)*ease(depth,-.155,0)
+        if amount<=0: continue
+        q=next(part for part in parts if part.name=='shoes.'+side)
+        foot=(q.marks[0].xy-base)*1000-lean
+        ank=(P(J['ank'+side])-P(hip))*1000
+        knee=(P(J['knee'+side])-P(hip))*1000
+        mid=mix(ank,knee,.60)
+        xmin=min(foot[:,0].min(),ank[0]-74,mid[0]-74)
+        xmax=max(foot[:,0].max(),ank[0]+74,mid[0]+74)
+        floor=min(foot[:,1].min(),ank[1]-.55*np.linalg.norm(knee-ank))-10
+        clearance.append((xmin,xmax,floor,amount))
     def warp(pts):
         x,y=pts.T
         h=np.minimum(y/510,1)
         flutter=np.clip((y-425)/650,0,1)**1.6
-        return np.stack([x*sign*size+lean[0]*h-trail*sign*flutter,
-                         y*size+(lean[1]-510*size)*h-flutter*running*(90-x*.26*t)],axis=-1)
+        xx=x*sign*size+lean[0]*h-trail*sign*flutter
+        yy=y*size+(lean[1]-510*size)*h-flutter*running*(90-x*.26*t)
+        for xmin,xmax,floor,amount in clearance:
+            delta=np.maximum(0,np.maximum(xmin-xx+lean[0],xx-lean[0]-xmax))
+            limit=floor+delta*delta/(delta+87)*1.38
+            # Distribute displacement along the panel, preserving the
+            # tangent at the rolled edge even in a deep kick.
+            lift=566-105*running-limit
+            yy-=amount*.5*(lift+np.sqrt(lift*lift+20**2))*np.clip((y-475)/584,0,1)**1.23
+        return np.stack([xx,yy],axis=-1)
     p=Pen(parts,base,.001,warp=warp)
     b=key(a,[218,180,192,238],[196,168,183,220],[144,123,154,194],[197,173,187,231],[218,180,192,237])
     shoulder,waist,pel,hem=b
@@ -915,17 +1095,11 @@ def coat(parts,J,P,a,woman,sign,running):
             edge[i]=(x*(1-(.22 if i<3 else .11)*tuck),y+17*tuck)
     p(curve(left[:7][::-1]+[(0,-78)]+right[:7],False,.55),5.6,74,249,.36)
     vent=running*ease(a,117,162)
-    raised=ease(J['ankL'][1]-J['ankR'][1],-.14,.14)
-    ankle,knee,heel=[mix(J[k+'R'],J[k+'L'],raised) for k in ('ank','knee','heel')]
-    kick=clamp((ankle[1]-knee[1]+.08)/.21)*vent
-    foot=P(heel)-P(hip)
-    vx=sign*1000*foot[0]*kick
-    vy=mix(end+9-vent*223,506+foot[1]*1000,kick)
-    apron=80*vent
-    closed=[(-hem*.65,end+4-58*vent),(-16-apron-kick*26,end+9-70*vent-42*kick),
-            (vx-6-kick*55,mix(vy,end+9,.39)),(vx-kick*37,vy+44*kick),(vx,vy),
-            (vx+kick*34,vy+38*kick),(vx+6+kick*51,mix(vy,end+9,.38)),
-            (13+apron*.76,end+9-20*vent),(hem*.69,end+2)]
+    vx=0
+    vy=end+9-vent*129
+    closed=[(-hem*.70,end+5-28*vent),(-47-32*vent,end+11-22*vent),
+            (-21-24*vent,end+8-14*vent),(-11,vy+37*vent),(0,vy),
+            (10,vy+37*vent),(19+24*vent,end+9-3*vent),(71,end+6),(hem*.71,end+2)]
     # Keep the hem turning in the same order, from trailing corner to thigh.
     sweep=curve([(-174-21*stretch,1036-60*stretch),(-126,1011-64*stretch),
                  (-30-65*drive,945-75*drive),(21-89*drive,881)])
@@ -1102,11 +1276,11 @@ def neckline(p,J,P,a,woman,sign,headscale,headtop):
         if amount<=0: continue
         edge=curve(shape,True,tension)
         p(edge+[0,8],0,0,None,.54*amount)
-        p(edge,4.65,76,251,.21)
+        p(edge,3.52 if woman else 4.65,97 if woman else 76,251,.21)
         p.current.marks[-1].opacity=amount
     if not woman:
         p(curve([(-90,-24),(13,-14),(109,41)]),2.5*side*(1-rear),121)
-    p(curve([(-134,21),(x,10),(135,16)]),2.9*rear,104)
+    p(curve([(-134,21),(x,10),(135,16)]),(1.9 if woman else 2.9)*rear,122)
     p.warp=original
 
 def satchel(parts,J,P,a,sign,running):
@@ -1152,18 +1326,6 @@ def satchel(parts,J,P,a,sign,running):
     p.fade(ease(hidden,.96,.27))
     return hidden
 
-def raised_sole(parts,J,P,s):
-    heel=P(J['heel'+s])
-    d=P(J['toe'+s])-heel
-    down=unit(d)
-    p=Pen(parts,heel,.001,-rot(down),down*max(.55,np.linalg.norm(d)/.25))
-    p.part('sole.'+s,'ank'+s)
-    p('M-46 24 Q-42 -14 4 -9 Q42 -7 47 19 L46 82 C41 128 71 161 59 210 Q48 251 3 253 Q-43 252 -56 214 C-68 171 -38 122 -45 80 Z',5,65,226,.47)
-    p('M-39 15 Q1 -1 39 14 L38 72 Q8 84 -38 72 Z',3.7,91,211,.36)
-    p('M-41 127 Q-2 150 43 125 C52 167 72 230 4 242 Q-63 239 -41 127 Z',3.3,91,219,.28)
-    for y in range(150,227,14):
-        p(curve([(-37,y),(0,y+7),(37,y)]),2,125)
-
 def draw_parts(joints,camera,character='eli',hands=None,cloth=None):
     """Return named Part objects in painter order. Accept Actor.body's dictionary
     and a subject-to-viewer vector in world axes. No input arrays are modified.
@@ -1195,19 +1357,14 @@ def draw_parts(joints,camera,character='eli',hands=None,cloth=None):
     hx=-rot(hy)*hs
     pitch=clamp(abs(J['hu']@view)*2.25)*np.sign(-J['hu']@view)
     headscale=.00112 if woman else .00124
-    headtop=P(J['head'])-hy*headscale*(100-9*max(0,pitch))
+    # Rotate around the ear line. The crown drops as the chin tips up.
+    headtop=P(J['head'])-hy*headscale*(100-27*max(0,pitch))
     motion=clamp((max(np.linalg.norm(J['knee'+s]-J['hip'+s]-UP*((J['knee'+s]-J['hip'+s])@UP)) for s in 'LR')-.07)*3.6)
     # A trailing ankle still holds the skirt out as the knees pass.
     extension=clamp((max((J['hip']-J['ank'+s])@J['f'] for s in 'LR')-.08)/.56)
     trail=amount(cloth) if cloth is not None else .33*motion+.67*extension
     parts=[]
-    sides=sorted('LR',key=lambda s: view@(J['hip'+s]+J['knee'+s]+J['ank'+s]))
-    for i,s in enumerate(sides):
-        raised=(a>145 and view@(J['ank'+s]-J['hip'])>.22
-                and J['toe'+s][1]<J['heel'+s][1]-.082)
-        if not raised: shoe(parts,J,P,s,woman)
-        trouser(parts,J,P,s,woman,i==0)
-        if raised: raised_sole(parts,J,P,s)
+    legs(parts,J,P,woman)
     far='L' if sign>0 else 'R'
     behind=[far] if abs(sin(radians(a)))>.44 else []
     if a>145:

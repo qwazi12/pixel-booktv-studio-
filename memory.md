@@ -31,6 +31,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 08:59 ET - Fourth character pass in; coat hem sent back
+- The shoe is attached in all 72 poses of shot 05 (Codex's measurement; confirmed by eye in drawings 0 to 47 of a fresh render). Hands, looking up and hair improved.
+- Measured here: the coat hem moves up to 25 cm between drawings 8 and 9. It is continuous, not a switch, but too fast for heavy cloth. Fifth pass asks for that only (FEEDBACK-4.md).
+- characters.py now also uses Shapely, which was already installed. Viewed as stills only.
+
 ### 2026-12-24 08:42 ET - Third character pass in; first drawn film shot
 - Codex's third pass blends every switch. Rerun here: coat no longer snaps, hands steady. This commit holds the exact characters.py used for the shot 05 proof below.
 - The arm leap at drawing 68 was our skeleton's fault (a hard switch below 1 m/s). Fixed, and a new check (ARM_SNAP) found two more, at the end of Eli's walk and of the shop door run; fixed. 216 and 41 checks pass; 31 of 31 checker tests.
