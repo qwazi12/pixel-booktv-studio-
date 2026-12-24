@@ -14,7 +14,7 @@ The current state of the work, updated with every save. History is in the commit
 | 7. Light and weather | Done, new |
 | 8. Shot sheet | Version 2 done. Owner said version 1 of the grey layout is good |
 | 9. Checks | 203 pass, none fail. 27 of 27 tests of the checker pass |
-| 10. Silent test | Running |
+| 10. Silent test | Two rounds. Main story understood; the train leaving and the hours passing are not clear enough. See `SILENT-TEST.md` |
 | Owner's go on version 2 | Waiting |
 | 11. Character sheets | Codex and Dot. Request written, not started |
 | 12 to 14 | Not started |

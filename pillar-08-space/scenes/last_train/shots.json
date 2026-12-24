@@ -83,7 +83,7 @@
    "t": [17, 19],
    "beat": "Hours later: wet hands, still waiting",
    "size": "close",
-   "camera": {"keys": [{"t": 17, "eye": [3.45, 1.05, 47.05], "look": [1.75, 0.98, 46.45], "fov": 42}]},
+   "camera": {"keys": [{"t": 17, "eye": [3.45, 1.05, 47.05], "look": [1.75, 1.0, 46.35], "fov": 42}]},
    "subjects": [
     {"id": "eli", "part": "hands", "in_frame": 0.95, "visible": 0.4, "min_size": 0.06},
     {"id": "eli", "part": "head", "in_frame": 0.95, "visible": 0.6},

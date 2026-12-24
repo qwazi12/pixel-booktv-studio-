@@ -98,14 +98,14 @@ def rainfall(v, sc, t, amount, n=1500, tile=16.0, tall=7.0, speed=7.5):
 def render(sc, t, w=960, h=540, shot=None, eye=None, look=None, fov=None, skip=(), only=None):
     own = eye is None
     if own: eye, look, fov = sc.camera(shot or sc.shot(t), t)
-    v = View(eye, look, fov, w, h); S = sc.blocking.get('states', {}); v.dim = .55 + .45 * sc.value('light', t) if 'light' in S else 1.0
+    v = View(eye, look, fov, w, h); S = sc.blocking.get('states', {}); v.dim = .42 + .58 * sc.value('light', t) if 'light' in S else 1.0
     if only is None:
-        sky = 255 - 95 * (1 - sc.value('sky', t)) if 'sky' in sc.blocking.get('states', {}) else 235; v.tone[:] = sky
+        sky = 85 + 135 * sc.value('sky', t) if 'sky' in sc.blocking.get('states', {}) else 235; v.tone[:] = sky
         sun = sc.world.get('sun')
         if sun and sc.value('sun', t) > 0:
             a, el = math.radians(sun['azimuth']), math.radians(-3 + sc.value('sun', t) * sun['height']); c = v.pt(eye + V(math.sin(a) * math.cos(el), math.sin(el), math.cos(a) * math.cos(el)) * 1000)
             if c: 
-                m = v.tone.astype(np.float32).copy(); cv2.circle(m, (int(c[0]), int(c[1])), int(h * .045), 254, -1); cv2.circle(m, (int(c[0]), int(c[1])), int(h * .045), 150, 2); v.tone = m.astype(float)
+                m = v.tone.astype(np.float32).copy(); cv2.circle(m, (int(c[0]), int(c[1])), int(h * .05), 255, -1); cv2.circle(m, (int(c[0]), int(c[1])), int(h * .05), 90, 2); v.tone = m.astype(float)
         for g in sc.world['ground']: v.poly([V(x, g['y'], z) for x, z in g['poly']], g['id'], g['tone'])
     for o in sc.world['objects']:
         if o['id'] in skip or (only and o['id'] not in only): continue

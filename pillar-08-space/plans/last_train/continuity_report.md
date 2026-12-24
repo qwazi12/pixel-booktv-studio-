@@ -1,6 +1,6 @@
 # The Last Train: layout and continuity report
 
-Mechanical result: **PASS** (203 passed, 0 warnings, 0 failed, 0 unknown). Data fb7ff34f7c95b205, checker 3.
+Mechanical result: **PASS** (203 passed, 0 warnings, 0 failed, 0 unknown). Data e0b3f318f110a5a9, checker 3.
 
 This says the plan is consistent. It does not say the scene reads well; that is a separate look by a person.
 
@@ -19,9 +19,9 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | JUMP | eli | fastest 4.7 m/s | under 9 m/s |
 | PASS | PATH | stranger | stays on walkable ground | whole body width on walkable ground |
 | PASS | SOLID | stranger | closest 0.18 m | no overlap |
-| PASS | JUMP | stranger | fastest 1.7 m/s | under 9 m/s |
-| PASS | FORCE | train 0-9.2s | 0.00 m/s2 | at most 1.5 |
-| PASS | FORCE | train 9.2-22s | 0.94 m/s2 | at most 1.5 |
+| PASS | JUMP | stranger | fastest 1.2 m/s | under 9 m/s |
+| PASS | FORCE | train 0-8.9s | 0.00 m/s2 | at most 1.5 |
+| PASS | FORCE | train 8.9-17.5s | 1.40 m/s2 | at most 1.5 |
 | PASS | TRAVEL | train | front 0 deg, travels 0 deg | within 5 deg |
 | PASS | REACH_LEG | eli | longest miss 0.0 cm at 0.00s | under 2 cm |
 | PASS | REACH_ARM | eli | longest miss 0.0 cm at 0.00s | under 2 cm |
@@ -35,41 +35,41 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | SEAT | eli | sits facing 90 deg, seat faces 90 deg | within 25 deg |
 | PASS | SEAT | eli | stands 0.68 m from the seat before sitting | under 0.75 m |
 | PASS | GAZE | eli 0s | train.door is 4 deg from straight ahead | under 100 deg |
-| PASS | GAZE | eli 9s | train.rear is 99 deg from straight ahead | under 100 deg |
+| PASS | GAZE | eli 9s | train.rear is 56 deg from straight ahead | under 100 deg |
 | PASS | GAZE | eli 14.6s | bench.centre is 2 deg from straight ahead | under 100 deg |
 | PASS | GAZE | eli 16.3s | track.view is 0 deg from straight ahead | under 100 deg |
 | PASS | GAZE | eli 20.2s | stranger is 79 deg from straight ahead | under 100 deg |
-| PASS | GAZE | eli 22.6s | umbrella.grip is 62 deg from straight ahead | under 100 deg |
+| PASS | GAZE | eli 22.6s | umbrella.grip is 61 deg from straight ahead | under 100 deg |
 | PASS | GAZE | eli 24.5s | stranger is 94 deg from straight ahead | under 100 deg |
 | PASS | GAZE | eli 25.3s | umbrella.grip is 67 deg from straight ahead | under 100 deg |
 | PASS | GAZE | eli 25.8s | stranger is 91 deg from straight ahead | under 100 deg |
 | PASS | GAZE | eli 26.5s | track.view is 0 deg from straight ahead | under 100 deg |
-| PASS | REACH_LEG | stranger | longest miss 1.9 cm at 20.33s | under 2 cm |
+| PASS | REACH_LEG | stranger | longest miss 0.5 cm at 20.42s | under 2 cm |
 | PASS | REACH_ARM | stranger | longest miss 0.0 cm at 0.00s | under 2 cm |
 | PASS | FOOT_SLIDE | stranger | 0.0 mm between frames | under 2 mm while planted |
 | PASS | FOOT_FLOOR | stranger | 0.0 cm off the ground, 0 frames off the walkable area | on the ground |
-| PASS | FACING | stranger | body and travel differ by 36 deg at 20.38s | under 60 deg while moving |
+| PASS | FACING | stranger | body and travel differ by 51 deg at 20.46s | under 60 deg while moving |
 | PASS | FLOATING | stranger | 0 frames with no foot down outside a run | none |
 | PASS | PACE | stranger walk | top speed 1.7 m/s | 0.3 to 2.3 m/s |
 | PASS | SEAT | stranger | seat 0.45 m high for a 1.64 m person | 0.20 to 0.31 of height |
 | PASS | SEAT | stranger | sits facing 90 deg, seat faces 90 deg | within 25 deg |
 | PASS | SEAT | stranger | stands 0.68 m from the seat before sitting | under 0.75 m |
-| PASS | GAZE | stranger 17s | bench.centre is 50 deg from straight ahead | under 100 deg |
+| PASS | GAZE | stranger 18.92s | bench.centre is 39 deg from straight ahead | under 100 deg |
 | PASS | GAZE | stranger 20.9s | track.view is 0 deg from straight ahead | under 100 deg |
 | PASS | GAZE | stranger 21.9s | eli is 85 deg from straight ahead | under 100 deg |
 | PASS | GAZE | stranger 27.6s | track.view is 0 deg from straight ahead | under 100 deg |
 | PASS | ACCESS | train | door opens onto walkable ground | standing room 0.6 m in front |
 | PASS | PROP_HELD | umbrella | always in a hand | at least one hand |
-| PASS | PROP_JUMP | umbrella | fastest 1.9 m/s | under 4 m/s |
+| PASS | PROP_JUMP | umbrella | fastest 1.8 m/s | under 4 m/s |
 | PASS | PROP_CLEAR | umbrella | touches nobody | no overlap with a body |
 | PASS | PROP_OWNER | umbrella | both hold it for 0.60s | at least 0.25s |
 | PASS | PROP_USE | umbrella_open | changes 25.4 to 26.2s, eli holds it 23.7 to 30s | held before and throughout |
 | PASS | STORY | chase at 5s | Eli runs the same way the train will leave: 0 deg apart | <= 30 |
 | PASS | STORY | doors_first at 8.6s | The doors finish closing before Eli gets there: 7.7 m | > 5 |
-| PASS | STORY | doors_shut at 9.2s | Doors are shut before the train moves: 0.00 | < 0.01 |
+| PASS | STORY | doors_shut at 8.9s | Doors are shut before the train moves: 0.00 | < 0.01 |
 | PASS | STORY | stops_short at 11s | Eli stops before the point where the doors were: 2.00 m short | > 0.5 |
 | PASS | STORY | stopped at 11.2s | Eli is standing still: 0.00 m/s | < 0.05 |
-| PASS | STORY | gone at 14s | The train is well away when Eli turns round: 7.9 m | > 5 |
+| PASS | STORY | gone at 14s | The train is well away when Eli turns round: 14.9 m | > 5 |
 | PASS | STORY | bench_rails at 16s | The bench faces the rails: 0 deg off | < 10 |
 | PASS | STORY | side_by_side at 22s | They sit next to each other, facing the same way: 0 deg apart | <= 10 |
 | PASS | STORY | sheltered_eli at 26.5s | The open umbrella covers Eli: head 0.55 m from the centre, cover reaches 0.66 m, 0.50 m above | <=  |
@@ -113,19 +113,19 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | HIDDEN | shot 04 train.door_a | 100% unobstructed at 7.00s | at least 60% |
 | PASS | FRAMING | shot 04 train.door_b | 100% in frame at 7.00s | at least 95% |
 | PASS | HIDDEN | shot 04 train.door_b | 100% unobstructed at 7.00s | at least 60% |
-| PASS | ALIVE | shot 04 | subject changes by 5500% between samples | over 5%, or a stated hold |
+| PASS | ALIVE | shot 04 | subject changes by 4100% between samples | over 5%, or a stated hold |
 | PASS | CAM_PLACE | shot 05 | camera at [2.4, 1.65, 42.85] | on walkable ground, clear of solids |
 | PASS | CAM_LENS | shot 05 | 44 deg | 15 to 75 deg |
 | PASS | FRAMING | shot 05 eli | 100% in frame at 9.00s | at least 95% |
 | PASS | HIDDEN | shot 05 eli | 100% unobstructed at 9.00s | at least 60% |
-| PASS | FRAMING | shot 05 train | 65% in frame at 10.50s | at least 30% |
-| PASS | HIDDEN | shot 05 train | 94% unobstructed at 10.50s | at least 25% |
+| PASS | FRAMING | shot 05 train | 77% in frame at 9.00s | at least 30% |
+| PASS | HIDDEN | shot 05 train | 92% unobstructed at 9.00s | at least 25% |
 | PASS | ALIVE | shot 05 | subject changes by 141% between samples | over 5%, or a stated hold |
 | PASS | CAM_PLACE | shot 06 | camera at [3.3, 1.6, 50.3] | on walkable ground, clear of solids |
 | PASS | CAM_LENS | shot 06 | 18 deg | 15 to 75 deg |
 | PASS | FRAMING | shot 06 eli.head | 100% in frame at 12.00s | at least 95% |
 | PASS | HIDDEN | shot 06 eli.head | 100% unobstructed at 12.00s | at least 60% |
-| PASS | ALIVE | shot 06 | subject changes by 29% between samples | over 5%, or a stated hold |
+| PASS | ALIVE | shot 06 | subject changes by 28% between samples | over 5%, or a stated hold |
 | PASS | CAM_PLACE | shot 07 | camera at [4.75, 1.55, 50.4] | on walkable ground, clear of solids |
 | PASS | CAM_LENS | shot 07 | 46 deg | 15 to 75 deg |
 | PASS | FRAMING | shot 07 eli | 100% in frame at 14.00s | at least 95% |
@@ -142,14 +142,14 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | HIDDEN | shot 08 eli.head | 100% unobstructed at 17.00s | at least 60% |
 | PASS | FRAMING | shot 08 clock | 100% in frame at 17.00s | at least 95% |
 | PASS | HIDDEN | shot 08 clock | 100% unobstructed at 17.00s | at least 70% |
-| PASS | ALIVE | shot 08 | subject changes by 258% between samples | over 5%, or a stated hold |
+| PASS | ALIVE | shot 08 | subject changes by 285% between samples | over 5%, or a stated hold |
 | PASS | CAM_PLACE | shot 09 | camera at [4.9, 1.45, 45.3] | on walkable ground, clear of solids |
 | PASS | CAM_LENS | shot 09 | 46 deg | 15 to 75 deg |
 | PASS | FRAMING | shot 09 eli | 100% in frame at 19.00s | at least 95% |
 | PASS | HIDDEN | shot 09 eli | 99% unobstructed at 19.00s | at least 50% |
 | PASS | FRAMING | shot 09 stranger | 100% in frame at 19.00s | at least 95% |
 | PASS | HIDDEN | shot 09 stranger | 100% unobstructed at 19.00s | at least 50% |
-| PASS | ALIVE | shot 09 | subject changes by 211% between samples | over 5%, or a stated hold |
+| PASS | ALIVE | shot 09 | subject changes by 207% between samples | over 5%, or a stated hold |
 | PASS | CAM_PLACE | shot 10 | camera at [4.0, 1.25, 46.0] | on walkable ground, clear of solids |
 | PASS | CAM_LENS | shot 10 | 25 deg | 15 to 75 deg |
 | PASS | FRAMING | shot 10 umbrella | 79% in frame at 24.96s | at least 40% |
@@ -158,9 +158,9 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | HIDDEN | shot 10 eli.hands | 100% unobstructed at 22.00s | at least 30% |
 | PASS | READABLE | shot 10 eli.hands | about 11% of the frame height at 23.50s | at least 10% |
 | PASS | FRAMING | shot 10 stranger.hands | 100% in frame at 22.00s | at least 50% |
-| PASS | HIDDEN | shot 10 stranger.hands | 97% unobstructed at 22.00s | at least 30% |
+| PASS | HIDDEN | shot 10 stranger.hands | 100% unobstructed at 22.00s | at least 30% |
 | PASS | READABLE | shot 10 stranger.hands | about 12% of the frame height at 23.50s | at least 10% |
-| PASS | ALIVE | shot 10 | subject changes by 521% between samples | over 5%, or a stated hold |
+| PASS | ALIVE | shot 10 | subject changes by 514% between samples | over 5%, or a stated hold |
 | PASS | CAM_PLACE | shot 11 | camera at [3.75, 1.4, 47.5] | on walkable ground, clear of solids |
 | PASS | CAM_LENS | shot 11 | 36 deg | 15 to 75 deg |
 | PASS | FRAMING | shot 11 eli.head | 100% in frame at 25.00s | at least 95% |
@@ -179,7 +179,7 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | FRAMING | shot 12 track.rail_e | 33% in frame at 29.96s | at least 2% |
 | PASS | HIDDEN | shot 12 track.rail_e | 64% unobstructed at 29.96s | at least 40% |
 | PASS | ALIVE | shot 12 | subject changes by 28% between samples | over 5%, or a stated hold |
-| PASS | SKY | shot 12 | sun at 74% across and 16% down | inside the frame at the end |
+| PASS | SKY | shot 12 | sun at 74% across and 20% down | inside the frame at the end |
 | PASS | LEVEL | shot 12 | line between track.far_a and track.far_b is tilted 0.0 deg | under 2 deg |
 | PASS | AXIS | shot 01 | camera left of the line 'chase', action goes screen into depth | same side unless re-established |
 | PASS | AXIS | shot 02 | camera left of the line 'chase', action goes screen left | same side unless re-established |
@@ -205,7 +205,7 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | CUT | 11 to 12 | view turns 158 deg, size changes 2.9 times | 25 deg or 1.35 times |
 | PASS | TIME_JUMP | 17s | Hours pass on the bench: last train at night, then first light. Shown by the station clock, the lamps going out and the lighter sky. | on a cut, with a reason |
 | PASS | TIME_SEEN | 17s | clock is 11% then 18% of the frame height and changes by 5.8 | at least 8% either side of the cut, change 3 |
-| PASS | ENTRANCE | stranger | already there after the time jump at 17s | not seen popping in |
+| PASS | ENTRANCE | stranger | appears at 18.92s, 0 pixels visible in shot 08 | not seen popping in |
 | PASS | LIGHT | sky 16.98s | 0.0 to 0.4 at once | only at a declared time jump |
 | PASS | LIGHT | light 16.98s | 0.1 to 0.5 at once | only at a declared time jump |
 | PASS | LIGHT | lamps 16.98s | 1 to 0 at once | only at a declared time jump |
