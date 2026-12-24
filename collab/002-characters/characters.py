@@ -1017,7 +1017,49 @@ def buttons(p,x,ys,woman):
         p.oval(x-2,y,1.4,2,1,86,97)
         p.oval(x+2,y,1.4,2,1,86,97)
 
-def coat(parts,J,P,a,woman,sign,running):
+def _kick(joints,side):
+    """Backward reach starts the lift before the ankle folds up."""
+    offset=np.asarray(joints['hip'])-joints['ank'+side]
+    reach=offset@joints['f']
+    folded=clamp((.80-offset[1])/.46)
+    return reach,folded
+
+def hem_lifts(poses,fps=24):
+    """Return one L/R lift dictionary per pose, in actor coordinates.
+    Supply consecutive joint dictionaries at the given rate, including the
+    poses between held drawings. No camera or persistent state required.
+    """
+    poses=list(poses)
+    if not np.isfinite(fps) or fps<=0: raise ValueError('expected positive fps')
+    result=[{} for _ in poses]
+    for side in 'LR':
+        force=[]
+        for j in poses:
+            reach,folded=_kick(j,side)
+            force.append(ease(reach,.02,.57)*(.12+.88*folded))
+        # A rising shin catches the cloth above its edge. The panel is
+        # already moving on approach and takes longer to fall free.
+        response=[]
+        for i in range(-1,len(result)+1):
+            values=[]
+            for k in range(max(0,i-int(.25*fps)),min(len(force),i+int(.20*fps)+1)):
+                dt=(i-k)/fps-.020
+                values.append(force[k]*ease(abs(dt),.19 if dt>0 else .145,0))
+            response.append(max(values,default=0))
+        for i,item in enumerate(result):
+            item[side]=float(.28*response[i]+.44*response[i+1]+.28*response[i+2])
+    return result
+
+def _panel_lift(joints,side,lifts):
+    if lifts is not None and side in lifts:
+        value=float(lifts[side])
+        if not np.isfinite(value): raise ValueError('expected finite panel lift')
+        return clamp(value)
+    # A single drawing can use reach as a proxy for the approaching kick.
+    reach,folded=_kick(joints,side)
+    return (.72*clamp((reach-.09)/.54)+.28*folded)*ease(reach,-.24,.02)
+
+def coat(parts,J,P,a,woman,sign,running,lifts=None):
     sh=(J['shL']+J['shR'])*.5
     sh=mix(sh,J['neck']-.034*unit(J['neck']-J['hip']),.45)
     hip=J['hip']
@@ -1032,36 +1074,45 @@ def coat(parts,J,P,a,woman,sign,running):
     # pelvis even when the lead knee has already started down.
     stretch=clamp(max((hip-J['ank'+s])@J['f'] for s in 'LR')/.65)
     trail=running*(117+69*drive+88*stretch)*t
-    # The near calf lifts its own side of the skirt. Build a smooth
-    # clearance envelope from the projected ankle, lower shin and shoe.
-    # Bend the whole cloth field, including its seam, vent and shadow.
-    clearance=[]
-    for side in 'LR':
-        depth=J['_view']@(J['ank'+side]-hip)
-        amount=ease(a,119,150)*ease(depth,-.155,0)
-        if amount<=0: continue
-        q=next(part for part in parts if part.name=='shoes.'+side)
-        foot=(q.marks[0].xy-base)*1000-lean
-        ank=(P(J['ank'+side])-P(hip))*1000
-        knee=(P(J['knee'+side])-P(hip))*1000
-        mid=mix(ank,knee,.60)
-        xmin=min(foot[:,0].min(),ank[0]-74,mid[0]-74)
-        xmax=max(foot[:,0].max(),ank[0]+74,mid[0]+74)
-        floor=min(foot[:,1].min(),ank[1]-.55*np.linalg.norm(knee-ank))-10
-        clearance.append((xmin,xmax,floor,amount))
+    # Use anatomical sides even when the trailing ankle crosses the
+    # centre seam in projection. The vent follows the loaded panel.
+    rear_view=0 if woman else ease(a,117,155)
+    L,R=[rear_view*_panel_lift(J,s,lifts) for s in 'LR']
+    push=max(L,R)
+    # A very high heel can also push directly into the return of the
+    # vent. Localize this fold around the projected calf.
+    heels=[]
+    for side,amount in zip('LR',(L,R)):
+        ankle=P(J['ank'+side]-hip)
+        curl=amount*ease(ankle[1],.37,.1)
+        if curl: heels.append((ankle[0]*1000,curl))
+    drift=-push*t*304*sign+31*(L-R)
+    drift*=1-.67*max((curl for _,curl in heels),default=0)
     def warp(pts):
         x,y=pts.T
         h=np.minimum(y/510,1)
         flutter=np.clip((y-425)/650,0,1)**1.6
         xx=x*sign*size+lean[0]*h-trail*sign*flutter
         yy=y*size+(lean[1]-510*size)*h-flutter*running*(90-x*.26*t)
-        for xmin,xmax,floor,amount in clearance:
-            delta=np.maximum(0,np.maximum(xmin-xx+lean[0],xx-lean[0]-xmax))
-            limit=floor+delta*delta/(delta+87)*1.38
-            # Distribute displacement along the panel, preserving the
-            # tangent at the rolled edge even in a deep kick.
-            lift=566-105*running-limit
-            yy-=amount*.5*(lift+np.sqrt(lift*lift+20**2))*np.clip((y-475)/584,0,1)**1.23
+        if push:
+            across=x*sign
+            fall=np.clip((y-500)/565,0,1)
+            drop=fall**1.48
+            def pull(z):
+                # Rise on the inside of the panel and taper into the
+                # opposite return of the vent. Leave the free corner low.
+                ramp=np.clip((z+124)/170,0,1)
+                edge=np.clip((z-54)/188,0,1)
+                return ramp*ramp*(3-2*ramp)*(1-.32*edge**2*(3-2*edge))
+            height=181*(L*pull(-across)+R*pull(across))
+            yy-=drop*height
+            xx+=drop*(drift*(1-(across/288)**2)+.10*across*push)
+            for centre,curl in heels:
+                # A tucked heel pulls the lower outside edge inward too.
+                side=np.clip(.5+across*np.tanh(centre/55)/250,0,1)
+                xx-=curl*drop**2*side*across*.27
+                offset=(xx-lean[0]-centre)/159
+                yy-=fall*curl*215*np.exp(-offset**2)
         return np.stack([xx,yy],axis=-1)
     p=Pen(parts,base,.001,warp=warp)
     b=key(a,[218,180,192,238],[196,168,183,220],[144,123,154,194],[197,173,187,231],[218,180,192,237])
@@ -1074,6 +1125,12 @@ def coat(parts,J,P,a,woman,sign,running):
                 (s*waist,291),(s*(waist+8),352),(s*pel,472),(s*(pel+18),680),
                 (s*(hem-13),883),(s*hem,end-22)]
     left,right=panel(-1),panel(1)
+    # Let the skirt drape outside the returning knee during the pass.
+    for edge,side in [(left,-sign),(right,sign)]:
+        reach=(P(J['knee'+('L' if side<0 else 'R')])-P(hip))[0]*side
+        flare=rear_view*running*ease(reach,.07,.16)*.27
+        x,y=edge[7]
+        edge[7]=(x*(1+flare),y)
     flank=ease(a,68,112)
     for i in [3,4,5]:
         x,y=right[i]
@@ -1096,16 +1153,18 @@ def coat(parts,J,P,a,woman,sign,running):
     p(curve(left[:7][::-1]+[(0,-78)]+right[:7],False,.55),5.6,74,249,.36)
     vent=running*ease(a,117,162)
     vx=0
-    vy=end+9-vent*129
+    vy=end+9-vent*129-32*push
+    mouth=vent*rear_view
     closed=[(-hem*.70,end+5-28*vent),(-47-32*vent,end+11-22*vent),
-            (-21-24*vent,end+8-14*vent),(-11,vy+37*vent),(0,vy),
-            (10,vy+37*vent),(19+24*vent,end+9-3*vent),(71,end+6),(hem*.71,end+2)]
+            (-21-24*vent,end+8-14*vent),(-11-20*mouth,vy+37*vent),(0,vy),
+            (10+20*mouth,vy+37*vent),(19+24*vent,end+9-3*vent),(71,end+6),(hem*.71,end+2)]
     # Keep the hem turning in the same order, from trailing corner to thigh.
     sweep=curve([(-174-21*stretch,1036-60*stretch),(-126,1011-64*stretch),
                  (-30-65*drive,945-75*drive),(21-89*drive,881)])
     resting=resample(curve([(-hem*.65,end+4),(0,end+10),(hem*.69,end+2)]),9)
     mid=list(mix(mix(resting,np.array(closed),ease(vent,0,.6)),resample(sweep,9),lift))
     panel=curve(left[6:]+mid+right[6:][::-1],False,.54)
+    rounding=rear_view*ease(running+push,0,.45)
     if lift>0:
         p.part('coat skirt.lining','hip')
         lining=curve([left[6],(-170,683),(-135,884),(-61-41*drive,1060-50*drive),(7,1013-55*drive),
@@ -1115,8 +1174,21 @@ def coat(parts,J,P,a,woman,sign,running):
     front_view=0 if woman else ease(a,75,46)
     p.part('coat skirts','hip')
     panel[:,1]-=front_view*45*np.clip((panel[:,1]-875)/160,0,1)
-    p(panel,5.8,72,round(249-54*front_view),.36+.3*front_view)
+    rim=p(panel,5.8,72,round(249-54*front_view),.36+.3*front_view)
+    if rounding:
+        # The first corner lies three Hermite spans below the waist.
+        u=np.arange(len(rim))
+        # Broader turn at the outer corners, narrower at the vent.
+        radius=5.6+2.95*np.exp(-((np.minimum(u,u[::-1])-27)/11)**2)
+        weights=np.exp(-.5*((u[:,None]-u)/radius[:,None])**2)
+        soft=weights@rim/weights.sum(axis=1)[:,None]
+        blend=rounding*np.clip(np.minimum(u,u[::-1])/18,0,1)**2
+        rim[:]=mix(rim,soft,blend[:,None])
     mask=p.map(curve(left+mid+right[::-1],True,.53))
+    if rounding:
+        # Six spans from the shoulder to the top of the skirt.
+        start=6*9
+        mask[start:start+len(panel)]=rim
     if front_view>0:
         cx=key(a,[0,0],[115,134],[152,188])[0]
         gap=(67*front+running*95)*front_view
@@ -1168,9 +1240,17 @@ def coat(parts,J,P,a,woman,sign,running):
         buttons(p,u-30*front,[51,161,406,567,759],True)
         for mark in p.current.marks[-20:]: mark.opacity=ease(a,86,62)
     u=-t*131
-    p(curve([(u*.72,-42),(u,292),(u*.94,530),(u*1.28*(1-vent)+vx,vy)]),3.1*rear,120)
-    p(curve([(vx-4,vy-9),(vx-74,mix(vy,905,.51)),(-161,948)]),3*vent,117)
-    p(curve([(vx+1,vy-6),(vx+72,mix(vy,938,.4)),(120,938)]),2.6*vent,118)
+    seam=p(curve([(u*.72,-42),(u,292),(u*.94,530),(u*1.28*(1-vent)+vx,vy)]),3.1*rear,120)
+    if rounding:
+        # Keep the seam sewn to the softened vent and taper its two
+        # tension lines back into the panel rather than across the opening.
+        delta=rounding*(rim[len(rim)//2]-seam[-1])
+        seam+=np.linspace(0,1,len(seam))[:,None]**3*delta
+    for pts,weight,grey in [([(vx-4,vy-9),(vx-74,mix(vy,905,.51)),(-161,948)],3,117),
+                            ([(vx+1,vy-6),(vx+72,mix(vy,938,.4)),(120,938)],2.6,118)]:
+        crease=p(curve(pts),weight*vent,grey)
+        if rounding:
+            crease+=np.linspace(1,0,len(crease))[:,None]**2*delta
     p(curve([(u*1.15,705),(u*1.21,851),(u*1.28+19,end+8)]),4.8*rear*(1-vent),78)
     for s in [-1,1]:
         x=waist*s
@@ -1326,12 +1406,13 @@ def satchel(parts,J,P,a,sign,running):
     p.fade(ease(hidden,.96,.27))
     return hidden
 
-def draw_parts(joints,camera,character='eli',hands=None,cloth=None):
+def draw_parts(joints,camera,character='eli',hands=None,cloth=None,lifts=None):
     """Return named Part objects in painter order. Accept Actor.body's dictionary
     and a subject-to-viewer vector in world axes. No input arrays are modified.
     hands maps L/R to fist (0) through relaxed (1, default). cloth sets
     independent skirt trail from settled (0) to full stride (1). With None
-    infer it from the current pose. The caller owns any frame history.
+    infer it from the current pose. lifts optionally supplies independent
+    L/R rear hem responses in [0,1] from hem_lifts. The caller owns history.
     """
     hands={} if hands is None else hands
     def amount(x):
@@ -1403,7 +1484,7 @@ def draw_parts(joints,camera,character='eli',hands=None,cloth=None):
             inset=mix(.048,.011,4*hidden*(1-hidden))
             rim.marks.append(Mark(np.array([[edge,y0+inset],[edge,y1-inset]]),
                                   .0038,97,opacity=4*hidden*(1-hidden)))
-    p=coat(parts,J,P,a,woman,sign,trail)
+    p=coat(parts,J,P,a,woman,sign,trail,lifts)
     if not woman:
         if hidden<1: parts.append(rim)
         if sign<0: parts.append(strap)

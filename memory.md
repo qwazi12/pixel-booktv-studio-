@@ -31,6 +31,12 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 09:12 ET - Fifth character pass in; shot 05 split into layers
+- Coat hem: 25 cm worst movement between drawings before, 5 cm now, measured here at five points across the hem over all 72 poses. Codex measured 4.6 cm.
+- shot_proof.py keeps four layers for every frame (place, rain behind, Eli, rain in front). On twos only Eli is held; place and rain run at 24 a second. Checked: no pixel outside Eli differs between the versions. Rain is now hidden by nearer objects.
+- Dot carries the fourth-pass faces into the close-ups as working assets. Not owner approval.
+- Viewed as stills only.
+
 ### 2026-12-24 08:59 ET - Fourth character pass in; coat hem sent back
 - The shoe is attached in all 72 poses of shot 05 (Codex's measurement; confirmed by eye in drawings 0 to 47 of a fresh render). Hands, looking up and hair improved.
 - Measured here: the coat hem moves up to 25 cm between drawings 8 and 9. It is continuous, not a switch, but too fast for heavy cloth. Fifth pass asks for that only (FEEDBACK-4.md).

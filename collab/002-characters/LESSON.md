@@ -124,3 +124,21 @@ python3 -B smooth_check.py
 ```
 
 Use `--shot` for just the 72 camera poses and their subdivisions. The default also checks the stop and both turns. The film controls in `shot_pose` mirror the camera adapter in `shot_proof.person`. Keep the two in sync when the shot changes.
+
+## Fifth review · rear hem
+
+- Keep the trailing sweep and the two panel lifts separate. Measure each ankle's backward reach along the body and its rise toward the hip. The rise pushes that panel from inside. Let the force fall away across the vent so the opposite corner can swing at a lower level.
+- Use a short lead into the kick and a longer release. Delay the peak by 20 ms and smooth the response across three exposures. Compute it once from the world poses on ones, before projecting the joints or holding frames. The helper has no persistent state, so frames can render out of order.
+- Roll the outer corners over a wider arc than the vent. Keep the ends at the waist fixed. Use the finished outline for clipping the hem stitches and put the seam back at the lip of the vent.
+- Partial coverage is natural. Subtract the coat before checking for isolated patches of trouser or shoe. Test ankle contact both before and after coverage. Follow the same material points from one drawing to the next and include horizontal travel in the distance.
+
+For a sequence of world poses, compute the controls once. Keep the existing hand and trail arguments on the drawing call.
+
+```python
+from characters import draw_parts, hem_lifts
+
+lifts = hem_lifts(world_poses, fps=24)
+parts = draw_parts(projected_pose, view, "eli", hands=hands, cloth=trail, lifts=lifts[i])
+```
+
+Omit `lifts` for the single-pose estimate. The current baseline is the fourth delivery in `pass25/characters.py`. Use `python3 -B smooth_check.py` for all shot, stop and turn measurements and `python3 -B smooth_check.py --foot` for the close sheet. The [hem table](hem-results.md) includes the single-pose fallback.

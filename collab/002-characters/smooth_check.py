@@ -4,6 +4,7 @@ import sys
 import cv2
 import numpy as np
 from scipy.spatial import cKDTree
+from shapely.geometry import Polygon, Point
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT.parents[1]/'pillar-08-space'))
@@ -12,7 +13,7 @@ from space import Scene
 import characters as current
 
 import shot_proof as shot
-from pass16 import characters as previous
+from pass25 import characters as previous
 
 def shot_pose(frame):
     """Project the shot joints exactly as shot_proof.person does, without rasterizing."""
@@ -35,8 +36,9 @@ def shot_pose(frame):
     hands={'L':.15+.75*shot.ease(t,9.6,10.6),'R':.15+.85*shot.ease(t,9.5,9.95)}
     return pose,view,dict(hands=hands,cloth=shot.cloth(actor,t)),np.array([right,down]),ppm,np.array([x0,y0])
 
-from shapely.geometry import Polygon, Point
-from shapely.ops import unary_union
+def shot_lifts():
+    actor=shot.scene().actors[shot.WHO]
+    return current.hem_lifts([actor.body(9+i/shot.FPS) for i in range(72)],shot.FPS)
 
 def geom(q):
     return Polygon(q*1000).buffer(0)
@@ -44,9 +46,10 @@ def geom(q):
 def lower_sheet(module,frames,filename,cols=6):
     # Centre on the same hip axis with a common enlargement in projected metres.
     tiles=[]
+    lifts=shot_lifts()
     for frame in frames:
         j,v,opts,P,ppm,o=shot_pose(frame)
-        parts=module.draw_parts(j,v,shot.WHO,**opts)
+        parts=module.draw_parts(j,v,shot.WHO,lifts=lifts[frame],**opts)
         tile=module.raster(parts,516,556,(234,-68),535,aa=2)
         cv2.putText(tile,f'{frame:g}',(10,29),cv2.FONT_HERSHEY_DUPLEX,.85,48,2,cv2.LINE_AA)
         tiles.append(tile)
@@ -54,12 +57,7 @@ def lower_sheet(module,frames,filename,cols=6):
     cv2.imwrite(str(filename),cv2.cvtColor(page,cv2.COLOR_GRAY2RGB))
 
 def shoe_shape(parts,s):
-    # The old stocking was separate from the upper. Exclude it and any
-    # decorative marks behind a mask. The new upper contains the welt.
-    if 'sole.'+s in parts: return geom(parts['sole.'+s].marks[0].xy)
-    shoe=parts['shoes.'+s]
-    if 'tread.'+s in parts: return geom(shoe.marks[0].xy)
-    return unary_union([geom(m.xy) for m in shoe.marks[1:3]])
+    return geom(parts['shoes.'+s].marks[0].xy)
 
 def refine(module,poses):
     # Move the same two adjacent projected poses ever closer together.
@@ -74,15 +72,9 @@ def refine(module,poses):
             P=np.array([right,np.cross(view,right)])
             J={key:current.mix(A[0][key],B[0][key],f) for key in A[0]}
             J['_view']=view
-            yaw=abs(np.degrees(np.arctan2(view@J['r'],view@J['f'])))
             for s in 'LR':
                 parts=[]
-                # Reproduce only the frozen third delivery's sole selection.
-                if module is previous and yaw>145 and view@(J['ank'+s]-J['hip'])>.22 and J['toe'+s][1]<J['heel'+s][1]-.082:
-                    module.raised_sole(parts,J,P.dot,s)
-                else:
-                    tread=module.shoe(parts,J,P.dot,s,False)
-                    if tread is not None: parts.append(tread)
+                module.shoe(parts,J,P.dot,s,False)
                 q=shoe_shape({p.name:p for p in parts},s)
                 outline=sample([np.array(q.exterior.coords)/1000])-P@J['ank'+s]*1000
                 for n in peaks:
@@ -97,19 +89,21 @@ def shot_report():
     from concurrent.futures import ProcessPoolExecutor
     poses=[shot_pose(i) for i in range(72)]
     with ProcessPoolExecutor(max_workers=4) as pool:
-        old,new,subold,subnew=pool.map(shot_worker,[(i,poses) for i in range(4)])
+        baseline,updated,subold,subnew,default=pool.map(shot_worker,[(i,poses) for i in range(5)])
+    old,new=baseline[0],updated[0]
+    hem_report(baseline[1],updated[1],default[1])
     out=['# Shot 05 · ankle and hem checks','',
-         'All 72 film poses, both sides, with the perspective joint placement, hand controls and cloth memory of the shot. The baseline is the third delivery in `pass16`. The shoe measurement includes the leather and outsole, excluding the old stocking. Intersect the actual trouser fill within 65 projected mm of its ankle with the shoe fill. No line thickness or tolerance is added.','',
-         'Test the nearer ankle in each drawing, plus the other ankle when it also lies toward the camera from the pelvis. The clearance test protects its shoe and trouser fabric within 55% of projected shin length from the ankle. The coat may cover the upper leg. A positive intersection with the protected area fails. Also subtract the whole coat from each tested trouser shape. Its exposed area must remain one connected piece.','',
+         'All 72 film poses, both sides, with the perspective joint placement, hand controls and cloth memory of the shot. The baseline is the fourth delivery in `pass25`. The shoe measurement includes the leather and outsole. Intersect the actual trouser fill within 65 projected mm of its ankle with the shoe fill. No line thickness or tolerance is added.','',
+         'Subtract the opaque coat body and skirts from each trouser and shoe. Coverage may hide part of either. Check that exposed fabric stays connected and the exposed shoe still overlaps it. Check that the skirt draws over the trousers and sole. The test includes both legs in all 72 drawings. See [hem displacement](hem-results.md) for the per-drawing figures.','',
          '| Measurement | Before | After |','|---|---:|---:|']
     def stat(key,fn,rows):
         r=fn(rows,key=lambda r:r[key])
         return f"{r[key]:.2f} at {r['frame']}{r['side']}"
     for label,key,fn in [('Minimum overlap in mm²','area',min),('Maximum gap in mm','gap',max),
-                         ('Maximum coat intrusion in mm²','cut',max),('Minimum clearance in mm','clearance',min),('Maximum screen step in px','pixels',max),
+                         ('Minimum exposed contact in mm²','visible',min),('Maximum screen step in px','pixels',max),
                          ('Maximum ankle-relative step in mm','local',max)]:
         out.append(f'| {label} | {stat(key,fn,old)} | {stat(key,fn,new)} |')
-    for label,fail in [('Missing overlaps',lambda r:r['area']<=0),('Coat intrusions',lambda r:r['cut']>0),('Split or missing rear trouser shapes',lambda r:r['split'])]:
+    for label,fail in [('Missing overlaps',lambda r:r['area']<=0),('Lost visible contacts',lambda r:r['visible']<=0),('Split exposed leg or shoe',lambda r:r['split'])]:
         out.append(f'| {label} | {sum(map(fail,old))} | {sum(map(fail,new))} |')
     out.extend(['','Screen travel includes the camera, ankle translation and kick. The ankle-relative comparison removes translation but retains the actual rotation. To isolate changes of drawing style from the speed of the kick, linearly subdivide each of the 71 pairs of camera poses. Compare the outer boundaries relative to the ankle using symmetric nearest-point distance, sampled at most 1 mm apart. Halving the step should shrink the peak.','',
                 '| Steps per interval | Before in mm | After in mm |','|---|---:|---:|'])
@@ -117,51 +111,82 @@ def shot_report():
         def fmt(x): return f'{x[0]:.2f} at {x[1]:g}{x[2]}'
         out.append(f'| {n} | {fmt(subold[n])} | {fmt(subnew[n])} |')
     out.extend(['','## All placements','','Values before and after in that order. The side letters belong to the actor.','',
-                '| Pose | Contact mm² | Gap mm | Intrusion mm² | Local step mm | Screen step px |','|---|---:|---:|---:|---:|---:|'])
+                '| Pose | Contact mm² | Gap mm | Visible contact mm² | Local step mm | Screen step px |','|---|---:|---:|---:|---:|---:|'])
     for a,b in zip(old,new):
-        out.append(f"| {a['frame']}{a['side']} | "+' | '.join(f'{a[k]:.2f} / {b[k]:.2f}' for k in ('area','gap','cut','local','pixels'))+' |')
+        out.append(f"| {a['frame']}{a['side']} | "+' | '.join(f'{a[k]:.2f} / {b[k]:.2f}' for k in ('area','gap','visible','local','pixels'))+' |')
     (ROOT/'shot-results.md').write_text('\n'.join(out)+'\n')
     print('\n'.join(out[:24]))
-    assert len(new)==144 and all(r['area']>0 and r['clearance']>0 and not r['split'] for r in new)
+    for rows in (new,default[0]):
+        assert len(rows)==144
+        failures=[(r['frame'],r['side']) for r in rows if r['area']<=0 or r['visible']<=0 or r['split']]
+        assert not failures,failures
+    assert subold==subnew, 'shoe geometry changed'
     assert subnew[32][0]<.75*subnew[16][0] and subnew[16][0]<.75*subnew[8][0]
 
 def shot_worker(args):
     i,poses=args
-    return (shot_test if i<2 else refine)((previous,current)[i%2],poses)
+    if i in (2,3): return refine((previous,current)[i%2],poses)
+    return shot_test(previous if i==0 else current,poses,shot_lifts() if i==1 else None)
 
-def shot_test(module,poses):
+def hem_report(before,after,default):
+    # Material coordinates are unchanged. On a straight segment between two
+    # vertices the displacement is their linear interpolation, bounded by
+    # the larger endpoint norm. Include the side seams in the bound.
+    def steps(hem):
+        return np.linalg.norm(np.diff(hem,axis=0),axis=2)*100
+    a,b,d=map(steps,(before,after,default))
+    assert a.shape==b.shape==d.shape==(71,145)
+    def peak(values):
+        i=np.argmax(values.max(axis=1))
+        return f'{values.max():.2f} cm at {i}–{i+1}'
+    out=['# Shot 05 · hem travel on ones','',
+         f'Fourth delivery peak {peak(a)}. With neighbouring poses the peak is {peak(b)}. The single-pose fallback peaks at {peak(d)}.','',
+         'The shot uses 72 consecutive poses at 24 fps. Before uses the frozen fourth drawing code in `pass25`. After uses `hem_lifts` on the world poses and passes each pair of lifts to the same film projection. Default omits the new argument. All runs use the shot’s existing cloth trail.','',
+         'Distances are in projected centimetres relative to the hip, including horizontal swing and vertical lift. Five sample columns give before / after in screen order. The maximum covers all 145 matching vertices, including the vent and both side seams. Each drawn segment joins its endpoints linearly, so no intermediate point travels farther than its faster endpoint. The test excludes pencil width and hatching. Drawing 0 has no preceding exposure.','',
+         '| Drawing | Left corner | Left panel | Vent | Right panel | Right corner | Max before | Max after | Max default |',
+         '|---|---:|---:|---:|---:|---:|---:|---:|---:|','| 0 | — | — | — | — | — | — | — | — |']
+    for i,(x,y,z) in enumerate(zip(a,b,d),1):
+        points=' | '.join(f'{x[k]:.2f} / {y[k]:.2f}' for k in (27,45,72,99,117))
+        out.append(f'| {i} | {points} | {x.max():.2f} | {y.max():.2f} | {z.max():.2f} |')
+    print(out[2])
+    (ROOT/'hem-results.md').write_text('\n'.join(out)+'\n')
+    assert max(b.max(),d.max())<=9
+
+def shot_test(module,poses,lifts):
+    hems=[]
     rows=[]
     last={}
     for frame in range(72):
         j,v,opts,P,ppm,o=poses[frame]
+        if lifts is not None: opts=dict(opts,lifts=lifts[frame])
         parts={p.name:p for p in module.draw_parts(j,v,shot.WHO,**opts)}
+        edge=parts['coat skirts'].marks[0].xy-P@j['hip']
+        assert Polygon(edge).is_valid
+        hems.append(edge if edge[0,0]<edge[-1,0] else edge[::-1])
         coat=geom(parts['coat skirts'].marks[0].xy)
         full=coat.union(geom(parts['coat body'].marks[0].xy))
-        depth={s:v@(j['ank'+s]-j['hip']) for s in 'LR'}
         for s in 'LR':
             foot=shoe_shape(parts,s)
             leg=geom(parts['trousers.'+s].marks[0].xy)
             ankle=P@j['ank'+s]*1000
-            knee=P@j['knee'+s]*1000
             cuff=leg.intersection(Point(ankle).buffer(65))
             area=foot.intersection(cuff).area
             gap=cuff.distance(foot)
-            near=depth[s]>=min(0,max(depth.values()))
-            calf=leg.intersection(Point(ankle).buffer(.55*np.linalg.norm(ankle-knee)))
-            protected=foot.union(calf)
-            cut=coat.intersection(protected).area if near else 0
-            clearance=coat.distance(protected) if near else float('inf')
-            exposed=leg.difference(full)
-            pieces=getattr(exposed,'geoms',[exposed])
-            # Ignore roundoff slivers where two identical edges coincide.
-            split=near and sum(piece.area>1e-6 for piece in pieces)!=1
+            assert max(parts[k+'.'+s].order for k in ('shoes','tread','trousers')) < parts['coat skirts'].order
+            visible=foot.intersection(cuff).difference(full).area
+            # A natural overlap has a single edge. A cut leaves an
+            # isolated fragment on the opposite side of the fabric.
+            def split_shape(g):
+                exposed=g.difference(full)
+                return sum(piece.area>1e-6 for piece in getattr(exposed,'geoms',[exposed]))>1
+            split=split_shape(leg) or split_shape(foot)
             outline=sample([np.array(foot.exterior.coords)/1000])
             local=outline-ankle
             pixels=outline*ppm/1000+o
             dq,dp=(distance(local,last[s][0]),distance(pixels,last[s][1])) if frame else (0,0)
-            rows.append(dict(frame=frame,side=s,area=area,gap=gap,cut=cut,split=split,clearance=clearance,local=dq,pixels=dp))
+            rows.append(dict(frame=frame,side=s,area=area,gap=gap,visible=visible,split=split,local=dq,pixels=dp))
             last[s]=(local,pixels)
-    return rows
+    return rows,np.asarray(hems)
 
 def stop_poses(steps):
     actor=Scene.load(film.HERE/'scenes/last_train').actors['eli']
@@ -238,7 +263,7 @@ def report():
     from concurrent.futures import ProcessPoolExecutor
     tests=[('Stop',stop_poses(230)),('Eli turn',turn_poses('eli')),('Stranger turn',turn_poses('stranger'))]
     out=['# Projected outlines','',
-         'The baseline is the third delivery in `pass16`, evaluated on the current scene. Peak symmetric Hausdorff distance in millimetres. Each cell gives the distance and the **ending** drawing or degree. The stop uses 230 intervals of 0.1 drawing at 24 fps, with the film camera tracking the base. Both standing turns use 180 intervals of 1° around the head and body together. All calls use defaults.','',
+         'The baseline is the fourth delivery in `pass25`, evaluated on the current scene. Peak symmetric Hausdorff distance in millimetres. Each cell gives the distance and the **ending** drawing or degree. The stop uses 230 intervals of 0.1 drawing at 24 fps, with the film camera tracking the base. Both standing turns use 180 intervals of 1° around the head and body together. All calls use defaults.','',
          'Sample each part’s unmasked filled boundaries every 1 mm or closer. Otherwise use unmasked stroke paths, or the masked paths when the entire part is clipped. Line guides remain in the geometry test at zero pencil pressure. Exclude pencil width, hatching, interior clipped shading and occlusion by other parts. Also show wrist translation and the hand in the moving forearm frame. A missing part has no matching contour. The last column counts appearances and disappearances separately.','']
     tests=[(title,list(poses)) for title,poses in tests]
     cases=[(baseline,poses) for _,poses in tests for baseline in (True,False)]

@@ -1,42 +1,29 @@
-# Round 002 · fourth review
+# Round 002 · fifth review · coat hem
 
-[Feet and hem](foot.png) · [Moving](moving.png) · [Stop](stop.png) · [Turnaround](turnaround.png) · [Heads](heads.png) · [15° turns](turn.png)
+[Fourth and fifth passes at 24 fps](pass36/hem.mp4) · [Feet and hem](foot.png) · [Run](moving.png) · [All 72 drawings](hem-results.md)
 
-The ankle stays joined at drawing 6 in shot 05. I kept the supplied joint positions, dimensions, camera, walk and run, the strap from right shoulder to left hip and the existing `draw_parts` arguments. The owner has yet to review this pass.
+Only the rear skirt, its vent and the folds that follow them changed. In the clip and the close sheet, the camera projects the film poses and the hip stays fixed on the page. The run sheet still uses the four cycle poses and the single-pose call. The side row is pixel-identical to the fourth delivery.
 
-## Shot 05
+The maximum hip-relative distance across all 145 skirt vertices fell from **23.92 cm to 4.60 cm**. The single-pose peak is **7.31 cm**. Both stay below 9 cm on ones. The values below include horizontal swing. Sampling at fixed material points can give different numbers from sampling at fixed screen positions.
 
-The [full shot report](shot-results.md) compares the third delivery in `pass16` and this drawing using the same 72 camera poses from 9 seconds at 24 fps. Each row covers one side. Lengths are projected millimetres at the scale of the hip. The [enlargement](foot.png) recentres the first 24 poses at one common scale.
-
-| Worst case | Third delivery | Fourth delivery |
+| Drawings | Fourth pass | Fifth pass with neighbouring poses |
 |---|---:|---:|
-| Cuff gaps among 144 placements | 5 | 0 |
-| Largest gap | 55.44 mm at 6L | 0 mm |
-| Smallest contact area | 0 mm² | 1,934.24 mm² at 40R |
-| Coat intrusions | 12 | 0 |
-| Split or missing rear trouser shapes | 4 | 0 |
-| Minimum coat clearance | 0 mm | 10.36 mm at 12L |
-| Screen travel per drawing | 173.34 px at 1R | 146.29 px at 1R |
-| Shoe travel relative to ankle per drawing | 145.55 mm at 9L | 79.45 mm at 7L |
-| Shoe travel relative to ankle at 32 steps per interval | 125.51 mm | 3.64 mm |
+| 0–1 | 17.42 cm | 4.43 cm |
+| 2–3 | 15.80 cm | 1.51 cm |
+| 7–8 | 0.38 cm | 4.60 cm |
+| 8–9 | 23.92 cm | 3.96 cm |
+| 9–10 | 3.96 cm | 1.75 cm |
+| 10–11 | 17.80 cm | 1.78 cm |
 
-1. **Shoe.** One ankle-based upper and sole turn with the heel-to-toe axis. The leather runs under the trouser and the bottom turns across it as the heel rises. The earlier empty space at 6L is gone. The raised tread still looks quite regular and the low heel is boxy at rest.
-2. **Motion.** I measured the leather and sole against the last 65 mm of trouser around the ankle. Subdividing every consecutive pair of projected poses into 8, 16 and 32 steps gave peaks of 14.04, 7.12 and 3.64 mm. The old peak stayed above 125 mm. The fast kick still covers a lot of screen space, especially on twos. Subdivision tests drawing continuity between sampled poses. It cannot establish how the actor moved between exposures.
-3. **Hem and vent.** The calf lifts the skirt, centre seam and folds together. I tested the nearer ankle each time and both when both are toward the camera from the hips. The protected area includes the shoe and the trouser within 55% of projected shin length from that ankle. The rest can tuck under the coat. Subtracting the coat also leaves one continuous exposed trouser on each tested side. The lifted hem looks angular at 1–2 and 9–10.
+The left panel starts rising before drawing 9, peaks at 10 and lowers over the following drawings. At 8–9 the left panel sample travels 3.85 cm while the opposite corner travels 0.85 cm. Both panels have a rounded return at the vent.
 
-## Finish against the concept sheets
+The [shoe and coverage checks](shot-results.md) found contact at all 144 placements and no disconnected patches after subtracting the coat. The minimum remaining cuff overlap was 1,893.67 projected mm² at 9L. Shoe outline measurements stayed identical at all three subdivisions. The [smoothness checks](smooth-results.md) also cover 230 stop intervals and 180 intervals per standing turn.
 
-4. **Face.** Eli's brow, cheek and lower jaw now have grouped shadows with light breaks. The two lids sit at different heights. Directional strokes taper the brows, and the chin curves into the jaw. The cheek plane still has a sharper edge than the pencil study.
-5. **Curls.** The crown has larger masses, scattered partial curls and fewer parallel highlights. The front hair part went from 1,859 marks to 656, the back from 3,344 to 947. At head-study size some arcs are still easy to pick out.
-6. **Looking up.** The crown moves down around the ear line as the face lifts. A curved underside connects the jaw to the throat above the collar. The underside is still a little dark and even, especially on Eli.
-7. **Stranger.** The nape breaks into staggered locks with lighter edges. Her collar carries less weight. The lids, brows and cheeks are offset slightly. The rear crown still converges more neatly in the middle than in the concept.
-8. **Hands.** The [grip study](pass23/hands.png) shows the knuckle arc, staggered curl, palm shadow and thumb wrapping across the fist. The relaxed fingertips still group together in profile. The stop keeps the default fingers steady in forearm space.
-9. **Sleeves and folds.** The shoulder runs into the sleeve. Long lines pull away from the elbow and short folds gather inside it. I clipped interior marks to the cloth, shortened shin creases as the leg turns toward the lens and closed the narrow inner knee notch. The elbow folds still repeat at rest.
+## Visual review
 
-## Iterations and checks
+- In the [first attempt](pass26/hem.png) the vent moved away from the projected kick, hiding most of the sole at 9.
+- The [next attempt](pass27/hem.png) put it over the calf. The outer turn at 2 was sharp and a sliver of trouser showed outside the returning side at 13–14.
+- The [rounded panels](pass30/hem.png) drape over that knee. The higher kick in the separate cycle still hid the shoe. A [local fold](pass35/rear.png) now reveals the tread.
+- The free return still looks a little too round at 11–12. At 9 the coat covers much of the sole, with the lower tread visible. I inspected sampled frames of the comparison clip. The timing still needs owner review.
 
-- [Third delivery](pass16/foot.png) and [first revision](pass17/foot.png) isolated the missing ankle contact, then exposed the vent crossing the calf.
-- [First clearance pass](pass18/foot.png) lifted the corners too sharply. [Next pass](pass19/foot.png) and [revised sweep](pass20/foot.png) spread the lift up the skirt.
-- [First portrait](pass21/heads.png) had hard cheek edges and gaps in the curls. [Second portrait](pass22/heads.png) still had paired rear locks. [Third portrait](pass23/heads.png) softened the overlaps. The [earlier hands](pass22/hands.png) had an extra bump under the thumb.
-- [Large stride](pass23/foot.png) revealed crowded lines at 10. The final [stride](foot.png) compresses those folds. The [film camera contact sheet](pass24/shot05/shot05-close.png) shows the result at shot scale.
-- The [part checks](smooth-results.md) cover 230 stop intervals and 180 intervals per turn on the current skeleton. The previous arm jump at 68 is gone. The peak left-hand step is 10.77 mm. The largest turn distances are the eye guides at 74°, where the far eye fades. The check includes guides at zero pressure.
+The [fourth review](pass25/compare-self.md) is archived with its measurements. The caller can use the [panel controls](LESSON.md#fifth-review--rear-hem) without changing the skeleton, camera or existing trail control.
