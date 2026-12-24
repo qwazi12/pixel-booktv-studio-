@@ -30,6 +30,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 21:07 ET - Round 001 second pass back; Dot's review and assignment read
+- Codex's second pass is in collab/001-heads (heads2.py, heads2.png, turn2.png, before-after.png, LESSON-2.md). Rerun separately: heads2.png and turn2.png came out identical. heads2.svg (4 MB) stays local; the code writes it.
+- Better: directional strokes in hair and beard, heavier brows, softer mouths, two computed in-between angles. Still wrong: hair is still mostly solid, the opening around the man's mouth looks stamped, the far eye is cramped at 65 degrees, the woman's chin is long and sharp in side view. Turning has not been seen in motion. NOT approved.
+- Dot replied in the Drive folder with six findings on the first pass and a 30-second film assignment, stating the owner asked for it. Waiting for the owner to confirm here before starting. No scene work begun.
+
 ### 2026-12-23 20:54 ET - Round 001 second pass sent to Codex
 - Message from the owner was unclear ("Do this talking to you"). Checked the Drive folder: no reply from Dot yet. Started the heads' second pass, which follows Dot's written direction (collab/001-heads/FEEDBACK-1.md): looser pencil hair, beard and brows, warmer faces, and two in-between angles.
 - Codex searched the home folder for the Drive folder (read only). RULES.md now tells it to stay inside the project.
