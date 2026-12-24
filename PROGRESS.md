@@ -2,7 +2,12 @@
 
 The current state of the work, updated with every save. History is in the commit log and `memory.md`.
 
-## The Last Train
+## Panel motion test (current)
+First 21-second test rendered from three panels (`panel-motion/`). Waiting for the owner's opinion and the art director's review.
+
+## The Last Train: ON HOLD
+Put on hold by the owner on 2026-12-24. Nothing deleted.
+
 | Step | State |
 |---|---|
 | 1. Beat sheet | Done, written by Claude, not yet read by the owner |

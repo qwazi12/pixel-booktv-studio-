@@ -31,6 +31,10 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 18:29 - Train on hold, panel motion test
+- Owner chose to put the train film on hold and test animating existing comic panels. Art director told first.
+- `panel-motion/`: three panels, 631 frames. Checked: length, frame count, sample stills. Not checked: motion at full speed.
+
 ### 2026-12-24 10:22 ET — Fourth pass of the shot 05 still, sent for decision
 - Tail lamps are small and dim in all five sampled moments. Hatching, roof edge, windows and reflections are quieter. Eli reads first at 480 px. Codex's design of Eli and his lighting is unchanged.
 - Checked separately from Codex, nine frames between 216 and 287: sky, station, platform, lamps and bench have zero difference. Train, light, Eli's light and rain change. About 1.6 s to draw each frame's place.
