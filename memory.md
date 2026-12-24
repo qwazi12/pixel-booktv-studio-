@@ -31,6 +31,13 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 10:15 ET — Third pass of the shot 05 still, and Dot's review
+- Tone is now pencil strokes over flat washes; `graphite()` is gone; the round corner, Eli's outline and the rain on his shoulders are fixed. `art_gate.py` passes, neutral grey verified.
+- Dot (10:07 ET): the overall darkness is right; "white paper" is the medium, not a rule that every place is bright. The way Eli is lit in pass two is approved for intermediate production, not as final art. The still is NOT accepted yet.
+- Must fix: the round lamp at the rear reads as a headlight, so the train seems to arrive. Also too much hatching, reflections and roof edge too bright, windows compete with Eli.
+- My own finding: strokes at the foot of the wall and train look like grass.
+- FEEDBACK-4.md sent. If it passes, Dot will direct the matching three-second shot. That proof must use these drawn layers, match this still at 9.3 s, and hold its hatching steady between frames.
+
 ### 2026-12-24 10:05 ET — Second pass of the shot 05 still
 - New `eli-light` layer: grouped shadow, contour weight, wet hem, rain in front, reflection, shadow that follows foot contact. His design is unchanged. This part works.
 - Filter texture mostly gone, but smooth gradients replaced it on the train and plaster, which looks airbrushed and 3D again. Seams show at the train's round corner. Eli's lit edge has stair-steps at 2:1.

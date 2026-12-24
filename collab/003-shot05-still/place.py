@@ -70,7 +70,7 @@ def byte(a):
     return np.clip(a,0,255).astype(np.uint8)
 
 def field(rng,h,w,x,y):
-    # Pressure variation, interpolated within one drawing
+    # Interpolated offsets for clouds, water and broken stroke boundaries
     grid = rng.standard_normal((max(2,int(h/y)),max(2,int(w/x))),dtype=np.float32)
     return cv.resize(grid,(w,h),interpolation=cv.INTER_CUBIC)
 
@@ -147,49 +147,117 @@ class Pencil:
     def box(self,x,y,X,Y,g,ink=None,b=1,r=0):
         self.fill(roundrect(x,y,X,Y,r) if r else rect(x,y,X,Y),g,ink,b)
 
-    def mist(self,x,y,w,h,g,amount):
-        x,y=self.xy(x,y)
-        u,v=max(0,int(x-2*w)),max(0,int(y-2*h))
-        X,Y=min(self.w,int(x+2*w)+1),min(self.h,int(y+2*h)+1)
-        if X<=u or Y<=v:return
-        j,i=np.ogrid[v:Y,u:X]
-        a=amount*np.exp(-((i-x)/w)**2-((j-y)/h)**2)
-        z=self.g[v:Y,u:X]
-        z[:]=byte(z+(float(g)-z)*a+.5)
 
-    def graphite(self,angle,strength,span=22,warp=.38):
-        """Overlapping families of short, curling pencil hatches.
-        Pressure, tooth and drift belong to this surface, never to the full frame."""
-        w,h,r=self.w,self.h,self.ng
-        f=lambda x,y:field(r,h,w,x,y)
-        y,x=np.indices((h,w),dtype='f')
-        dx=f(14,13)*warp+f(3,4)*.23
-        dy=f(17,16)*warp+f(4,3)*.22
-        # Lay down bundles of 4-9 hatch strokes with offset starts, bends and lifts
-        texture=np.zeros((h,w),np.float32)
-        for ang,l,weight in [(angle,span,1),(angle+.42,span*.52,.57)]:
-            n=int(w*h/(l*8.7))
-            p=r.random((n,1,1,2))*[w+l,h+l]-l/2
-            a=r.normal(ang,.117,(n,1,1,1))
-            vec=np.concatenate([np.cos(a),np.sin(a)],axis=3)
-            normal=vec[:,:,:,::-1]*[-1,1]
-            t=np.linspace(-.5,.5,6)[None,None,:,None]
-            length=r.uniform(.5,1.5,(n,6,1,1))*l
-            offset=r.normal(0,l*.21,(n,6,1,1))
-            step=np.arange(-3,3)[None,:,None,None]*r.uniform(1.55,3.5,(n,1,1,1))
-            curl=r.normal(0,3.3,(n,1,1,1))*t**2+r.normal(0,.37,(n,6,6,1))
-            q=np.int32((p+vec*(t*length+offset)+normal*(step+curl))*16)
-            for k in range(4):
-                m=np.full((h,w),128,np.uint8)
-                cv.polylines(m,list(q.reshape(-1,6,2)[k::4]),False,[48,70,50,93][k],1,cv.LINE_AA,4)
-                texture+=(m.astype('f')-128)*(.16*weight)
-        texture+=f(1,1)*3+f(5,5)*2.1+f(24,21)*1.4
-        tone=self.g.astype('f')
-        gain=np.minimum(1,(256-tone)/29)*np.minimum(1,tone/55)
-        g=byte(tone+texture*strength*gain+.5)
-        self.g=cv.remap(g,x+dx,y+dy,cv.INTER_LINEAR,borderMode=cv.BORDER_REPLICATE)
-        self.a=cv.remap(self.a,x+dx,y+dy,cv.INTER_LINEAR,borderMode=cv.BORDER_REPLICATE)
-        return self
+def family(p,box,angle,pitch,reach,pressure,ink,seed,keep=None):
+    """Parallel pencil runs on a bounded piece of the drawing. Angle in page
+    coordinates, pitch in pixels. A keep mask reserves openings in the tone.
+    Every change of direction or spacing requires another explicit run."""
+    r=random.Random(seed)
+    (x,y),(X,Y)=p.points([box[:2],box[2:]])
+    x,X=sorted([round(x),round(X)])
+    y,Y=sorted([round(y),round(Y)])
+    x,X=max(0,x),min(p.w,X)
+    y,Y=max(0,y),min(p.h,Y)
+    w,h=X-x,Y-y
+    if min(w,h)<1:return
+    # Work in coordinates along and across the stroke. Lift between groups.
+    c,d=cos(angle),sin(angle)
+    corners=[(0,0),(w,0),(w,h),(0,h)]
+    u=[a*c+b*d for a,b in corners]
+    v=[b*c-a*d for a,b in corners]
+    lines=np.zeros((h,w),np.uint8)
+    a=min(v)
+    while a<max(v):
+        count=r.randrange(6,17)
+        step=pitch*r.uniform(.86,1.16)
+        along=min(u)-reach*r.random()
+        while along<max(u):
+            length=reach*r.uniform(.68,1.3)
+            slant=r.uniform(-.037,.037)
+            bow=r.uniform(-1.35,1.35)
+            group=r.uniform(.83,1.14)
+            for i in range(count):
+                lo=along+r.gauss(0,length*.121)
+                hi=along+length+r.gauss(0,length*.127)
+                b=a+i*step+r.gauss(0,.21)
+                if (max(c*lo-d*b,c*hi-d*b)<-9 or min(c*lo-d*b,c*hi-d*b)>w+9 or
+                    max(d*lo+c*b,d*hi+c*b)<-9 or min(d*lo+c*b,d*hi+c*b)>h+9):continue
+                pts=[]
+                for j in range(10):
+                    t=j/9
+                    U=lo+(hi-lo)*t
+                    V=b+slant*(U-along)+4*t*(1-t)*bow+r.gauss(0,.26)
+                    pts.append((round((U*c-V*d)*16),round((U*d+V*c)*16)))
+                power=min(255,round(group*r.uniform(132,254)))
+                cv.polylines(lines,[np.int32(pts)],False,power,1,cv.LINE_AA,4)
+            along+=length*.89
+        a+=step*count
+    if keep is not None:
+        lines=cv.multiply(lines,keep[y:Y,x:X],scale=1/255)
+    patch=p.g[y:Y,x:X]
+    patch[:]=byte(patch+(float(ink)-patch)*lines*(pressure/255)+.5)
+
+def stops(p,seed,spacing=6,vertical=False):
+    """Ragged limits of a hatch group. The mask changes where a stroke
+    stops, never its grey."""
+    rng=np.random.default_rng(seed)
+    def rag(a,b):
+        return field(rng,p.h,p.w,b,a) if vertical else field(rng,p.h,p.w,a,b)
+    return rag(spacing*2,spacing)*.72+rag(spacing,1.4)*.4
+
+def carriage_tone(p,car):
+    # One light ground. The long pull goes along the panels. Break the
+    # runs in three steps beside the windows, carrying more light above.
+    y,x=np.indices(p.g.shape,dtype='f')
+    u,v=(x-8)/224,3.1-(y-8)/224
+    loose=stops(p,502+car)
+    glass=np.full_like(u,6.)
+    for i,a in enumerate([.6,2.3,6.8,8.7,13.6,15.4]):
+        if WINDOWS[car][i]<.2:continue
+        gap=np.maximum(0,np.abs(u-(a+.6))-.57)
+        dv=np.maximum(0,np.abs(v-1.45)-.47)
+        glass=np.minimum(glass,np.sqrt(gap*gap+dv*dv)+.17*(1-WINDOWS[car][i]))
+    reserve=glass+.058*loose+.022*np.sin(u*6+v*2)
+    p.g[(reserve<.132)&(p.a==255)]=196
+    run=np.select([reserve<.103,reserve<.25,reserve<.43],[0,76,163],255).astype('uint8')
+    turn=u+.037*loose
+    run[turn<.245]//=3
+    family(p,(0,-.18,18,2.84),-.186,1.79,127,.49,32,41,run)
+    # The bottom pass turns against the stroke and dies off well before
+    # the glass. It is absent from the illuminated upper panels.
+    limit=.75+.054*np.sin(3*u)+.066*loose
+    deep=np.where(v<limit,255,np.where(v<limit+.19,132,0)).astype('uint8')
+    deep[turn<.251]//=2
+    family(p,(0,-.18,18,1.32),.236,1.47,128,.65,19,87,deep)
+    top=byte(255*(v>2.56+.09*np.sin(3*u)+.077*loose))
+    family(p,(0,2.24,18,2.84),-.45,2.35,70,.34,42,172,top)
+    # Narrow cast directly under each sash.
+    for k,a in enumerate([.6,2.3,6.8,8.7,13.6,15.4]):
+        family(p,(a,.888,a+1.19,.955),-.14,1.74,48,.65,38,151+k)
+
+def rear_tone(p):
+    y,x=np.indices(p.g.shape,dtype='f')
+    u,v=(x-8)/276-1.52,3.14-(y-8)/276
+    loose=stops(p,701,vertical=True)
+    # Water dragged down from the eave. Let some runs reach a long way
+    # below their neighbours. The centre of the wall gets no second pass.
+    height=2.41+.16*np.sin(4*u)+.088*np.cos(11*u)+.121*loose
+    first=np.where(v>height,255,np.where(v>height-.23,130,0)).astype('uint8')
+    family(p,(-1.49,1.65,1.49,2.82),1.743,2.32,104,.34,39,21,first)
+    family(p,(-1.49,2.57,1.49,2.82),1.29,2.14,60,.41,43,32,
+           byte((v>2.72+.046*loose)*255))
+    # The two windows and small tail lights have their own reserves.
+    lip=np.maximum(np.abs(np.abs(u)-.925)-.30,np.abs(v-1.45)-.43)
+    lamp=np.hypot(np.abs(u)-1.15,v-.53)
+    reserve=np.minimum(lip,lamp-.12)+loose*.034
+    p.g[(lamp+loose*.025<.255)&(p.a==255)]=189
+    reaches=(v<.78+.18*np.sin(6*u)+.092*loose)|((np.abs(u)>1.23+loose*.052)&(v<2.31+loose*.061))
+    keep=byte(np.where(reserve<.07,0,np.where(reserve<.17,94,255))*reaches)
+    family(p,(-1.49,-.18,1.49,2.54),1.674,2.06,116,.39,32,55,keep)
+    deep=byte((v<.156+.073*loose+.043*np.sin(u*11))*255)
+    # Hand off the last few strokes to the wrapped foot of the pillar.
+    deep[u<(-1.27+.032*loose)]//=3
+    family(p,(-1.49,-.18,1.49,.47),1.051,1.75,79,.49,26,95,deep)
 
 @dataclass
 class Layer:
@@ -335,12 +403,25 @@ def sky(page):
 def plaster(i):
     p=flat(0,0,6,4.2,128,220+i)
     r=p.r
-    p.box(-.012,0,6.012,4.2,177)
-    p.mist(3,2.2,345,209,226,.52)
-    p.mist(3,3.96,690,64,58,.43)
-    for j in range(63):
-        x,y=r.uniform(0,6),r.uniform(.2,4)
-        p.mist(x,y,r.uniform(9,57),r.uniform(17,76),r.choice([85,255]),r.random()*.14)
+    p.box(-.012,0,6.012,4.2,196)
+    # Leave a rough opening at each light. All other plaster stays
+    # as a flat wash, except for the eave shadow and sparse local marks.
+    y,x=np.indices(p.g.shape,dtype='f')
+    u,v=(x-8)/128,4.2-(y-8)/128
+    gap=np.hypot((u-3.64)*.72,v-3.29)+.052*stops(p,501+i)
+    if i%2:gap[:]=3  # alternate bays, starting at z=46
+    eave=3.45+.16*np.sin(1.8*u)+.078*stops(p,37+i,vertical=True)
+    seep=.67+.14*np.cos(2*u+i)+.46*np.exp(-((u-3.77)**2)/.93)+.116*stops(p,76+i,vertical=True)
+    apron=(v>eave)|((v<seep)&(v>.45))
+    keep=byte(np.where(gap<.45,0,np.where(gap<.82,94,255))*apron)
+    family(p,(0,.41,6,4.09),1.88,2.07,64,.56,61,32+i,keep)
+    family(p,(0,3.5,6,4.09),1.19,1.76,46,.58,42,65+i,
+           byte(255*((v>eave+.34)&(gap>.66))))
+    if i%2==0:
+        # A little bare plaster in the pool under the lamp.
+        p.g[(gap<1.17)&(v<4.01)&(p.a>240)]=216
+        p.g[(gap<.72)&(v<3.94)&(p.a>240)]=233
+        family(p,(1.88,2.1,5.48,4.05),1.94,2.4,58,.21,65,92,byte(255*((gap>.61)&(gap<1.35))))
     # soft, irregular tails where dirty water has descended from the cap
     for j in range(45):
         x=r.random()*6
@@ -390,8 +471,8 @@ def casement(i):
     p.fill([(1.48,1.1),(1.6,1),(1.6,2.7),(1.48,2.58)],138)
     for a in [.12,.83]:
         for y,Y in [(1.09,1.99),(2.065,2.57)]:
-            p.box(a,y,a+.65,Y,64,25,2)
-            p.mist(a+.33,y+.18,66,63,126,.67)
+            p.box(a,y,a+.65,Y,92,25,2)
+            family(p,(a,y,a+.65,Y),1.66,2.22,48,.61,23,19)
             for j in range(35):
                 x=p.r.uniform(a,a+.63)
                 v=p.r.uniform(y+.03,Y)
@@ -409,7 +490,7 @@ def casement(i):
         if abs(x-.8)<.086 or abs(y-2.03)<.059:continue
         p.line([(x,y),(x-.005,y-.028)],p.r.randint(127,245),p.r.uniform(1.1,2.9))
     p.g[p.a==0]=0
-    return p.graphite(-1.38,.23,22,.15)
+    return p
 
 def station(page):
     p=page.pencil(342)
@@ -429,14 +510,14 @@ def window(p,x,y,w,h,i):
     p.box(x+.024,y+.026,X-.024,Y-.026,48,30,1.9,.061)
     a,b=x+.049,X-.049
     v,u=y+.055,Y-.056
-    p.box(a,v,b,u,226,97,1,.038)
-    p.mist(x+w*.35,y+.51*h,w*96,73,255,.99)
+    p.box(a,v,b,u,237,97,1,.038)
+
     p.fill([(a,u-.022),(a+.02,u),(b-.021,u),(b,u-.02),(b,u-.147),(a,u-.128)],159)
     p.line([(a,u-.155),(b,u-.171)],95,1.2)
     p.box(a+w*.085,u-.092,b-w*.085,u-.043,255,223,.65,.023)
     # far window in the opposite wall
     p.box(a+.064,v+.084,b-.052,u-.228,208,151,1.6,.047)
-    p.box(a+.076,v+.103,b-.067,u-.24,242,171,.94,.045)
+    p.box(a+.076,v+.103,b-.067,u-.24,249,171,.94,.045)
     if w>.8:
         p.line([(a,u-.193),(b,u-.193)],119,2.1)
         p.line([(a,u-.184),(b,u-.184)],255,1.6)
@@ -459,8 +540,7 @@ def window(p,x,y,w,h,i):
     for k in range(round(w*118)):
         s=p.r.uniform(a+.01,b-.01)
         t=p.r.uniform(v+.014,u-.015)
-        p.hair([(s,t),(s-.003,t-.013)],129,.45)
-        p.hair([(s-.003,t+.008),(s-.004,t-.007)],255,.93)
+        p.hair([(s,t),(s-.003,t-.013)],129 if k%3 else 255,.52)
     p.line([(x+.032,Y-.041),(x+.071,Y-.018),(X-.11,Y-.018)],237,1)
     p.line([(a-.037,v+.03),(a-.016,v-.027),(x+.27,y+.008)],43,1.5)
 
@@ -471,9 +551,8 @@ def doorway(p,x,X,top,paired):
     m=(x+X)*.5
     for a,b in ([(x+.022,m-.009),(m+.009,X-.022)] if paired else [(x+.025,X-.025)]):
         p.box(a,.076,b,top-.024,113 if paired else 158,44,1.2,.019)
-        p.mist(a+.032,.91,12,190,235,.26)
-        p.mist(b-.039,1.21,16,232,69,.25)
-        p.mist((a+b)*.5,top-.044,117,12,60,.32)
+        family(p,(a,top-.136,b,top-.03),1.25,2.51,24,.38,36,201)
+        family(p,(b-.063,.126,b-.012,top-.084),1.62,2.66,68,.38,42,203)
         p.line([(a+.014,.31),(a+.014,top-.061),(a+.046,top-.049)],184,1.25)
         p.line([(a,.09),(b,.09)],99,1.16)
     p.box(x-.018,.023,X+.024,.064,138,51,1.7)
@@ -509,45 +588,15 @@ WINDOWS=((1,1,1,1,1,1),(.87,1,.34,1,.05,.7),(.68,.33,.82,.26,.58,.51))
 @lru_cache(None)
 def flank(car=0,turned=False):
     p=flat(0,-.21,18,3.1,224,1107)
-    p.box(0,-.196,18,3.096,142,36,3,.074)
-    for x in np.arange(.3,18,1.3):
-        p.mist(x,2.97,329,42,211,.53)
-        p.mist(x,-.021,302,58,67,.52)
-        p.mist(x,.584,257,95,72,.53)
-    for x in [1.42,3.16,7.9,10.2,14.28,16.2]:
-        p.mist(x,1.51,126,207,222,.36)
-    trim(p,.009,17.996,True)
-    weather(p,.02,17.98,2.823,-.18,355)
-    # Shallow arcs along the carriage, clustered along the sill and under windows.
-    r=p.r
-    for k in range(570):
-        a=r.uniform(.014,17.62)
-        base=r.choice([.04,.38,.83,2.72])
-        v=base+r.gauss(0,.106)
-        dx=min(17.95-a,r.uniform(.14,.65))
-        dy=r.uniform(-.089,.01)
-        for j in range(r.randint(2,7)):
-            b=v+.009*j+r.gauss(0,.004)
-            d=dx*r.uniform(.47,1)
-            p.hair([(a,b),(a+.42*d,b+dy*.36+.005),(a+d,b+dy)],42,r.uniform(.056,.207))
-    # Thin diagonal passes lie along the upper rail of the windows, with
-    # another group trailing behind the door. Leave the door centre untouched.
-    for cx,cy in [(1.11,2.32),(2.87,2.03),(3.5,.72),(4.5,1.12),(6.64,2.36),
-                  (10.15,1.86),(12.98,.6),(14.95,2.12),(17.7,.63)]:
-        for j in range(72):
-            a,b=r.gauss(cx,.409),r.gauss(cy,.21)
-            if not (.2<a<17.69 and .18<b<2.7):continue
-            for k in range(r.randint(2,7)):
-                u=a+.017*k
-                v=b+r.uniform(-.035,.035)
-                length=r.uniform(.09,.33)
-                p.hair([(u,v),(u+.56*length,v+.24*length),(u+length,v+.517*length)],
-                       37,r.uniform(.04,.18))
+    p.box(0,-.196,18,3.096,181,36,3,.074)
+    carriage_tone(p,car)
+    if not turned:trim(p,.009,17.996,True)
+    weather(p,.02,17.98,2.823,-.18,146)
     for x in [.136,17.856]:
         p.line([(x,-.185),(x,2.986)],105,1.6)
         p.line([(x+.015,.013),(x+.015,2.973)],243,1.44)
     for i,x in enumerate([.6,2.3,6.8,8.7,13.6,15.4]):
-        p.mist(x+.6,.935,155,10,35,.55)
+
         window(p,x,.95,1.2,1,i)
         weather(p,x,x+1.2,.99,.22,17)
         lightness=WINDOWS[car][i]
@@ -577,37 +626,17 @@ def end(turned=False):
     outline=[(-1.5,-.133),(-1.5,2.876)]+oval(-1.288,2.876,.212,.22,pi,pi/2,20)
     outline+=oval(1.288,2.876,.212,.22,pi/2,0,20)+[(1.5,-.13),(1.482,-.195),
              (1.42,-.203),(-1.443,-.203),(-1.487,-.188),(-1.5,-.133)]
-    p.fill(outline,151,38,2.7)
-    for x in [-1.39,-.36,.53,1.37]:
-        p.mist(x,2.95,194,33,234,.53)
-        p.mist(x,-.1,201,38,58,.4)
-        p.mist(x,1.67,123,275,195,.32)
-    p.mist(-1.445,1.51,16,450,199,.42)
-    p.mist(-1.306,1.61,36,470,95,.42)
-    trim(p,-1.479,1.484,False)
-    weather(p,-1.49,1.49,2.825,-.18,107)
-    # Carry the end's shadow up out of the skirt, then leave the middle alone.
-    r=p.r
-    for j in range(169):
-        a=r.uniform(-1.49,1.34)
-        b=r.choice([-.091,2.56,2.58])+r.uniform(-.14,.11)
-        lift=r.uniform(.08,.19)
-        for i in range(r.randint(3,7)):
-            z=a+i*.009
-            h=lift*r.uniform(.5,1)
-            lo=b+r.gauss(0,.021)
-            p.hair([(z,lo),(z+.024,lo+h*.5),(z+.065,lo+h)],53,r.uniform(.045,.18))
-    for cx,cy in [(-1.19,.23),(-.72,.79),(-1.03,2.11),(.64,2.11),(.65,.16)]:
-        for j in range(110):
-            a,b=r.gauss(cx,.181),r.gauss(cy,.103)
-            p.hair([(a,b),(a+.074,b+.078),(a+.12,b+r.uniform(.09,.18))],60,r.uniform(.035,.19))
+    p.fill(outline,168,38,2.7)
+    rear_tone(p)
+    if not turned:trim(p,-1.479,1.484,False)
+    weather(p,-1.49,1.49,2.825,-.18,64)
     p.line([(-1.462,2.894),(-1.45,2.96),(-1.411,3.018),(-1.3,3.065),
             (.61,3.065)],219,1.7)
     for s in [-1,1]:
         window(p,(-1.25 if s==-1 else .6),1,.65,.9,s)
         weather(p,(-1.25 if s==-1 else .6),(-.6 if s==-1 else 1.25),1.032,.31,29)
         x=s*1.15
-        p.mist(x,.52,49,45,255,.62)
+
         for dx,dy,r,g,ink,b in [(.004,-.018,.129,75,61,2.6),(0,0,.126,128,30,2.3),
                                 (0,.004,.113,206,41,1.6),(0,.004,.098,65,49,1.1),
                                 (0,.009,.085,255,177,2)]:
@@ -651,76 +680,92 @@ def truck():
     for i in range(5):
         y=-.246+i*.038
         p.box(2.643,y,2.86,y+.033,159,45,1.35,.012)
-    return p.graphite(-.69,.24,15,.15)
+    return p
 
 
 
 def turn_end(p,pt,x,y,z):
-    """Join the tangent planes with a quarter circle. Continue the same arc
-    over the eave, shortening its radius until it meets the roof."""
+    """The distance along the gutter is measured in quarter arcs.
+    Negative distances continue along the car, past one onto the rear."""
     radius=.18
+    arc=radius*pi/2
     def point(u,h,offset=0):
         r=radius+offset
         if h>2.916:
-            r=(max(0,radius**2-(h-2.916)**2))**.5+offset
+            r=max(.066**2,radius**2-(h-2.916)**2)**.5+offset
+        if u<0:return pt(x-1.32-r,y+h,z+radius-arc*u)
+        if u>1:return pt(x-1.32+arc*(u-1),y+h,z+radius-r)
         return pt(x-1.32-r*cos(u*pi/2),y+h,z+radius-r*sin(u*pi/2))
-    # Pull both fascias in over the radius. The short transverse arcs join
-    # the spherical corner at their shared tangent rather than a mitred seam.
-    def sidecap(s,a):
-        return pt(x-1.32-radius*cos(a),y+2.916+radius*sin(a),z+s)
-    def endcap(u,a):
-        return pt(x+u,y+2.916+radius*sin(a),z+.18-radius*cos(a))
-    for start,stop,fn in [(.18,17.99,sidecap),(-1.32,1.32,endcap)]:
-        edge=np.linspace(0,pi/2,26)
-        for a,b in zip(edge,edge[1:]):
-            v=np.interp(a,[0,.32,.62,.91,1.54],[168,183,211,180,138])
-            p.fill([fn(start,a),fn(stop,a),fn(stop,b),fn(start,b)],v)
-        # A short wet light dies out before reaching the tangency.
-        p.line([fn(start+.052,.58),fn(.43*stop+.57*start,.58),fn(stop-.16,.58)],223,1.43)
-        p.line([fn(start,1.53),fn(stop,1.53)],71,1.42)
-    q=[endcap(1.32,a) for a in np.linspace(0,pi/2,16)]
-    q.extend(pt(x+1.32+.18*cos(a),y+2.916+.18*sin(a),z) for a in np.linspace(pi/2,0,16))
-    p.fill(q,164)
-    p.line(q[16:],65,1.44)
-    # Cap the set-back hood just above the barrel, with a rolled top edge.
-    a=pt(x-1.312,y+3.209,z+.33)
-    b=pt(x-1.312,y+3.18,z+.465)
-    c=pt(x-1.155,y+3.175,z+.33)
-    mid=pt(x-1.312,y+3.12,z+.33)
-    p.fill([b,(a[0],a[1]+2),c,mid],123)
-    p.line([b,mid,c],92,1.2)
-    p.line([b,(a[0]-5,a[1]+2),(a[0]+1,a[1]),c],55,1.76)
-    # A broad reflection, with a darker turn toward the end. No vertical seam.
-    bands=np.linspace(0,1,45)
-    def wash(h,u):
-        if h>2.916:
-            angle=np.arcsin(min(1,(h-2.916)/radius))
-            return np.interp(angle,[0,.32,.62,.91,1.54],[168,183,211,180,138])+12*sin(pi*u)
-        side=np.interp(h,[-.194,.07,.54,1,1.5,2.62,2.94,3.09],[102,91,102,133,148,142,168,157])
-        rear=np.interp(h,[-.194,.01,.27,.9,1.75,2.88,3.09],[105,132,149,149,154,168,162])
-        tone=np.interp(u,[0,.2,.47,.58,.83,1],[side,side+15,side+54,side+45,rear-13,rear])
-        return int(tone)
-    heights=[-.191,.07,.54,1.,1.5,2.62,2.916]+[2.916+.18*sin(q) for q in np.linspace(.06,pi/2,22)]
-    # Interpolate the pencil tone between horizontal strokes.
-    for a,b in zip(heights,heights[1:]):
-        n=max(1,round((b-a)*24))
-        for j in range(n):
-            lo=a+(b-a)*j/n
-            hi=a+(b-a)*(j+1)/n
-            for l,u in zip(bands,bands[1:]):
-                q=[point(l,lo),point(u,lo),point(u,hi),point(l,hi)]
-                p.fill(q,wash((lo+hi)/2,(l+u)/2))
-    # Restore the soft grazing light over the turn of the shoulder.
-    p.line([point(u,3.016) for u in np.linspace(.07,.96,13)],211,1.48)
+    def run(h,a,b,n=14):
+        pts=[a]+[j/n for j in range(n+1) if a<j/n<b]+[b]
+        return [point(u,h) for u in pts]
+    start,last=(radius-17.99)/arc,1+2.64/arc
+    # One wash for the turn, carrying slightly into the tangent drawings.
+    p.fill(run(-.194,-.036,1.024)+run(2.924,-.036,1.024)[::-1],180)
     pen=random.Random(130)
-    for i in range(130):
-        u=pen.uniform(.07,.99)
-        h=pen.uniform(.12,2.827)
-        dh=pen.uniform(.047,.34)
-        p.hair([point(u,h),point(u-.005,h-dh*.53),point(u+.003,h-dh)],59,pen.uniform(.07,.26))
-    for h,g,w in [(-.19,49,2),(-.14,165,1.46),(-.097,199,1.16),
-                  (2.814,92,1.63),(2.85,189,1.44),(2.89,105,1.1)]:
-        p.line([point(u,h) for u in bands[::3]],g,w)
+    # Wrap the pull from the flank around to a broken reserve of reflected
+    # light. On the return the same marks are shorter, heading into rain.
+    for j in range(450):
+        h=-.178+j*.0068+pen.gauss(0,.0016)
+        drift=.031+.018*sin(h*7)
+        for lo,hi in [(-pen.uniform(.04,.7),pen.gauss(.38,.15)),
+                      (pen.gauss(.655,.14),1+pen.uniform(.015,.14))]:
+            pts=[]
+            for k in range(13):
+                u=lo+(hi-lo)*k/12
+                v=h+drift*(u-.48)+pen.gauss(0,.0011)
+                pts.append(point(u,v))
+            p.hair(pts,54,pen.uniform(.09,.44) if lo<0 else pen.uniform(.07,.33))
+    # The lower turn catches dirt, with a second pull across the first.
+    for j in range(142):
+        h=-.19+j*.0077
+        u=pen.uniform(.22,.75)
+        if h>.53:u*=pen.random()
+        p.hair([point(a,h-.076*a) for a in np.linspace(-pen.random()*.29,u,11)],
+               38,pen.uniform(.24,.68))
+    for j in range(156):
+        u=pen.gauss(.872,.176)
+        h=pen.uniform(-.162,2.75)
+        dh=pen.uniform(.087,.42)
+        p.hair([point(u,h),point(u-.027,h+dh*.56),point(u-.071,min(2.84,h+dh))],
+               50,pen.uniform(.05,.22))
+    # Continue the low, soiled return past the tangent in staggered runs.
+    # It sweeps up toward the handle, tapering into the window reserve.
+    for j in range(95):
+        u=.009+j*.0102+pen.gauss(0,.016)
+        v=pen.gauss(.158,.035)-.08*abs(u-.95)
+        h=pen.uniform(-.19,-.075)
+        p.hair([point(u+.32,h),point(u+.151,(h+v)/2),point(u,v)],
+               51,pen.uniform(.11,.36))
+    # Roll the shoulder with two changes of pressure. The spare band is
+    # paper showing between the lower and upper families.
+    def barrel(a):
+        return run(2.916+radius*sin(a),start,last)
+    edges=[0,.32,.79,1.15,pi/2]
+    for a,b,g in zip(edges,edges[1:],[173,201,180,161]):
+        p.fill(barrel(a)+barrel(b)[::-1],g)
+    for j in range(27):
+        h=2.917+j*.0067
+        if .046<h-2.917<.127:continue
+        p.hair(run(h,pen.uniform(-6,-.13),pen.uniform(1,9)),57,pen.uniform(.12,.43))
+    p.hair(run(3.013,-7.2,4.2),227,.91)
+    p.hair(barrel(pi/2),69)
+    # Finish each pressure band at the opposite roof silhouette.
+    def far_edge(a):
+        return pt(x+1.32+.18*cos(a),y+2.916+.18*sin(a),z)
+    for a,b,g in zip(edges,edges[1:],[173,201,180,161]):
+        p.fill([barrel(a)[-1],far_edge(a),far_edge(b),barrel(b)[-1]],g)
+    p.line([far_edge(a) for a in np.linspace(pi/2,0,14)],65,1.44)
+    # One unbroken stroke per trim, including both tangent points. Small
+    # pressure changes affect the lower edge of each narrow ribbon.
+    us=[*np.linspace(start,0,309)[:-1],*np.linspace(0,1,28)[:-1],*np.linspace(1,1+2.80/arc,122)]
+    for h,width,g in [(2.816,.074,143),(2.853,.019,206),(-.191,.063,115),
+                      (-.166,.019,171),(-.096,.007,208),(2.808,.007,84),
+                      (2.847,.008,226),(2.887,.004,76),(-.194,.008,46),(-.12,.005,212)]:
+        line=[point(u,h+pen.gauss(0,.00083)) for u in us]
+        line.extend(point(u,h+width+pen.gauss(0,.00065)) for u in reversed(us))
+        p.fill(line,g)
+
     # The handle sits proud of the curved skin.
     for h in [.19,1.68]:
         p.fill([point(u,v,.016) for u,v in roundrect(.36,h,.64,h+.067,.03)],76,34,1.69)
@@ -782,6 +827,18 @@ def train(page,t,platform_mask=None,count=3,face='both'):
         for a,b,d,top in [(.33,17.676,.188,3.209),(2.54,3.37,.31,3.278),
                           (7.21,10.92,.256,3.35),(14.48,15.26,.31,3.278)]:
             S,R=side(d),rear(a)
+            if face=='both' and a==.33:
+                # A single curved lid rolls back from the corner.
+                def hood(h):
+                    return [S(b,h)]+[page.pt(x-1.5+d+.112*(1-cos(theta)),y+h,
+                                             z0+a+.112*(1-sin(theta)))
+                                      for theta in np.linspace(0,pi/2,15)]+[R(1.5-d,h)]
+                p.fill(hood(2.96)+hood(top)[::-1],142)
+                p.hair(hood(top),37)
+                p.hair(hood(top-.021),222)
+                for j in range(8):
+                    p.hair(hood(top-.04-.013*j),45,.42)
+                continue
             if face!='side':
                 p.fill([R(*q) for q in roundrect(-1.5+d,2.95,1.5-d,top,.055)],111,32,1.64)
                 p.line([R(d-1.409,top-.019),R(1.4-d,top-.019)],212,1.2)
@@ -878,15 +935,15 @@ def paving(page):
     deck=floor(rect(-2.2,41.6,5,115))
     mask=np.zeros_like(p.a)
     cv.fillPoly(mask,[np.int32(np.array(deck)*16)],255,cv.LINE_AA,4)
-    p.fill(deck,114)
-    # Wet, scumbled bands broken by the joints
-    p.mist(980,786,410,348,62,.58)
-    p.mist(195,960,451,273,66,.67)
-    p.mist(666,532,219,129,163,.42)
-    p.mist(1414,1042,296,160,53,.58)
-    for j in range(84):
-        a,b=r.uniform(0,page.w),r.uniform(505,page.h)
-        p.mist(a,b,r.uniform(21,137),r.uniform(6,29),r.choice([40,224]),r.uniform(.03,.21))
+    p.fill(deck,124)
+    # Long, broken sweeps across the slabs. Let the last stretch at the
+    # north end rest. Cross only the two dark spaces between reflections.
+    lift=stops(p,62,13)
+    yy,xx=np.indices(p.g.shape,dtype='f')
+    band=(yy>556+lift*17)&(xx<1460+lift*37)
+    family(p,(0,501,page.w,page.h),-.039,2.08,97,.54,29,502,byte(mask*band))
+    shade=((xx<282+lift*43)|((xx>590+lift*46)&(xx<1110+lift*63)))&(yy>677+lift*45)
+    family(p,(0,563,1360,page.h),.114,2.18,78,.54,29,507,byte(mask*shade))
     p.fill(floor(rect(4.7,41.6,5,115)),149)
     for z in range(45,115,3):
         n=1.76*min(1,11/(z-39))+.21
@@ -927,7 +984,7 @@ def paving(page):
             v=b+k*1.94
             L=r.uniform(10,53)
             p.hair([(u,v),(u+.49*L,v+r.uniform(-1,.6)),(u+L,v-r.uniform(0,3.3))],28,r.uniform(.06,.34))
-    p.graphite(-.08,.32,34,.14)
+
     return layer(p),mask
 
 
@@ -991,7 +1048,7 @@ def bench(page,nib=1):
         for z in [45.185,47.21]:
             peg(top,z,x+.07)
         drop(*pt(x+r.uniform(.03,.135),.38,45),3,r.uniform(4,10))
-    return layer(p.graphite(-.73,.31,18,.14))
+    return layer(p)
 
 LAMP_Z=range(46,115,12)
 def lamps(page,positions=LAMP_Z,nib=1):
@@ -1025,7 +1082,7 @@ def lamps(page,positions=LAMP_Z,nib=1):
             p.fill([head(x-.012,3.316),head(x-.002,h+.014),head(x-.005,h),
                     head(x,h-.006),head(x+.005,h),head(x+.002,h+.016),
                     head(x+.012,3.316)],232,64,.76)
-    return layer(p.graphite(-1.08,.25,17,.11))
+    return layer(p)
 
 
 def light(page,t,layers,deck):
@@ -1054,7 +1111,7 @@ def light(page,t,layers,deck):
         a,b=pt(-2.01,3.31,z)
         X,Y=pt(-2.02,0,z)
         s=1720/(z-39.4)
-        glow+=.49*spot(a,b,s*.81,s*.77)+.81*spot(a,b,s*.281,s*.246)
+        glow+=.69*spot(a,b,s*.206,s*.145)
         ground+=.41*spot(X+12,Y,s*1.5,s*.48)
         if a<0:continue
         ground+=streak(X+8,Y+2.1*s,.55*s,2.77*s,.50)
@@ -1068,7 +1125,7 @@ def light(page,t,layers,deck):
             Z=tz+z+18.4*m
             a,b=pt(tx-1.5,1.47,Z)
             s=1245/(Z-39.4)
-            glow+=power*spot(a,b,s*.42,s*.49)*(.26 if m==0 else .10)
+
             X,Y=pt(tx-1.5,-1.32,Z)
             # The farther pair is interrupted by the shadow of the sill.
             bounce=1 if z<5 else .23 if z<10 else .74
@@ -1077,15 +1134,30 @@ def light(page,t,layers,deck):
     for dx in ([-1.15,1.15] if departing else []):
         a,b=pt(tx+dx,.536,tz-.04)
         s=308/(tz-39.4)
-        glow+=spot(a,b,s,s)*.42+spot(a,b,.45*s,.45*s)*.43
+        glow+=spot(a,b,.54*s,.54*s)*.66
     # Bench shadow, foot occlusion and a broken inverted image
     a,b=pt(1.61,0,45.15)
-    dark+=spot(a-58,b-23,151,44)*.57+spot(a,b-3,76,13)*.81
-    A,B=pt(1.61,0,47.2)
-    dark+=spot(A-9,B,81,18)*.47
+    # Drag the shadow left from two feet. Low pressure between them,
+    # a second pencil pass just where the wet boards meet the ground.
+    shade=np.zeros((h,w),np.uint8)
+    r=random.Random(96)
+    for z in [45.15,47.18]:
+        left,top=pt(1.40,0,z)
+        right,bottom=pt(1.80,0,z)
+        for i in range(122):
+            f=r.random()
+            X=left+(right-left)*f
+            Y=top+(bottom-top)*f+r.uniform(-2,2)
+            l=r.uniform(78,207)
+            q=np.array([(X,Y),(X-l*.49,Y-14+r.gauss(0,5)),(X-l,Y-36+r.gauss(0,10))])
+            cv.polylines(shade,[np.int32(q*16)],False,r.randrange(57,122),1,cv.LINE_AA,4)
+        for j in range(8):
+            cv.line(shade,(round(left)+r.randrange(-8,8),round(top+j*.62)),
+                    (round(right)+r.randrange(-8,8),round(bottom+j*.62)),112,1,cv.LINE_AA)
+    dark+=shade.astype('f')/255
     image=layers['bench'].matte
     echo=cv.remap(image,x+6*ripple,2*b-y+3*flicker,cv.INTER_LINEAR).astype('f')/255
-    dark+=echo*.53*np.exp(-np.maximum(0,y-b)/159)
+    dark+=echo*.27*np.exp(-np.maximum(0,y-b)/159)
     # Little oscillations in the vertical reflections expose grey paving
     ground=ground*(.86+.226*ripple)+.042*ripple
     signed=glow+water*(np.minimum(ground,1)-dark)
@@ -1199,6 +1271,8 @@ def proof():
     save('mini.png',np.vstack([small(im,480),small(with_hero,480)]))
     details=np.vstack([im[562:937,345:825],im[256:631,90:570],im[880:,1440:]])
     save('crops.png',np.hstack([cv.resize(with_hero[442:917,850:1150],(600,950)),im[41:991,1440:],details]))
+    save('tone.png',np.hstack([im[y:y+400,x:x+400] for x,y in [
+        (1070,493),(1520,158),(1302,62),(108,216),(274,680)]]))
     return layers
 
 
@@ -1261,6 +1335,7 @@ def person(t,cam=None):
         x0,y0,x1,y1=max(0,ox),max(0,oy),min(W,ox+w),min(H,oy+h)
         dest[y0:y1,x0:x1]=cv.resize(np.asarray(source),(w,h),interpolation=cv.INTER_AREA)[
                             y0-oy:y1-oy,x0-ox:x1-ox]
+    cel.fine=labels
     cel.parts=labels[1::3,1::3]
     cel.names=names
     cel.box=(ox,oy,w,h)
@@ -1276,11 +1351,21 @@ def eli_light(page,t,hero):
     """
     from characters import curve
     originX,originY,w,h=hero.box
-    s=hero.ppm
-    J=hero.joints
+    # Work on the same three samples per axis as the exposure matte.
+    # Crop the working area, retaining room for airborne droplets.
+    aa=3
+    left,top,cw,ch=cv.boundingRect(hero.parts)
+    pad=int(hero.ppm*.18)
+    left,top,right_edge,base=max(0,left-pad),max(0,top-pad),min(w,left+cw+pad),min(h,top+ch+pad)
+    cw,ch=right_edge-left,base-top
+    originX+=left
+    originY+=top
+    lab=hero.fine[top*aa:base*aa,left*aa:right_edge*aa]
+    h,w=lab.shape
+    s=hero.ppm*aa
+    J={name:(a-(left,top))*aa for name,a in hero.joints.items()}
     r=random.Random(778)
     y,x=np.indices((h,w),dtype='f')
-    lab=hero.parts
     def piece(*names):
         return np.array([name.startswith(names) for name in hero.names])[lab]
     body=piece('coat')
@@ -1350,34 +1435,36 @@ def eli_light(page,t,hero):
             Y=b+r.uniform(-.021,.021)
             pencil.hair(trace([(X,Y),(X+dx*.4,Y+dy*.45),(X+dx,Y+dy*r.uniform(.66,1.14))]),
                         34,r.uniform(.24,.74),screen=True)
-    density+=(255-pencil.g).astype('f')/255*body*.27
+    density+=(255-pencil.g).astype('f')/255*body*.51
     # Lay the dark side of the contour back over the silhouette, lifting toward
     # the window and dropping extra weight below the sleeve, satchel and shoes.
     def blur(m,sigma):
         return cv.GaussianBlur(m.astype('f'),(0,0),sigma)
     def normals(mask):
-        b=blur(mask,max(1.18,.009*s))
+        b=blur(mask,max(1.18*aa,.009*s))
         dy,dx=np.gradient(b)
-        return -dx,-dy,b
+        return -dx*aa,-dy*aa,b
     nx,ny,_=normals(actor)
     dist=cv.distanceTransform(actor.astype('uint8'),cv.DIST_L2,5)
     external=cv.distanceTransform((~actor).astype('uint8'),cv.DIST_L2,5)
+    dist=(dist+(dist>0))/aa
+    external=(external+(external>0))/aa
     lit=np.clip(5*(nx-.56*ny),0,1)
     wobble=.19*np.sin(v*45)+.13*np.sin(u*93+v*138)+.07*np.cos(u*411)
-    pressure=(.56+1.44*np.maximum(ny*5,0)+.37*shoes+wobble)*s/237
+    pressure=(.56+1.44*np.maximum(ny*5,0)+.37*shoes+wobble)*hero.ppm/237
     contour=np.clip(pressure+.73-(external+dist)*.83,0,1)*(1-lit*.94)
     density=np.maximum(density,.87*contour)
     # The reaching fingers travel across lit glass. Keep their dark tips.
-    finger_edge=blur(fingers,1.12)*np.clip(2.66-dist-external,0,1)
+    finger_edge=blur(fingers,1.12*aa)*np.clip(2.66-dist-external,0,1)
     density=np.maximum(density,1.03*finger_edge)
     for mat in [bag,piece('collar'),shoes,piece('sleeve.R'),body]:
         _,dy,base=normals(mat)
         density=np.maximum(density,np.clip(3.7*dy,0,.76)*actor*(base>.31))
     # The right side takes a thin, intermittent white rim.
-    rim=np.clip(lit*1.22,0,1)*np.clip(1.16-np.abs(dist-external)/(.018*s),0,1)
+    rim=np.clip(lit*1.22,0,1)*np.clip(1.16-np.abs(dist-external)/(.018*hero.ppm),0,1)
     rim*=np.clip(.69+.18*np.sin(33*v-9*u)+wobble,.2,1)
     rim*=np.where(leg|shoes,.42,1.)
-    rim*=np.clip(1-1.92*blur(fingers,1.21),.09,1.)
+    rim*=np.clip(1-1.92*blur(fingers,1.21*aa),.09,1.)
     rim*=np.where(actor,1.,.24)
     rim*=np.where((v<-.146)&(u<0),.38,1.)
     # Let a few thin lines vanish into genuine paper white on the train side.
@@ -1387,16 +1474,15 @@ def eli_light(page,t,hero):
     # A few water beads release along the edge of the fabric and the lifted heel.
     drops=np.zeros_like(lab)
     def glint(a,b,length):
-        cv.line(drops,(int(a),int(b)),(int(a-.24*length),int(b+length)),226,1,cv.LINE_AA)
-    for A in [J['shL'],J['shR']]:
-        for k in range(16):
-            a=int(A[0]+r.uniform(-.08,.094)*s)
+        cv.line(drops,(int(a),int(b)),(int(a-.24*length),int(b+length)),226,aa-1,cv.LINE_AA)
+    for side,cap in [('L',[(-.059,.62,.014),(-.05,.11,.007),(.016,.29,.005)]),
+                     ('R',[(-.046,.16,.013),(.014,.75,.009),(.024,.28,.006),(.081,.05,.012)])]:
+        for offset,lift,length in cap:
+            a=int(J['sh'+side][0]+offset*s)
             top=np.flatnonzero(cloth[:,a])
             if not top.size:continue
-            q=(r.random()+(t-9.3)*4.7)%1
-            base=top[0]-q*s*.025
-            glint(a,base,s*r.uniform(.003,.015))
-            if k%3==0:glint(a,top[0]+1,s*.011)
+            q=(lift+(t-9.3)*4.7)%1
+            glint(a,top[0]-q*s*.044,s*length)
     for index,side in enumerate('LR'):
         r=random.Random(614+index)
         if pose['planted'+side]:continue
@@ -1420,10 +1506,15 @@ def eli_light(page,t,hero):
         a=int(J['hip'][0]+s*r.uniform(-.18,.144))
         if hem[a]>J['hip'][1]+.24*s:
             q=(r.random()+3*t)%1
-            glint(a-3*q,hem[a]+q*q*.083*s,s*r.uniform(.006,.023))
+            glint(a-aa*3*q,hem[a]+q*q*.083*s,s*r.uniform(.006,.023))
     drops[actor]=byte(drops[actor]*.59)
     ink[drops>alpha]=255
     alpha=np.maximum(alpha,drops)
+    # Average premultiplied coverage so dark hems and lost rims stay clean.
+    pre=cv.resize(ink.astype('f')*alpha,(cw,ch),interpolation=cv.INTER_AREA)
+    alpha=cv.resize(alpha,(cw,ch),interpolation=cv.INTER_AREA)
+    ink=byte(pre/np.maximum(1,alpha)+.5)
+    h,w=ch,cw
     X,Y=originX,originY
     area=np.s_[Y:min(Y+h,H),X:min(X+w,W)]
     mark=np.zeros((H,W),np.uint8)
