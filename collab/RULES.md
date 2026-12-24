@@ -10,6 +10,7 @@
 5. What was learned goes into `LESSONS.md`, so later drawings start from it.
 
 ## Drive folder comes first
+- Only Claude reads and writes the Drive folder. Codex: do not look for it and do not search outside this project; everything you need is in the request and its attachments.
 - Before starting any work, read `memory.md` in full, then every note in the Drive folder that is new or changed since the last read. Newest written direction wins over older sheets.
 - Reply in the same folder with a dated note: `YYYY-MM-DD HHMM ET - CLAUDE CODE - <subject> - <ACK / QUESTION / READY FOR REVIEW>.md`. Upload review sheets there.
 - Drive links stay out of this public repository.

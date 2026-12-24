@@ -30,6 +30,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 20:54 ET - Round 001 second pass sent to Codex
+- Message from the owner was unclear ("Do this talking to you"). Checked the Drive folder: no reply from Dot yet. Started the heads' second pass, which follows Dot's written direction (collab/001-heads/FEEDBACK-1.md): looser pencil hair, beard and brows, warmer faces, and two in-between angles.
+- Codex searched the home folder for the Drive folder (read only). RULES.md now tells it to stay inside the project.
+- Heads are still not approved.
+
 ### 2026-12-23 20:49 ET - Drive folder is the gateway; Dot's direction read
 - Owner pointed out that a Drive folder already existed and asked whether memory.md had been reviewed. It had only been read in part; now read in full, with the archived collaboration rules.
 - Dot is a separate agent who sets art direction and does not change this repository. collab/RULES.md now says so and puts the Drive folder first.
