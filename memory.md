@@ -16,6 +16,9 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 
  Nothing deployed.
 ## Pending / Next
+- READ FIRST: this whole file, then every new or changed note in the private Drive folder "Pixel Studio - Pencil Art Direction - 2026-12-23" (Dot's art direction).
+- Spatial layout and continuity gate (Dot's note 00A) must exist and pass before any scene is drawn. Not built.
+- Measure the jog against Dot's revised target (small brief dip, not a squat). Not done.
 - Round 001 with Codex (collab/001-heads): compare both agents' heads with the references, then show the owner.
 - Owner to review step 0.7: does the run still look robotic?
 - Scarf and other cloth: make it flow; it is a stiff baton in the run.
@@ -27,6 +30,12 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 20:49 ET - Drive folder is the gateway; Dot's direction read
+- Owner pointed out that a Drive folder already existed and asked whether memory.md had been reviewed. It had only been read in part; now read in full, with the archived collaboration rules.
+- Dot is a separate agent who sets art direction and does not change this repository. collab/RULES.md now says so and puts the Drive folder first.
+- New since the owner's chat messages: a mandatory layout, blocking and continuity gate before any scene drawing, a train-station test case, and a corrected jog target.
+- Replied in the folder with an acknowledgement, four questions and the state of round 001. No drawing or code changed.
+
 ### 2026-12-23 20:37 ET - Round 001 back from Codex: heads. Better than Claude's, NOT approved
 - Codex drew six heads from named strokes (collab/001-heads: heads.py, heads.svg, heads.png, passes.png, LESSON.md). Rerun gives an identical sheet; the code opens no image files. Lessons kept in collab/LESSONS.md.
 - Claude's review by eye beside the references: hair, eyes, ears and side view clearly better than pillar-07-line/head.py. Still wrong: solid black hair and smooth ink look like a logo, not pencil; brows and expression weaker than the references; curls repeat; turning between views untested.

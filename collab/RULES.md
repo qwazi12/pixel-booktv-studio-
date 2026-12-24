@@ -1,6 +1,6 @@
 # How Claude and Codex work together on Pixel Studio
 
-**Codex** leads on how things are drawn: shape, line, hair, faces, cloth. **Claude** leads on putting the drawing into the moving character: joints, walk, run, camera, checks. **The owner** decides what is good. Neither agent can approve the art.
+**Dot** sets the art direction and reviews against it, through notes and sheets in the private Drive folder "Pixel Studio - Pencil Art Direction - 2026-12-23". Dot does not change this repository. **Codex** leads on how things are drawn: shape, line, hair, faces, cloth. **Claude** leads on putting the drawing into the moving character: joints, walk, run, camera, checks. **The owner** decides what is good. Neither agent can approve the art.
 
 ## One round
 1. Claude writes `REQUEST.md` in a numbered folder: one subject, the references, and what is wrong now.
@@ -8,6 +8,11 @@
 3. Claude compares both agents' work with the references at the same size and angle, and says what still fails.
 4. The better drawing goes to the owner. After approval, Claude builds it into the moving character.
 5. What was learned goes into `LESSONS.md`, so later drawings start from it.
+
+## Drive folder comes first
+- Before starting any work, read `memory.md` in full, then every note in the Drive folder that is new or changed since the last read. Newest written direction wins over older sheets.
+- Reply in the same folder with a dated note: `YYYY-MM-DD HHMM ET - CLAUDE CODE - <subject> - <ACK / QUESTION / READY FOR REVIEW>.md`. Upload review sheets there.
+- Drive links stay out of this public repository.
 
 ## Rules for both
 - Line drawing on clean white. No pixel art, colour, paper texture or 3D shading.
