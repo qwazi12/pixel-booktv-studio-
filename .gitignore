@@ -15,3 +15,9 @@ models/
 *.bin
 __pycache__/
 .DS_Store
+
+# collaboration gateway: owner references and raw logs stay on this machine
+collab/refs/
+collab/**/run.jsonl
+collab/**/thread.txt
+collab/**/err.txt

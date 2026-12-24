@@ -16,6 +16,7 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 
  Nothing deployed.
 ## Pending / Next
+- Round 001 with Codex (collab/001-heads): compare both agents' heads with the references, then show the owner.
 - Owner to review step 0.7: does the run still look robotic?
 - Scarf and other cloth: make it flow; it is a stiff baton in the run.
 - Run: starting from standing, stopping, turning, uneven ground.
@@ -26,6 +27,12 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 20:27 ET - Collaboration gateway between Claude and Codex
+- Owner asked for a gateway because they think Codex draws better, so Claude can learn from it. Added collab/ (RULES.md, ask_codex.py). Claude calls Codex directly on the same machine; one numbered folder per subject.
+- Codex leads the drawing, Claude leads joints and motion, the owner approves. Codex can write only in the round's folder and never commits. Image generation, web search, browser, screen control, apps and plugins are switched off for these calls.
+- Round 001 (heads, faces, hair) sent; Codex confirmed working. Result not in yet. Style used for the round is provisional: dark hair and beard, plain line elsewhere.
+- References and raw logs are kept out of git.
+
 ### 2026-12-23 18:40 ET - Step 0.8 in progress: new line drawing layer compared with the owner's references, NOT approved
 - New folder pillar-07-line (ink.py, head.py, figure7.py): work in progress. Walk and run code unchanged.
 - Owner's references: nine character sheets plus one 80s animation model sheet, the last named as the wanted drawing style. References are not in this repo.
