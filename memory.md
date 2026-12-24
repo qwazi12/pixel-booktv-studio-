@@ -31,10 +31,16 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 09:55 ET — First drawn still of shot 05
+- Codex drew station, platform, train, bench, lamps, light and two rain layers (nine files) at 9.3 s, placed with the film's camera. `art_gate.py` passes; the picture is pure neutral grey, 0 to 255. Train recedes correctly in three sampled moments. Nothing watched in motion.
+- Not good enough yet: Eli is flat, thin-lined and dry, so he looks pasted on. Sky, wall and train share one even texture, mostly from `graphite()`, which scatters random light and dark strokes and looks like an embossing filter. The train's near corner is a sharp fold. Far windows are too regular. The spot under Eli's shoe is wrong because neither foot is planted at 9.3 s.
+- FEEDBACK-2.md sent. `art_gate.py` cannot see texture routines; that was found by eye and by reading the code.
+- The owner has put Dot in charge of art direction: creative questions go to Dot in Drive, not to the owner, unless scope or owner-only approval is involved.
+
 ### 2026-12-24 09:45 ET — Sixth character pass in; my mistake about Eli's coat corrected
 - Codex's sixth pass: seated coats, bag on the bench, neck patch removed, resting hands, umbrella grips. I reran `seat_check.py --checks`: same results, 0 grip misses in 281, both coats clear the seat. Looked at stills only, nothing at full speed.
 - Codex reports standing, running and all 72 shot 05 drawings unchanged. Not rerun by me.
-- Still off: waiting hands are palms up; after the umbrella turns upright Eli holds it thumb down, so the plan needs a change of grip; finger stacking is too even; Eli's coat jumps about 13 cm at the bag around frame 342 while he turns.
+- Still off: waiting hands are palms up; after the umbrella turns upright Eli holds it thumb down, so the plan needs a change of grip; finger stacking is too even; Eli's bag moves about 13 cm between two drawings around frame 342 while he turns.
 - My error: the round 003 brief said Eli's coat is dark. The approved coat is pale. I paused the request, wrote FEEDBACK-1.md and continued it in the same conversation. No drawing was lost.
 - First unfinished still already reads as a drawn place instead of boxes. Production art gate still NOT YET PASSED.
 
