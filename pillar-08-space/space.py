@@ -9,6 +9,8 @@ from pathlib import Path
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
+from runner import Stride, brake
+
 V = lambda *a: np.array(a, float)
 STEP = dict(run=(1.55, .30, .54), walk=(.62, .29, .44))      # step length, body travel before and after the planted foot
 
@@ -42,7 +44,7 @@ class Actor:
             f = PchipInterpolator(T, X); q = np.clip(self.T, T[0], T[-1]); self.P = f(q)
             if d.get('enter') == 'moving': self.P += np.minimum(0, self.T - T[0])[:, None] * f.derivative()(T[0])
         self.S = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(self.P, axis=0), axis=1))])
-        self.steps = {'L': [], 'R': []}; self._feet()
+        self.steps = {'L': [], 'R': []}; self.stride = None; self._feet()
 
     def pos(self, t): return np.array([np.interp(t, self.T, self.P[:, i]) for i in (0, 1)])
     def yaw(self, t): return smooth(self.d['yaw'], t)
@@ -62,7 +64,8 @@ class Actor:
             i = np.searchsorted(self.T, t); d = np.linalg.norm(self.P[i:] - np.array([P[0], P[2]]), axis=1); k = np.argmax(d > lim); return self.T[i + k] if d.max(initial=0) > lim else 1e9
         for sd in 'LR': self.steps[sd] = [[-1e9, None, *self.home(self.t0, sd)]]
         for g in self.d.get('gait', []):
-            t0, t1, kind = g; L, a, b = STEP[kind]; run = kind == 'run'
+            t0, t1, kind = g[:3]; L, a, b = STEP[kind]; run = kind == 'run'
+            if run and self.d.get('enter') == 'moving' and t0 <= self.t0: self._run(t0, t1, g[3] if len(g) > 3 else None); continue
             s0, s1 = np.interp([t0, t1], self.T, self.S)
             if self.d.get('enter') == 'moving' and t0 <= self.t0: s0 -= L * 2
             n = max(1, round((s1 - s0) / L) if run else math.ceil((s1 - s0) / L - .1)); L = (s1 - s0) / n; a, b = min(a, L * .48), min(b, L * .75)
@@ -84,6 +87,25 @@ class Actor:
                 P, y = self.home(te + .34, side); q = self.steps[side][-1]
                 if np.linalg.norm(P - q[2]) > .10 or abs(y - q[3]) > 20: q[1] = min(te, q[1] or te); self.steps[side].append([te + .32, None, P, y]); te += .34
 
+    def _run(self, t0, t1, mark):
+        """The approved run while the way is straight and steady, then braking steps onto the final mark."""
+        R = self.stride = Stride(self, t0 - .5, t1, mark); at = R.t
+        def lay(s, sd):
+            t = at(s); y = self.heading(t) if self.speed(t) > .15 else self.yaw(t); x, z = self.pos(t); return V(x, self.scene.floor(x, z) or 0, z) + axes(y)[0] * (R.c.W['wide'] * R.k if s < end - 1.2 else .05 + .05 * (s - end + 1.2) / 1.2) * (1 if sd == 'R' else -1), y
+        end = float(np.interp(t1, self.T, self.S)); self.steps = {'L': [], 'R': []}
+        for k in range(0, R.n + 1): land, lift, s = R.print(k); self.steps[R.side(k)].append([land, lift, *lay(s, R.side(k))])
+        s = R.print(R.n)[2]; k = R.n; W = brake(end - s); self.brakes = [round(float(w), 2) for w in W]
+        for i, w in enumerate(W):
+            k += 1; s += w; sd = R.side(k); final = i == len(W) - 1; land = at(s - (min(.36, w * .42) if not final else .10)); lift = at(s + w * .5)
+            P, y = lay(s, sd) if not final else self.home(t1, sd); self.steps[sd].append([land, None if final else lift, P, y])
+        for sd in 'LR':                                                 # a foot needs time to swing, and leaves when the leg runs out
+            q = self.steps[sd]
+            for a, b in zip(q, q[1:]):
+                if a[0] >= R.end - 1e-6: a[1] = min(a[1], b[0] - .24)
+        o = 'L' if sd == 'R' else 'R'
+        last = R.side(k); o = 'L' if last == 'R' else 'R'; P, y = self.home(t1, o); q = self.steps[o][-1]; te = self.steps[last][-1][0] + .06
+        q[1] = te; self.steps[o].append([te + .34, None, P, y])
+
     def foot(self, t, side):
         """Sole centre, yaw, and whether it is planted."""
         q = self.steps[side]
@@ -95,7 +117,7 @@ class Actor:
         return q[-1][2], q[-1][3], True
 
     def kind(self, t):
-        for a, b, k in self.d.get('gait', []):
+        for a, b, k, *_ in self.d.get('gait', []):
             if a <= t <= b: return k
         return 'stand'
 
@@ -121,15 +143,19 @@ class Actor:
         H = self.h; r, u, f = axes(self.yaw(t)); b = self.base(t); k = self.kind(t); v = self.speed(t); st = self.sit(t)
         low = dict(run=.035, walk=.02, stand=.006)[k] * min(1, v / 1.0 if k != 'stand' else 1)
         lean = min(.20, v * .035) - .22 * max(0, min(1, (self.speed(t - .15) - self.speed(t + .15)) / 1.6)) + .10 * math.sin(math.pi * st) + (smooth(self.d['lean'], t) if self.d.get('lean') else 0)
+        G = self.stride if self.stride and t <= self.stride.end + .45 else None; gp = G.pose(t) if G else None; w = G.weight(t) if G else 0
         br = self.d.get('breath'); puff = smooth(br['amp'], t) * math.sin(2 * math.pi * br['rate'] * t) if br else 0
         hip = b + u * H * (.53 - low); short = {}
+        if G: hip = hip + (b + u * gp['hip'][1] + r * gp['hip'][2] - hip) * w; d = gp['neck'] - gp['hip']; lean = lean + (d[0] / d[1] - lean) * w
         if st > 0:
             o = self.d['sit']['on']; seat = self.scene.anchor(o, t)[0]; hip = hip + (seat + u * .10 - hip) * st
         spine = norm(u + f * lean); neck = hip + spine * H * .30; ly, lp = self.look(t); hr, _, hf = axes(ly); a = math.radians(lp); hu = u * math.cos(a) - hf * math.sin(a); hf = hf * math.cos(a) + u * math.sin(a); neck = neck + u * puff * .5
         head = neck + norm(norm(u + f * lean * .5) + f * .5 * max(0, -math.sin(a))) * H * .095
         J = dict(hip=hip, neck=neck, head=head, spine=spine, yaw=self.yaw(t), r=r, f=f, hr=hr, hu=hu, hf=hf)
         for sd, sg in (('L', -1), ('R', 1)):
-            h = hip + r * sg * H * .05; sole, fy, planted = self.foot(t, sd); ff = axes(fy)[2]
+            h = hip + r * sg * H * .05
+            if G: q = gp[sd]['hip'] - gp['hip']; h = h + (hip + f * q[0] + u * q[1] + r * q[2] - h) * w
+            sole, fy, planted = self.foot(t, sd); ff = axes(fy)[2]
             ank = sole + V(0, H * .039, 0) - ff * .05; ball = sole + ff * .07; L1, L2 = H * .245, H * .246
             pitch = 0.0
             while np.linalg.norm(ank - h) > (L1 + L2) * .995 and pitch < 65:       # heel lifts and the foot rolls over the ball
@@ -137,23 +163,30 @@ class Actor:
                 ank = ball + V(0, 1, 0) * (c[1] * math.cos(a) + .12 * math.sin(a)) - ff * (.12 * math.cos(a) - c[1] * math.sin(a))
             short['foot' + sd] = max(0, np.linalg.norm(ank - h) - (L1 + L2)) if planted else 0
             if not planted: d = ank - h; pull = d * min(1, (L1 + L2) * .99 / np.linalg.norm(d)) - d; ank = ank + pull; ball = ball + pull       # a swinging foot trails within reach
+            e = G.hold(t, sd) if G else 0                                    # the running leg, handed over to the braking leg while it swings
+            if e > 0: ank = ank + (b + f * gp[sd]['ankle'][0] + u * gp[sd]['ankle'][1] + r * gp[sd]['ankle'][2] - ank) * e; short['foot' + sd] = max(0, np.linalg.norm(ank - h) - (L1 + L2)) if planted else 0
             knee, ank2 = bend(h, ank, L1, L2, f + V(0, .05, 0)); J['hip' + sd], J['knee' + sd], J['ank' + sd] = h, knee, ank2
-            J['toe' + sd] = ball + ff * .06 + (V(0, .02, 0)); J['heel' + sd] = ank2 - ff * .06 - V(0, H * .03, 0) * (1 if planted else .6); J['planted' + sd] = planted; J['sole' + sd] = sole
+            J['toe' + sd] = ball + ff * .06 + (V(0, .02, 0)); J['heel' + sd] = ank2 - ff * .06 - V(0, H * .03, 0) * (1 if planted else .6); J['planted' + sd] = planted; J['sole' + sd] = sole; J['ball' + sd] = ball
+            if e > 0:
+                for n in ('toe', 'heel', 'ball'): q = b + f * gp[sd][n][0] + u * (gp[sd][n][1] + (.02 if n != 'ball' else 0)) + r * gp[sd][n][2]; J[n + sd] = J[n + sd] + (q - J[n + sd]) * e
             sh = neck - spine * H * .02 + r * sg * H * .115 + u * puff; A1, A2 = H * .172, H * .185
             other = self.foot(t, 'R' if sd == 'L' else 'L')[0]; sw = float(np.dot(other - b, f)) / max(.3, H * .3) if v > .2 else 0; sw = max(-1, min(1, sw))
-            if k == 'run' and v > 1: hand = sh + f * (.24 + .24 * sw) * 1 - u * (.20 - .12 * sw) + r * sg * -.03
+            pole = -f * .8 - u * .5 + r * sg * .35
+            if k == 'run' and v > 1 and not G: hand = sh + f * (.24 + .24 * sw) * 1 - u * (.20 - .12 * sw) + r * sg * -.03
             else: hand = sh - u * (A1 + A2) * .93 + f * (.05 + .22 * sw * min(1, v)) + r * sg * .05
+            if G:                                                       # shoulders turn against the hips, elbows drive back
+                dx = (gp['R']['sh'][0] - gp['L']['sh'][0]) / 2 * sg * H * .115 / .155; sh = sh + f * dx * w; c = lambda n: f * gp[sd][n][0] + u * gp[sd][n][1] + r * gp[sd][n][2]; el = sh + c('up') * A1; hand = hand + (el + c('fore') * A2 - hand) * w; pole = pole + (norm(c('up') - norm(hand - sh) * np.dot(c('up'), norm(hand - sh))) - pole) * w
             if st > 0: hand = hand + (hip + f * H * .20 + u * .13 + r * sg * .10 - hand) * st
             m = self.d.get('reach', {}).get(sd)                             # free gestures: a hand sent somewhere from the shoulder
             if m: g = [smooth([[q[0], q[2][i]] for q in m], t) for i in range(3)]; hand = hand + (sh + r * g[0] + u * g[1] + f * g[2] - hand) * smooth([[q[0], q[1]] for q in m], t)
             m = self.d.get('shift', {}).get(sd)                             # small moves on top of the resting place
             if m: g = [smooth([[q[0], q[1][i]] for q in m], t) for i in range(3)]; hand = hand + r * g[0] + u * g[1] + f * g[2]
-            w, target = self.scene.grip(self.id, sd, t)
-            if w > 0:
-                hand = hand + (target - hand) * w
-                if w > .999: short['hand' + sd] = max(0, np.linalg.norm(hand - sh) - (A1 + A2))
-            el, hand = bend(sh, hand, A1, A2, -f * .8 - u * .5 + r * sg * .35); J['sh' + sd], J['el' + sd], J['hand' + sd] = sh, el, hand
-        J['short'] = short; return J
+            wg, target = self.scene.grip(self.id, sd, t)
+            if wg > 0:
+                hand = hand + (target - hand) * wg
+                if wg > .999: short['hand' + sd] = max(0, np.linalg.norm(hand - sh) - (A1 + A2))
+            el, hand = bend(sh, hand, A1, A2, pole); J['sh' + sd], J['el' + sd], J['hand' + sd] = sh, el, hand
+        J['short'] = short; J['air'] = not J['plantedL'] and not J['plantedR']; return J
 
 
 def bend(a, c, l1, l2, pole):

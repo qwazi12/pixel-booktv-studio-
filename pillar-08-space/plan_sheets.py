@@ -21,7 +21,7 @@ def timeline(sc, out):
     """Everything that happens, on one clock."""
     b = sc.blocking; rows = []
     for i, a in sc.actors.items():
-        g = [(x, y, k) for x, y, k in a.d.get('gait', [])]
+        g = [(x, y, k) for x, y, k, *_ in a.d.get('gait', [])]
         if a.d.get('sit'): k = a.d['sit']['keys']; g += [(k[0][0], k[-1][0], 'sits down'), (k[-1][0], sc.end, 'seated')]
         rows.append((f'{i}: body', g, 'bar')); z = a.d.get('gaze', []); rows.append((f'{i}: looks at', [(t, n[0], w.split('.')[0]) for (t, w), n in zip(z, z[1:] + [[min(sc.end, a.on[1])]])], 'bar'))
         c = [(x['t'][0], x['t'][1], f"{'left' if x['hand'] == 'L' else 'right'} hand on {x['to'].split('.')[0]}") for x in b.get('contacts', []) if x['actor'] == i]

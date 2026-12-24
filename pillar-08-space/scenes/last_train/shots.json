@@ -24,10 +24,10 @@
   {
    "id": "03",
    "t": [4, 7],
-   "beat": "Side view of the run",
+   "beat": "Side view of the run, the train ahead of him",
    "size": "full",
-   "camera": {"keys": [{"t": 4, "eye": [-1.6, 1.45, 22.2], "look": [3.4, 1.0, 22.2], "fov": 36}], "follow": "eli"},
-   "subjects": [{"id": "eli", "in_frame": 0.95, "visible": 0.6}],
+   "camera": {"keys": [{"t": 4, "eye": [-1.0, 1.45, 17.7], "look": [2.44, 1.05, 22.6], "fov": 34}], "follow": "eli"},
+   "subjects": [{"id": "eli", "in_frame": 0.95, "visible": 0.6}, {"id": "train", "in_frame": 0.6, "visible": 0.4}],
    "axis": {"name": "chase", "kind": "heading", "of": "eli"},
    "tells": "He is giving everything"
   },
@@ -50,9 +50,7 @@
    "t": [9, 12],
    "beat": "The train leaves, he brakes",
    "size": "wide",
-   "camera": {
-    "keys": [{"t": 9, "eye": [2.2, 1.65, 39.6], "look": [4.1, 1.1, 49.5], "fov": 44}, {"t": 12, "eye": [2.4, 1.65, 42.9], "look": [4.5, 1.1, 51], "fov": 44}]
-   },
+   "camera": {"keys": [{"t": 9, "eye": [1.9, 1.65, 39.4], "look": [4.3, 1.1, 49.5], "fov": 44}]},
    "subjects": [{"id": "eli", "in_frame": 0.95, "visible": 0.6}, {"id": "train", "in_frame": 0.3, "visible": 0.25}],
    "axis": {"name": "chase", "kind": "heading", "of": "eli"},
    "tells": "He missed it"

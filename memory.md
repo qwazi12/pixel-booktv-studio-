@@ -17,7 +17,7 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
  Nothing deployed.
 ## Pending / Next
 - READ FIRST: this whole file, then every new or changed note in the private Drive folder "Pixel Studio - Pencil Art Direction - 2026-12-23" (Dot's art direction).
-- The Last Train: owner to look at the grey plan and the third-pass heads. Codex and Dot design Eli and the stranger (collab/002-characters); then the studio rig replaces the grey figures and the gate is rerun.
+- The Last Train: owner to look at grey version 3. Codex is on the second pass of Eli and the stranger (collab/002-characters); after review they replace the grey figures, starting with a proof of shot 05 on twos and on ones.
 - No scene is drawn until its plan passes pillar-08-space and has been looked at.
 - Measure the jog against Dot's revised target (small brief dip, not a squat). Not done.
 - Round 001 with Codex (collab/001-heads): compare both agents' heads with the references, then show the owner.
@@ -31,6 +31,14 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 08:08 ET - Owner approved the run; it now drives Eli in the grey film. Codex drew both characters once
+- Owner said yes to using the pillar-09 run for Eli and yes to starting Codex on the characters. Owner also set the working roles: Claude integrates, codes and tests; Codex draws; Dot designs and reviews; the shared Drive folder is the main channel, with a dated handoff at each milestone.
+- pillar-08-space/runner.py ties the run to distance covered and hands over to four braking steps. 214 checks pass; 30 of 30 gate tests; The Shop Door 40 pass. New checks: foot drag, foot sink, markers on their openings, train on its rails.
+- Exit marker was 5 m from its door (Dot found it); fixed. Strap side fixed. Umbrella offered point down.
+- Third silent viewing: train leaving now seen, hours still guessed. Faults in SILENT-TEST.md.
+- Codex round 002 first pass: sizes, strap, five angles and neutral grey are right. Likeness is not: Eli's skin tone missing, tiled hair, doll shoulders, stern stranger. Second pass sent. NOT approved.
+- Checked from stills, not watched at full speed.
+
 ### 2026-12-24 00:15 ET — Run rebuilt from the owner's references; more planning steps
 - Owner sent two running references and asked for a rig like the walk. Built pillar-09-run: one cycle in depth, eight keys, eight directions, optional unevenness. Measured: foot slide 0, over-reach 0. Sampled frames viewed; not watched at speed. Not approved.
 - Headband removed from the woman's old head (owner had dropped it).

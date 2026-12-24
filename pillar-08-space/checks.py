@@ -4,7 +4,7 @@ Any FAIL or UNKNOWN blocks. UNKNOWN means the data needed to judge is missing, w
 """
 import json, math
 import numpy as np
-from space import Scene, V, axes, inside, norm
+from space import Scene, V, axes, inside, norm, place
 import proxy
 
 VERSION = '3'
@@ -93,7 +93,7 @@ def paths(sc, R):
 def bodies(sc, R):
     """Feet, legs and arms, sampled every frame."""
     for i, a in sc.actors.items():
-        T = times(max(0, a.on[0]), min(sc.end, a.on[1]), 24); worst = dict(foot=(0, 0), hand=(0, 0)); slide = 0; under = 0; back = (0, 0); prev = {}; air = 0; off = 0
+        T = times(max(0, a.on[0]), min(sc.end, a.on[1]), 24); worst = dict(foot=(0, 0), hand=(0, 0)); drag = (0, 0); low = (0, 0); ball = {}; slide = 0; under = 0; back = (0, 0); prev = {}; air = 0; off = 0
         for t in T:
             J = a.body(t)
             for k, d in J['short'].items():
@@ -102,7 +102,12 @@ def bodies(sc, R):
             for s in 'LR':
                 P, _, on = a.foot(t, s)
                 if on and prev.get(s) is not None: slide = max(slide, np.linalg.norm(P - prev[s]))
-                prev[s] = P if on else None; fl = sc.floor(P[0], P[2])
+                prev[s] = P if on else None; fl = sc.floor(P[0], P[2]); B = J['ball' + s]; g = sc.floor(B[0], B[2]) or 0      # the foot as drawn, not as planned
+                if B[1] - g < low[0]: low = (B[1] - g, t)
+                if on and B[1] - g < .012:
+                    if s in ball and np.linalg.norm((B - ball[s])[[0, 2]]) > drag[0]: drag = (np.linalg.norm((B - ball[s])[[0, 2]]), t)
+                    ball[s] = B
+                else: ball.pop(s, None)
                 if on and fl is None: off += 1
                 elif on: under = max(under, abs(P[1] - fl))
             v = a.speed(t); k = a.kind(t)
@@ -113,10 +118,12 @@ def bodies(sc, R):
         R.test('REACH_LEG', worst['foot'][0] < .02, i, f"longest miss {worst['foot'][0] * 100:.1f} cm at {worst['foot'][1]:.2f}s", 'under 2 cm', 'Shorten the step')
         R.test('REACH_ARM', worst['hand'][0] < .02, i, f"longest miss {worst['hand'][0] * 100:.1f} cm at {worst['hand'][1]:.2f}s", 'under 2 cm', 'Bring the contact closer')
         R.test('FOOT_SLIDE', slide < .002, i, f'{slide * 1000:.1f} mm between frames', 'under 2 mm while planted', 'Plant the foot')
+        R.test('FOOT_DRAG', drag[0] < .006, i, f'drawn foot moves {drag[0] * 1000:.1f} mm between frames at {drag[1]:.2f}s', 'under 6 mm while down', 'Match the pose to the footprint')
+        R.test('FOOT_SINK', low[0] > -.012, i, f'drawn foot {-low[0] * 1000:.0f} mm under the ground at {low[1]:.2f}s', 'at most 12 mm', 'Lift the foot')
         R.test('FOOT_FLOOR', under < .01 and off == 0, i, f'{under * 100:.1f} cm off the ground, {off} frames off the walkable area', 'on the ground', 'Fix floor height')
         R.test('FACING', back[0] < 60, i, f'body and travel differ by {back[0]:.0f} deg at {back[1]:.2f}s', 'under 60 deg while moving', 'Turn the body before moving')
         R.test('FLOATING', air == 0, i, f'{air} frames with no foot down outside a run', 'none', 'Keep a foot down')
-        for t0, t1, k in a.d.get('gait', []):
+        for t0, t1, k, *_ in a.d.get('gait', []):
             v = max(a.speed(t) for t in times(t0, t1, 24)); lo, hi = PACE[k]; R.test('PACE', lo <= v <= hi, f'{i} {k}', f'top speed {v:.1f} m/s', f'{lo} to {hi} m/s', 'Change the timing or the gait')
         s = a.d.get('sit')
         if s:
@@ -138,6 +145,22 @@ def doors(sc, R):
         if not k: R.add('ACCESS', 'UNKNOWN', o['id'], 'no door position given', '', 'Add the door'); continue
         P, n = sc.anchor(f"{o['id']}.{k}", 0); q = P + norm(n * V(1, 0, 1)) * .6; ok = sc.floor(q[0], q[2]) is not None
         bar = next((b['id'] for b in sc.world.get('barred', []) if inside(b['poly'], q[0], q[2])), 'no floor'); R.test('ACCESS', ok, o['id'], 'door opens onto walkable ground' if ok else f'door opens onto {bar}', 'standing room 0.6 m in front', 'Put the door on the side people can reach')
+
+def openings(sc, R):
+    """A door position must lie inside the door that is drawn, and a train must stand on its rails."""
+    for o in sc.world['objects']:
+        for n, q in o.get('anchors', {}).items():
+            if n not in ('door', 'exit', 'entrance'): continue
+            B = [p['box'] for p in o['parts'] if p.get('name') == q.get('opening')]
+            if not q.get('opening') or not B: R.add('OPENING', 'UNKNOWN', f"{o['id']}.{n}", 'does not say which drawn door it belongs to', '', 'Name the opening'); continue
+            m = min(max(max(b[i] - q['at'][i], q['at'][i] - b[i + 3], 0) for i in range(3)) for b in B); R.test('OPENING', m < .10, f"{o['id']}.{n}", f'{m:.2f} m outside the drawn door', 'inside it, within 0.10 m', 'Move the position to the door')
+        if o['kind'] != 'train': continue
+        T = [x for x in sc.world['objects'] if x['kind'] == 'track']; W = [p['box'] for p in o['parts'] if p.get('name') == 'wheel']
+        if not T or not W: R.add('RAILS', 'UNKNOWN', o['id'], 'no rails or no wheels given', '', 'Add them'); continue
+        k = T[0]; d = abs((o['yaw'] - k['yaw'] + 90) % 180 - 90); R.test('RAILS', d < 1, o['id'], f'{d:.0f} deg between train and rails', 'under 1 deg', 'Line the train up with the rails'); rails = [V(*c).copy() for p in k['parts'] if str(p.get('name')).startswith('rail') for c in [((p['box'][0] + p['box'][3]) / 2, p['box'][4], 0)]]; r, u, f = axes(k['yaw']); worst = 0
+        for b in W:
+            c = place(o['at'], o['yaw'], ((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2)) - V(*k['at']); c = (np.dot(c, r), c[1]); worst = max(worst, min(max(abs(c[0] - q[0]), abs(c[1] - q[1])) for q in rails))
+        R.test('RAILS', worst < .02, o['id'], f'a wheel is {worst * 100:.0f} cm off its rail', 'within 2 cm', 'Seat the wheels on the rails')
 
 def props(sc, R):
     for id, p in sc.blocking.get('props', {}).items():
@@ -273,7 +296,7 @@ def continuity(sc, R):
 
 def run(sc):
     R = Report(sc)
-    for f in (sizes, paths, bodies, doors, props, story, cameras, continuity):
+    for f in (sizes, paths, bodies, doors, openings, props, story, cameras, continuity):
         try: f(sc, R)
         except (KeyError, StopIteration, TypeError, IndexError) as e: R.add(f.__name__.upper(), 'UNKNOWN', f.__name__, f'needed data is missing: {type(e).__name__} {e}', '', 'Complete the data')
     return R

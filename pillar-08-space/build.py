@@ -5,7 +5,7 @@ import json, math, shutil, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import cv2, numpy as np
-import checks, proxy, sheets
+import checks, proxy, plan_sheets
 from space import Scene, V, axes
 
 FONT = cv2.FONT_HERSHEY_SIMPLEX; INK = (45, 40, 35); BLUE = (150, 95, 20); RED = (40, 40, 200); GREEN = (70, 130, 40)
@@ -70,12 +70,12 @@ def main(folder, out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); sc = Scene.load(folder); R = checks.run(sc); rep = R.json(); (out / 'continuity_report.json').write_text(json.dumps(rep, indent=1))
     md = [f"# {rep['scene']}: layout and continuity report", '', f"Mechanical result: **{rep['mechanical']}** ({rep['counts']['PASS']} passed, {rep['counts']['WARN']} warnings, {rep['counts']['FAIL']} failed, {rep['counts']['UNKNOWN']} unknown). Data {rep['data']}, checker {rep['checker']}.", '', 'This says the plan is consistent. It does not say the scene reads well; that is a separate look by a person.', '', '| Result | Rule | Where | What was measured | Needed |', '|---|---|---|---|---|'] + [f"| {r['status']} | {r['id']} | {r['where']} | {r['evidence']} | {r['tolerance']} |" for r in sorted(R.rows, key=lambda r: r['status'] == 'PASS')]
     (out / 'continuity_report.md').write_text('\n'.join(md) + '\n'); print(rep['mechanical'], rep['counts'])
-    plan(sc, out); elevation(sc, out); sheets.make(sc, out)
+    plan(sc, out); elevation(sc, out); plan_sheets.make(sc, out)
     if R.blocked: print('Blocked: no shot sheets or sequence until the plan passes.'); return 1
     with ProcessPoolExecutor() as ex:
         T = [t for s in sc.shots['shots'] for t in (s['t'][0], sum(s['t']) / 2, s['t'][1] - 1 / 24)]; I = [label(sc, im, t) for im, t in zip(ex.map(one, [(folder, t, 640, 360) for t in T]), T)]
         cv2.imwrite(str(out / '03-shots-start-middle-end.png'), np.vstack([np.hstack([cv2.copyMakeBorder(x, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for r in (I[i:i + 6],) for x in r + [I[0] * 0 + 255] * (6 - len(r))]) for i in range(0, len(I), 6)]))
-        fps = sc.blocking['fps']; open_ = lambda n: subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '960x540', '-r', str(fps), '-i', '-', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', str(out / n)], stdin=subprocess.PIPE); A, B = open_('04-rough-sequence.mp4'), open_('05-no-labels.mp4')
+        fps = sc.blocking['fps']; open_ = lambda n, *x: subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '960x540', '-r', str(fps), '-i', '-', *x, '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', str(out / n)], stdin=subprocess.PIPE); A, B = open_('04-rough-sequence.mp4'), open_('05-no-labels.mp4', '-vf', 'format=gray')
         for i, im in enumerate(ex.map(one, [(folder, i / fps, 960, 540) for i in range(round(sc.end * fps))], chunksize=12)): A.stdin.write(label(sc, im, i / fps).tobytes()); B.stdin.write(im.tobytes())
         A.stdin.close(); B.stdin.close(); bad = A.wait() or B.wait()
     keep = Path(__file__).parent / 'plans' / Path(folder).name; keep.mkdir(parents=True, exist_ok=True)          # the sheets are kept in the repository; the videos are not

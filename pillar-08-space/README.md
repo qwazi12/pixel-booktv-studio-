@@ -15,4 +15,4 @@ Any FAIL or UNKNOWN stops the build before shot sheets are made. The planning st
 
 A pass means the plan is consistent, not that it reads well: someone still has to look at it. Neither checker nor renderer contains anything about a particular story. `shop_door` is a second, unrelated place through the same code.
 
-Limits: figures are grey blocks, not the approved walk or the drawn characters. Faces are stand-ins. Rain, cloth, finger contact and balance are not checked. The people's own movement is simple and will be replaced by the studio rig.
+Limits: figures are grey blocks, not the drawn characters. A person already running uses the approved run; the walk is still a stand-in. Faces are stand-ins. Rain, cloth, finger contact and balance are not checked. The people's own movement is simple and will be replaced by the studio rig.

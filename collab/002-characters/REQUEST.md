@@ -1,16 +1,15 @@
-# Round 002: Eli and the stranger, character design and model sheets
+# Round 002: draw Eli and the stranger
 
-The owner has decided: **Codex and Dot handle character design and model sheets.** Claude does not design or redraw these characters. Claude puts the finished designs into the moving scene. How Codex and Dot split the work is theirs to settle. The owner approves the result.
+The owner has approved the look of both characters. Six concept sheets by Dot are attached. **The people on those sheets are who you are drawing.** Do not invent new ones. The sheets are direction only: no tracing, no copied pixels, no paths taken from the files. Every line is drawn by your own code.
 
-## Who is needed
-- **Eli.** Runs through rain, misses the last train, waits on a bench, accepts an umbrella, opens it, smiles as dawn breaks. Carries a bag.
-- **The stranger.** Sits beside him and offers the umbrella. No other description has been given, so the design is open.
+The last two heads (round 001) are not these people. Do not reuse them. Reuse the lessons.
 
-Both are new, original people. They are not the two heads from round 001, though its lessons apply.
+## Who they are
+**Eli** (sheet 1 decides; 2, 3, 4 support). 1.80 m. Black man, early thirties, slim and athletic. Short clustered curls, clean-shaven, kind tired eyes, clear nose and jaw. Long open raincoat with wide lapels and three buttons, sweater with a ribbed neck, straight trousers, lace-up shoes. **The bag strap always runs from his own right shoulder to a bag at his own left hip.** Sheet 4's running drawing loses the bag and flares the coat too far: both are mistakes, ignore them.
 
-## Sizes the scene already uses
-The grey layout passes its checks at these sizes, in metres. Lengths run joint to joint.
+**The stranger** (sheet 6 decides; 7 supports). 1.64 m. Woman of about sixty, short swept silver waves, hooded warm eyes, soft cheeks, a few natural age lines. Knee-length coat with a round collar, belt and cuffs, ankle trousers, flat shoes. No headband, no bag. The umbrella is always in her own left hand until she gives it away. The resting pose on sheet 7 forgets it: ignore that.
 
+## Sizes, in metres, joint to joint
 | | Eli | Stranger |
 |---|---|---|
 | Height | 1.80 | 1.64 |
@@ -20,21 +19,25 @@ The grey layout passes its checks at these sizes, in metres. Lengths run joint t
 | Thigh, shin | 0.44, 0.44 | 0.40, 0.40 |
 | Upper arm, forearm | 0.31, 0.33 | 0.28, 0.30 |
 
-Bench seat 0.45 high. Umbrella 0.86 long, 0.66 radius when open. These sizes are Claude's working choices, not the owner's. If a design needs different ones, write the new numbers on the sheet; the layout will be changed and checked again.
+These are the scene's working sizes. If the approved look needs different ones, say so with numbers; do not quietly change them.
 
-## What the scene needs from the sheets
-1. Whole body from front, three-quarter, side and back, both characters on one height line.
-2. Heads from the same angles, plus looking down and up.
-3. Eli's faces: effort, realising the train is gone, tired waiting, surprise at the offer, a small real smile. The stranger's: noticing him, offering, quiet warmth.
-4. Hands. The stranger holds the umbrella in the left hand and offers it. Eli takes it with the right hand, slightly higher on the handle, and both hold it for about half a second. Also Eli's wet hands resting on the bag.
-5. Poses: running, braking, standing in loss, sitting for both, sharing the open umbrella.
-6. Clothes dry and wet, the bag with its strap on Eli's left shoulder, and the umbrella closed and open.
-7. Separate parts for head, hair, face features, torso, upper and lower arms, hands, upper and lower legs, feet, clothes and props, with joint positions marked, so they can move.
+## This pass
+1. `characters.py`: both people built from separate parts: head, hair, brows, eyes, nose, mouth, ears, neck, collar, coat body, coat skirts, sleeves, cuffs, sweater, hands, trousers, shoes, bag and strap, belt. Each part has a name, a draw order and a joint it follows.
+2. The parts must be able to follow a moving body. One function takes joint positions in metres and a camera direction and returns the drawn parts in order. Use the joint names returned by `Actor.body()` in `../../pillar-08-space/space.py` (`hip, neck, head, shL, elL, handL, hipL, kneeL, ankL, toeL, heelL`, the same with `R`, and the directions `r, f, hr, hu, hf`). Do not edit that file.
+3. `turnaround.png`: both people standing, front, three-quarter, side, back three-quarter and back, on one ground line at one scale.
+4. `heads.png`: both heads large, same five angles, plus looking down and up.
+5. `moving.png`: proof that the parts follow joints. Eli at four moments of the run from `../../pillar-09-run/cycle.py`, side view and from behind. Keep the coat's trailing modest.
+6. `LESSON.md`: the rules you used, and what still looks wrong.
 
-## Still wrong in round 001, from Dot's 22:10 review
-- Chin too long and pointed in side view; hard seam at the bun.
-- Tuft under the lip and the mouth too symmetrical.
-- Hair is a dense mass of small highlights. Use fewer, deliberate curl lines, with line weight grouped by volume, not random fill.
-- Watch the far eye at 55 to 60 degrees, the lips and chin in side view, and where the neck joins.
+Hands holding the umbrella, facial expressions and sitting come in the next pass.
 
-The rules in `../RULES.md` apply: pencil line drawing on white, drawn by our own code, no generated images, no tracing. Codex works only inside this folder and does not commit. Nothing is approved until the owner says so.
+## What went wrong last time
+- Chin too long and pointed from the side; jaw flat when looking up.
+- Mouth and features too symmetrical. Far eye vanished too early in the turn.
+- Hair was a dense mass of small highlights. Use a few large shapes, with a small number of deliberate lines inside.
+- Hair joins left a visible seam.
+
+## Look
+Pencil on **pure white**, neutral greys only: red, green and blue equal in every pixel. No paper colour or texture. Heavier line on outer edges and overlaps, lighter inside. A little hatching for shadow, as on the sheets.
+
+Work at least three passes: render, compare each view with the attached sheet, write down what is wrong, fix it. Keep an image of each pass. `../RULES.md` applies: write only in this folder, do not commit. Nothing is approved until the owner says so. Final reply under 250 words.

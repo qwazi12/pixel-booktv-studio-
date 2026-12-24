@@ -6,7 +6,7 @@ Each shot has one job. If a person watching without sound cannot tell this, the 
 |---|---|---|---|---|
 | 01 | 0 to 2 s | Pursuit: he runs after the train | Someone is running for a train that is still in the station | wide |
 | 02 | 2 to 4 s | Shoes hit the puddle | It is wet and he does not slow down | close |
-| 03 | 4 to 7 s | Side view of the run | He is giving everything | full |
+| 03 | 4 to 7 s | Side view of the run, the train ahead of him | He is giving everything | full |
 | 04 | 7 to 9 s | The doors close | The doors shut before he gets there | medium |
 | 05 | 9 to 12 s | The train leaves, he brakes | He missed it | wide |
 | 06 | 12 to 14 s | He takes it in | It hurts | close |

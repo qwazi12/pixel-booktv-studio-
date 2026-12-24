@@ -13,14 +13,21 @@ The current state of the work, updated with every save. History is in the commit
 | 6. Hands and props | Done, new |
 | 7. Light and weather | Done, new |
 | 8. Shot sheet | Version 2 done. Owner said version 1 of the grey layout is good |
-| 9. Checks | 203 pass, none fail. 27 of 27 tests of the checker pass |
-| 10. Silent test | Two rounds. Main story understood; the train leaving and the hours passing are not clear enough. See `SILENT-TEST.md` |
-| Owner's go on version 2 | Waiting |
-| 11. Character sheets | Codex and Dot. Request written, not started |
+| 9. Checks | 214 pass, none fail. 30 of 30 tests of the checker pass |
+| 10. Silent test | Three rounds. The train leaving is now clear. How many hours pass is still guessed. See `SILENT-TEST.md` |
+| Owner's go on version 3 | Waiting |
+| 11. Character sheets | Codex drew both characters once from Dot's approved looks. Not a good enough likeness; second pass under way (`collab/002-characters/FEEDBACK-1.md`) |
 | 11b. Place and prop sheets | Dot has posted revised station, train and prop drawings. Waiting for the owner |
 | 12 to 14 | Not started |
 
 Sheets: `pillar-08-space/plans/last_train/`
+
+### Changed in version 3
+- Eli uses the run the owner approved on 2026-12-24. It follows his path, then brakes in four shortening steps. Planted feet do not slide.
+- The train is in view during the side run, and the camera holds still while it leaves.
+- The umbrella is offered handle first with its point down.
+- The bag strap crosses his body from the right shoulder to the left hip.
+- The station exit marker sits on its door, and the train sits on its rails. Both are now checked.
 
 ### Changed in version 2
 - A station clock, the lamps and the light show that he waits all night. Before, the jump at 17 s was easy to miss.
@@ -32,20 +39,20 @@ Sheets: `pillar-08-space/plans/last_train/`
 - A copy without labels, for the silent test.
 
 ### Known limits
-- Block figures with a simple walk, not the approved walk. No finger grips, cloth or real faces.
-- Nobody has reported watching version 2 at full speed yet.
+- Block figures. Eli's run is the approved one; the stranger's walk is a simple stand-in. No finger grips, cloth or real faces.
+- Version 3 has been checked from stills only, not watched at full speed.
 
 ## Foundation
 | Part | State |
 |---|---|
 | Walk | Approved by the owner |
-| Run | Rebuilt from the owner's two references, eight directions (`pillar-09-run/`). Waiting for the owner |
+| Run | Approved by the owner on 2026-12-24 (`pillar-09-run/`) |
 | Camera, hands and mouths, joints, face and shoulders, body | Built, not approved |
 | Heads by Codex, third pass | Not approved. Faults listed in `collab/002-characters/REQUEST.md` |
 | Second place through the same planner (The Shop Door) | 38 checks pass |
 
 ## To do, passed on by Dot on 2026-12-24
 - Paper must be neutral white with black pencil. Our pencil sheets and the run videos still use a warm cream paper.
-- New check: the train must line up with its rails and its wheels must sit on them. Add a broken example that must be refused.
-- Look into a possible mismatch between the station exit marker and the actual door.
+- Done: train and rails check, and the exit marker, each with a broken example that is refused.
+- Next proof: shot 05 (9 to 12 s) as two silent 24 fps versions, one drawn on twos and one on ones, once the characters are ready.
 - Grey layout faults listed in `pillar-08-space/plans/last_train/SILENT-TEST.md`.
