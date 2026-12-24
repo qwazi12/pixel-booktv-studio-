@@ -27,6 +27,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-23 20:37 ET - Round 001 back from Codex: heads. Better than Claude's, NOT approved
+- Codex drew six heads from named strokes (collab/001-heads: heads.py, heads.svg, heads.png, passes.png, LESSON.md). Rerun gives an identical sheet; the code opens no image files. Lessons kept in collab/LESSONS.md.
+- Claude's review by eye beside the references: hair, eyes, ears and side view clearly better than pillar-07-line/head.py. Still wrong: solid black hair and smooth ink look like a logo, not pencil; brows and expression weaker than the references; curls repeat; turning between views untested.
+- Proposed: Codex's heads become the base, pencil-like hair and line next. Waiting for the owner.
+
 ### 2026-12-23 20:27 ET - Collaboration gateway between Claude and Codex
 - Owner asked for a gateway because they think Codex draws better, so Claude can learn from it. Added collab/ (RULES.md, ask_codex.py). Claude calls Codex directly on the same machine; one numbered folder per subject.
 - Codex leads the drawing, Claude leads joints and motion, the owner approves. Codex can write only in the round's folder and never commits. Image generation, web search, browser, screen control, apps and plugins are switched off for these calls.
