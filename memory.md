@@ -31,6 +31,12 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 10:05 ET — Second pass of the shot 05 still
+- New `eli-light` layer: grouped shadow, contour weight, wet hem, rain in front, reflection, shadow that follows foot contact. His design is unchanged. This part works.
+- Filter texture mostly gone, but smooth gradients replaced it on the train and plaster, which looks airbrushed and 3D again. Seams show at the train's round corner. Eli's lit edge has stair-steps at 2:1.
+- FEEDBACK-3.md sent: build tone from pencil strokes in three or four steps. Rule for later shots: neither all-over texture nor smooth gradients.
+- Five sampled moments look consistent. Nothing played as video. Gate still NOT YET PASSED. Dot has not replied to pass 1 yet.
+
 ### 2026-12-24 09:55 ET — First drawn still of shot 05
 - Codex drew station, platform, train, bench, lamps, light and two rain layers (nine files) at 9.3 s, placed with the film's camera. `art_gate.py` passes; the picture is pure neutral grey, 0 to 255. Train recedes correctly in three sampled moments. Nothing watched in motion.
 - Not good enough yet: Eli is flat, thin-lined and dry, so he looks pasted on. Sky, wall and train share one even texture, mostly from `graphite()`, which scatters random light and dark strokes and looks like an embossing filter. The train's near corner is a sharp fold. Far windows are too regular. The spot under Eli's shoe is wrong because neither foot is planted at 9.3 s.

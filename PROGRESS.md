@@ -18,7 +18,7 @@ The current state of the work, updated with every save. History is in the commit
 | Owner's go on version 3 | Waiting |
 | 11. Character sheets | Third pass done: likeness close, coat and hands steady in motion (`collab/002-characters/`). Fourth pass done: shoe attached in every drawing of shot 05, better hands, hair and looking up. Fifth pass done: the coat swings one panel at a time. Sixth pass done: coats fold over the bench, bag rests beside Eli, stray patch gone, hands grip the umbrella. Still off: Eli's waiting hands sit palms up, and his hand is thumb-down once the umbrella is open. Not approved |
 | 11b. Place and prop sheets | Owner approved Dot's written direction on 2026-12-24. Dot's sheets are the design direction; Codex is now drawing the real ones in code (`collab/003-shot05-still/`) |
-| **Production art gate** | **NOT YET PASSED.** The first proof is one finished pencil still of shot 05 at 9.3 s. No more animated shots until it passes. First pass drawn in nine separate layers: the place works; Eli looks pasted on, the surface texture is too even, the train corner is too sharp. Second pass under way (`FEEDBACK-2.md`) |
+| **Production art gate** | **NOT YET PASSED.** The first proof is one finished pencil still of shot 05 at 9.3 s. No more animated shots until it passes. Second pass: Eli now belongs in the scene (wet coat, shadow, rain, reflection). The train's tone went too smooth and looks airbrushed. Third pass under way (`FEEDBACK-3.md`) |
 | 12 to 14 | Not started |
 
 Sheets: `pillar-08-space/plans/last_train/`
