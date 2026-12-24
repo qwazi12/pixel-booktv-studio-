@@ -142,13 +142,13 @@ class Actor:
         """Joints for the grey figure. Bone lengths are fixed fractions of height; 'short' reports any reach the bones cannot make."""
         H = self.h; r, u, f = axes(self.yaw(t)); b = self.base(t); k = self.kind(t); v = self.speed(t); st = self.sit(t)
         low = dict(run=.035, walk=.02, stand=.006)[k] * min(1, v / 1.0 if k != 'stand' else 1)
-        lean = min(.20, v * .035) - .22 * max(0, min(1, (self.speed(t - .15) - self.speed(t + .15)) / 1.6)) + .10 * math.sin(math.pi * st) + (smooth(self.d['lean'], t) if self.d.get('lean') else 0)
+        lean = min(.20, v * .035) - .22 * max(0, min(1, (self.speed(t - .15) - self.speed(t + .15)) / 1.6)) + .45 * math.sin(math.pi * st) + (smooth(self.d['lean'], t) if self.d.get('lean') else 0)
         G = self.stride if self.stride and t <= self.stride.end + .45 else None; gp = G.pose(t) if G else None; w = G.weight(t) if G else 0
         br = self.d.get('breath'); puff = smooth(br['amp'], t) * math.sin(2 * math.pi * br['rate'] * t) if br else 0
         hip = b + u * H * (.53 - low); short = {}
         if G: hip = hip + (b + u * gp['hip'][1] + r * gp['hip'][2] - hip) * w; d = gp['neck'] - gp['hip']; lean = lean + (d[0] / d[1] - lean) * w
         if st > 0:
-            o = self.d['sit']['on']; seat = self.scene.anchor(o, t)[0]; hip = hip + (seat + u * .10 - hip) * st
+            o = self.d['sit']['on']; seat = self.scene.anchor(o, t)[0]; d = seat + u * .10 - hip; up = u * np.dot(d, u); hip = hip + (d - up) * st ** .8 + up * st ** 1.3          # hips go back before they go down
         spine = norm(u + f * lean); neck = hip + spine * H * .30; ly, lp = self.look(t); hr, _, hf = axes(ly); a = math.radians(lp); hu = u * math.cos(a) - hf * math.sin(a); hf = hf * math.cos(a) + u * math.sin(a); neck = neck + u * puff * .5
         head = neck + norm(norm(u + f * lean * .5) + f * .5 * max(0, -math.sin(a))) * H * .095
         W = [i * .05 for i in range(-5, 6)]; va = sum(self.speed(t + d) for d in W) / 11; ra = sum(self.kind(t + d) == 'run' for d in W) / 11          # arms follow the speed around this moment, so they settle

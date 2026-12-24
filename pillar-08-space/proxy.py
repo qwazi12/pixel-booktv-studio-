@@ -73,7 +73,7 @@ def actor(v, sc, id, t, only=None):
         put('arms', J['sh' + s], J['el' + s], H * .027, H * .022, tone=shade); put('arms', J['el' + s], J['hand' + s], H * .022, H * .016, tone=shade); put('hands', J['hand' + s] - V(0, .035, 0), J['hand' + s] + V(0, .035, 0), H * .02, H * .02, tone=shade + 30)
     if a.d.get('bag'):
         side = -r * H * .13; low = J['hip'] + side + V(0, .02, 0) - f * .05                              # strap: own right shoulder to own left hip
-        if a.sit(t) > 0: low = low + (J['hip'] + f * .30 + V(0, .16, 0) - low) * a.sit(t)
+        if a.sit(t) > 0: low = low + (J['hip'] + side * 1.35 + V(0, .03, 0) - low) * a.sit(t)          # it rests on the bench beside him
         v.bone(low - V(0, .12, 0), low + V(0, .12, 0), .16, .16, id + '.bag', tone - 45, wide=f, flat=.4)
         top = J['shR'] - r * H * .035 + J['spine'] * H * .035; mid = (top + low + V(0, .12, 0)) / 2
         for g in (1, -1): m = mid + f * g * H * .10; v.bone(top + f * g * H * .062, m, .02, .02, id + '.bag', tone - 45, wide=r, flat=.4); v.bone(m, low + V(0, .12, 0), .02, .02, id + '.bag', tone - 45, wide=r, flat=.4)

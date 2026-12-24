@@ -20,9 +20,11 @@ The viewer saw stills made just before two last changes: the umbrella is now off
 
 ## Still to fix in the layout
 - The jump at 17 s is a guess until dawn; the first clock is too small and slanted to read.
-- The stranger enters in a deep crouch, and there is no clear moment of sitting down. Their legs look too straight on the bench.
 - The stranger carries a closed umbrella in the rain with no reason.
 - Seen end-on, the bench is an unreadable lump. Eli is partly lost against the dark train.
-- His bag seems to change sides as he sits.
 - He runs very close to the platform edge.
 - The last shot looks through where the station wall should be.
+
+## Changed after version 3, not yet shown to a new viewer
+- Both people stop closer to the bench, lean forward as they sit, and end with upright shins.
+- His bag rests on the bench beside him, on the same side as when he walks.

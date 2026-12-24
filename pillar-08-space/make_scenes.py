@@ -44,14 +44,14 @@ world=dict(name='The Last Train',units='metres',axes='x east, y up, z north; yaw
   dict(id='trees',kind='backdrop',at=[90,-.76,60],yaw=0,solid=False,parts=[B(0,0,-200+i*14,3,4+(i*37%5),-186+i*14,tone=150) for i in range(32)])]+lamps)
 blocking=dict(duration=30,fps=24,
  actors=dict(
-  eli=dict(height=1.80,radius=.24,tone=112,enter='moving',bag=True,path=[[0,[3.4,4]],[4.5,[3.4,23.8]],[8.55,[3.4,41.62]],[9,[3.4,43.6]],[9.45,[3.4,45.33]],[9.9,[3.4,46.57]],[10.35,[3.4,47.32]],[10.8,[3.4,47.6]],[14.3,[3.4,47.6]],[15.9,[2.3,46.7]]],
+  eli=dict(height=1.80,radius=.24,tone=112,enter='moving',bag=True,path=[[0,[3.4,4]],[4.5,[3.4,23.8]],[8.55,[3.4,41.62]],[9,[3.4,43.6]],[9.45,[3.4,45.33]],[9.9,[3.4,46.57]],[10.35,[3.4,47.32]],[10.8,[3.4,47.6]],[14.3,[3.4,47.6]],[15.9,[2.1,46.7]]],
    yaw=[[0,0],[14.0,0],[14.6,-129],[15.75,-129],[16.3,-270]],gait=[[0,10.8,'run',3.05],[14.3,15.9,'walk']],sit=dict(on='bench.seat_n',keys=[[16.2,0],[16.95,1]]),
    gaze=[[0,'train.door'],[9,'train.rear'],[14.6,'bench.centre'],[16.3,'track.view'],[20.2,'stranger'],[22.6,'umbrella.grip'],[24.5,'stranger'],[25.3,'umbrella.grip'],[25.8,'stranger'],[26.5,'track.view']],
    lean=[[10.6,0],[11.3,.16],[12.7,.10],[13.6,.22],[14.2,.10],[16.95,.10],[17,.34],[18.0,.44],[19.0,.36],[20.1,.36],[20.7,.12],[25.2,.10],[26.4,0]],
    nod=[[12.5,0],[13.4,26],[14.1,10],[16.9,14],[17,24],[18.2,34],[19.2,26],[20.1,26],[20.5,0]],breath=dict(rate=1.25,amp=[[10.2,0],[10.8,.022],[13,.016],[16.9,.006],[17,.008],[30,.004]]),smile=[[24.6,0],[25.6,.35],[26.9,1]],
    reach=dict(R=[[9.5,0,[.30,-.05,.45]],[9.95,1,[.36,.05,.46]],[10.8,1,[.36,-.02,.44]],[11.5,0,[.05,-.5,.2]]]),
    shift=dict(L=[[17,[0,0,0]],[17.5,[.12,.05,.02]],[17.9,[.05,.04,.05]],[18.3,[.13,.05,.0]],[18.8,[0,0,0]]],R=[[17,[0,0,0]],[17.5,[-.03,.02,0]],[17.9,[.03,.02,-.03]],[18.3,[-.02,.03,.02]],[18.8,[0,0,0]]])),
-  stranger=dict(height=1.64,radius=.23,tone=175,on=[18.92,30],path=[[17,[-.2,43.9]],[19,[2.1,44.35]],[20.5,[2.3,45.7]]],yaw=[[17,79],[18.6,79],[19.2,8],[20.1,8],[20.8,90]],gait=[[17,20.5,'walk']],sit=dict(on='bench.seat_s',keys=[[20.9,0],[21.7,1]]),
+  stranger=dict(height=1.64,radius=.23,tone=175,on=[18.92,30],path=[[17,[-.2,43.9]],[19,[2.1,44.35]],[20.5,[2.1,45.7]]],yaw=[[17,79],[18.6,79],[19.2,8],[20.1,8],[20.8,90]],gait=[[17,20.5,'walk']],sit=dict(on='bench.seat_s',keys=[[20.7,0],[21.7,1]]),
    gaze=[[18.92,'bench.centre'],[20.9,'track.view'],[21.9,'eli'],[27.6,'track.view']],smile=[[22,0],[22.6,.6],[26.4,.6],[27,1]])),
  motion=dict(train=dict(dir=[0,0,1],speed=[[0,0],[8.9,0],[17.5,12]])),
  states=dict(train_doors=[[0,1],[7.5,1],[8.6,0]],umbrella_open=[[0,0],[25.4,0],[26.2,1]],sky=[[0,.0],[16.98,.0],[17,.4],[26,.7],[30,1]],light=[[0,.1],[16.98,.1],[17,.5],[26,.75],[30,1]],lamps=[[0,1],[16.98,1],[17,0]],clock=[[0,23.8],[16.98,23.8],[17,29.55]],rain=[[0,1],[16.98,1],[17,.7],[26,.6],[30,.1]],sun=[[0,0],[26.8,0],[30,1]]),
@@ -62,7 +62,7 @@ blocking=dict(duration=30,fps=24,
  handoffs=[dict(prop='umbrella',giver='stranger',taker='eli',overlap=.25)],
  operates=[dict(actor='eli',state='umbrella_open',contact='c2')],
  acting=dict(
-  eli=[[5,'Effort','Runs flat out, eyes on the door'],[10.2,'Refusal','Braking, one arm out to the train'],[13.6,'Loss','Head follows the train, then drops'],[18,'Waiting','Folded over the bag, rubbing cold hands'],[21.4,'Notices','Lifts his head to the stranger'],[24,'Accepts','Takes the handle, sits up a little'],[26.8,'Relief','Opens it over both, small smile']],
+  eli=[[5,'Effort','Runs flat out, eyes on the door'],[10.2,'Refusal','Braking, one arm out to the train'],[13.6,'Loss','Head follows the train, then drops'],[18,'Waiting','Folded forward on the bench, rubbing cold hands'],[21.4,'Notices','Lifts his head to the stranger'],[24,'Accepts','Takes the handle, sits up a little'],[26.8,'Relief','Opens it over both, small smile']],
   stranger=[[19.2,'Arrives','Walks in with the umbrella closed'],[21.5,'Settles','Sits, leaves a space, says nothing'],[23.4,'Offers','Turns, holds the handle out'],[26.8,'Company','Smiles back, hands in lap']]),
  jumps=[dict(t=17,why='Hours pass on the bench: last train at night, then first light. Shown by the station clock, the lamps going out and the lighter sky.',cue=dict(thing='clock',state='clock',change=3))],
  story=[

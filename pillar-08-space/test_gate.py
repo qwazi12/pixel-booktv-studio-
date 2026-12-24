@@ -35,6 +35,7 @@ def exit_off(w, b, s): obj(w, 'station')['anchors']['exit']['at'][2] += 5
 def sideways_train(w, b, s): obj(w, 'train')['yaw'] = 90
 def off_gauge(w, b, s): [p['box'].__setitem__(i, p['box'][i] + .3) for p in obj(w, 'train')['parts'] if p.get('name') == 'wheel' for i in (0, 3)]
 def arm_snap(w, b, s): b['actors']['eli']['reach']['L'] = [[11.5, 0, [-.3, .1, .4]], [11.52, 1, [-.3, .1, .4]], [12.5, 1, [-.3, .1, .4]], [13.5, 0, [-.3, .1, .4]]]
+def far_seat(w, b, s): b['actors']['stranger']['path'][-1] = [20.5, [2.3, 45.7]]
 def early_door(w, b, s): b['states']['shop_door'] = [[0, 0], [3.4, 0], [4.4, 1]]
 
 BROKEN = [('last_train', 'train on the far track, facing away', far_train, 'ACCESS'), ('last_train', 'doors on the wrong side', wrong_doors, 'ACCESS'), ('last_train', 'path crosses the track', cross_track, 'PATH'),
@@ -43,7 +44,7 @@ BROKEN = [('last_train', 'train on the far track, facing away', far_train, 'ACCE
           ('last_train', 'train drives backwards', backwards_train, 'TRAVEL'), ('last_train', 'runner teleports', teleport, 'JUMP'), ('last_train', 'eyeline missing', gazeless, 'GAZE'), ('last_train', 'seat size missing', unnamed_size, 'SCALE'), ('last_train', 'walks through the bench', through_bench, 'SOLID'),
           ('last_train', 'sun outside the dawn shot', sun_lost, 'SKY'), ('last_train', 'umbrella through his lap', through_lap, 'PROP_CLEAR'),
           ('last_train', 'exit 5 m from its door', exit_off, 'OPENING'), ('last_train', 'train across the rails', sideways_train, 'RAILS'), ('last_train', 'wheels off the rails', off_gauge, 'RAILS'),
-          ('last_train', 'arm leaps in one frame', arm_snap, 'ARM_SNAP'), ('last_train', 'clock out of sight', no_cue, 'TIME_SEEN'), ('last_train', 'nothing moves while he waits', frozen, 'ALIVE'), ('last_train', 'hands too small to read', tiny_hands, 'READABLE'),
+          ('last_train', 'arm leaps in one frame', arm_snap, 'ARM_SNAP'), ('last_train', 'sits with legs stretched out', far_seat, 'SEAT'), ('last_train', 'clock out of sight', no_cue, 'TIME_SEEN'), ('last_train', 'nothing moves while he waits', frozen, 'ALIVE'), ('last_train', 'hands too small to read', tiny_hands, 'READABLE'),
           ('shop_door', 'handle out of reach', far_handle, 'REACH_ARM'), ('shop_door', 'runs into the road', into_road, 'PATH'), ('shop_door', 'door opens before it is held', early_door, 'PROP_USE')]
 
 def main():

@@ -13,10 +13,10 @@ The current state of the work, updated with every save. History is in the commit
 | 6. Hands and props | Done, new |
 | 7. Light and weather | Done, new |
 | 8. Shot sheet | Version 2 done. Owner said version 1 of the grey layout is good |
-| 9. Checks | 216 pass, none fail. 31 of 31 tests of the checker pass |
+| 9. Checks | 218 pass, none fail. 32 of 32 tests of the checker pass |
 | 10. Silent test | Three rounds. The train leaving is now clear. How many hours pass is still guessed. See `SILENT-TEST.md` |
 | Owner's go on version 3 | Waiting |
-| 11. Character sheets | Third pass done: likeness close, coat and hands steady in motion (`collab/002-characters/`). Fourth pass done: shoe attached in every drawing of shot 05, better hands, hair and looking up. Fifth pass done: the coat swings one panel at a time. Next: seated poses, umbrella grips and close-up expressions. Not approved |
+| 11. Character sheets | Third pass done: likeness close, coat and hands steady in motion (`collab/002-characters/`). Fourth pass done: shoe attached in every drawing of shot 05, better hands, hair and looking up. Fifth pass done: the coat swings one panel at a time. Sixth pass under way: sitting, looking down and holding the umbrella (`FEEDBACK-5.md`). Not approved |
 | 11b. Place and prop sheets | Dot has posted revised station, train and prop drawings. Waiting for the owner |
 | 12 to 14 | Not started |
 

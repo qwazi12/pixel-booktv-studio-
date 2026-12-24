@@ -136,6 +136,7 @@ def bodies(sc, R):
             te = s['keys'][-1][0]; seat, n = sc.anchor(s['on'], te); feet = [a.foot(te, q)[0] for q in 'LR']; drop = seat[1] - (a.floor(te) or 0)
             R.test('SEAT', .2 * a.h < drop < .31 * a.h, i, f'seat {drop:.2f} m high for a {a.h} m person', '0.20 to 0.31 of height', 'Correct the seat')
             R.test('SEAT', ang(a.yaw(te), flat(n)) < 25, i, f'sits facing {a.yaw(te) % 360:.0f} deg, seat faces {flat(n) % 360:.0f} deg', 'within 25 deg', 'Turn the seat or the person')
+            J = a.body(te + .2); lean = max(math.degrees(math.acos(max(-1, min(1, float(norm(J['knee' + s] - J['ank' + s])[1]))))) for s in 'LR'); R.test('SEAT', lean < 18, i, f'shins {lean:.0f} deg from upright when seated', 'under 18 deg', 'Stop closer to the seat')
             f = np.linalg.norm((seat - a.base(te))[[0, 2]]); R.test('SEAT', f < .75, i, f'stands {f:.2f} m from the seat before sitting', 'under 0.75 m', 'Walk closer first')
         g = a.d.get('gaze')
         if g is None: R.add('GAZE', 'UNKNOWN', i, 'no eyeline given', '', 'Say what the person looks at')

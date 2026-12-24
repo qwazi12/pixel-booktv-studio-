@@ -31,6 +31,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 09:21 ET - Sitting down corrected
+- Both people stood about 20 cm too far from the bench, so they sat with their legs stretched out. Moved in; hips now go back before they go down and the body leans over the feet. Eli's bag rests beside him instead of jumping to his lap.
+- New check: shins within 18 degrees of upright when seated, with a broken example. 218 and 41 checks pass; 32 of 32 checker tests.
+- Sixth character pass sent (FEEDBACK-5.md): coat over the bench, a stray patch when Eli looks down, bag, resting hands, umbrella grip.
+
 ### 2026-12-24 09:12 ET - Fifth character pass in; shot 05 split into layers
 - Coat hem: 25 cm worst movement between drawings before, 5 cm now, measured here at five points across the hem over all 72 poses. Codex measured 4.6 cm.
 - shot_proof.py keeps four layers for every frame (place, rain behind, Eli, rain in front). On twos only Eli is held; place and rain run at 24 a second. Checked: no pixel outside Eli differs between the versions. Rain is now hidden by nearer objects.
