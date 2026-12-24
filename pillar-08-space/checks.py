@@ -82,6 +82,12 @@ def paths(sc, R):
                         if d < 0 and hit is None: hit = (t, id)
         R.test('PATH', bad is None, i, 'stays on walkable ground' if bad is None else f'at {bad[0]:.2f}s is on {bad[1]}', 'whole body width on walkable ground', 'Move the path')
         R.test('SOLID', hit is None, i, f'closest {close:.2f} m' if hit is None else f'at {hit[0]:.2f}s passes through {hit[1]}', 'no overlap', 'Route round it')
+        T = np.arange(max(a.t0, a.on[0]) + 1 / 24, min(sc.end, a.on[1]), 1 / 24); B = [a.body(t) for t in T]; snap = (0, 0, '')          # a hand that leaps in one frame while still on either side of it
+        for n in ('handL', 'handR'):
+            q = np.linalg.norm(np.diff([b[n] - b['hip'] for b in B], axis=0), axis=1)
+            for m in range(1, len(q) - 1):
+                if q[m] > .12 and q[m] > 3 * max(q[m - 1], q[m + 1]) and q[m] > snap[0]: snap = (q[m], T[m + 1], n)
+        R.test('ARM_SNAP', snap[0] == 0, i, 'hands move smoothly' if snap[0] == 0 else f'{snap[2]} leaps {snap[0] * 100:.0f} cm in one frame at {snap[1]:.2f}s', 'no single-frame leap', 'Blend the change over several frames')
         R.test('JUMP', jump < 9, i, f'fastest {jump:.1f} m/s', 'under 9 m/s', 'Remove the teleport or declare a time jump')
     for id, m in sc.blocking.get('motion', {}).items():
         for a, b in zip(m['speed'], m['speed'][1:]):

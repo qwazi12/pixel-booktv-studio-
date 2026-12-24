@@ -1,6 +1,6 @@
 # The Shop Door: layout and continuity report
 
-Mechanical result: **PASS** (40 passed, 0 warnings, 0 failed, 0 unknown). Data 1fee07bbb57a8683, checker 3.
+Mechanical result: **PASS** (41 passed, 0 warnings, 0 failed, 0 unknown). Data 1fee07bbb57a8683, checker 3.
 
 This says the plan is consistent. It does not say the scene reads well; that is a separate look by a person.
 
@@ -13,6 +13,7 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | SCALE | shop_door.leaf | drawn 2.08 m, stated 2.08 m | within 0.05 m |
 | PASS | PATH | runner | stays on walkable ground | whole body width on walkable ground |
 | PASS | SOLID | runner | closest 0.37 m | no overlap |
+| PASS | ARM_SNAP | runner | hands move smoothly | no single-frame leap |
 | PASS | JUMP | runner | fastest 4.6 m/s | under 9 m/s |
 | PASS | REACH_LEG | runner | longest miss 0.9 cm at 1.83s | under 2 cm |
 | PASS | REACH_ARM | runner | longest miss 0.0 cm at 0.00s | under 2 cm |
@@ -41,7 +42,7 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | FRAMING | shot B runner | 100% in frame at 3.00s | at least 95% |
 | PASS | HIDDEN | shot B runner | 100% unobstructed at 3.00s | at least 50% |
 | PASS | FRAMING | shot B shop_door | 100% in frame at 3.00s | at least 95% |
-| PASS | HIDDEN | shot B shop_door | 45% unobstructed at 3.00s | at least 20% |
+| PASS | HIDDEN | shot B shop_door | 46% unobstructed at 3.00s | at least 20% |
 | PASS | ALIVE | shot B | subject changes by 129% between samples | over 5%, or a stated hold |
 | PASS | AXIS | shot A | camera right of the line 'pavement run', action goes screen right | same side unless re-established |
 | PASS | AXIS | shot B | camera left of the line 'to the door', action goes screen left | same side unless re-established |

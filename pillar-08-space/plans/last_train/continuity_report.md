@@ -1,6 +1,6 @@
 # The Last Train: layout and continuity report
 
-Mechanical result: **PASS** (214 passed, 0 warnings, 0 failed, 0 unknown). Data 7632b56703e1c1e6, checker 3.
+Mechanical result: **PASS** (216 passed, 0 warnings, 0 failed, 0 unknown). Data 7632b56703e1c1e6, checker 3.
 
 This says the plan is consistent. It does not say the scene reads well; that is a separate look by a person.
 
@@ -16,9 +16,11 @@ This says the plan is consistent. It does not say the scene reads well; that is 
 | PASS | SCALE | bench.width | 2.4 m | 1.0 to 3.0 m |
 | PASS | PATH | eli | stays on walkable ground | whole body width on walkable ground |
 | PASS | SOLID | eli | closest 0.21 m | no overlap |
+| PASS | ARM_SNAP | eli | hands move smoothly | no single-frame leap |
 | PASS | JUMP | eli | fastest 4.5 m/s | under 9 m/s |
 | PASS | PATH | stranger | stays on walkable ground | whole body width on walkable ground |
 | PASS | SOLID | stranger | closest 0.18 m | no overlap |
+| PASS | ARM_SNAP | stranger | hands move smoothly | no single-frame leap |
 | PASS | JUMP | stranger | fastest 1.2 m/s | under 9 m/s |
 | PASS | FORCE | train 0-8.9s | 0.00 m/s2 | at most 1.5 |
 | PASS | FORCE | train 8.9-17.5s | 1.40 m/s2 | at most 1.5 |

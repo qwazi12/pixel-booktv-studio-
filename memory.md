@@ -31,6 +31,13 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 08:42 ET - Third character pass in; first drawn film shot
+- Codex's third pass blends every switch. Rerun here: coat no longer snaps, hands steady. This commit holds the exact characters.py used for the shot 05 proof below.
+- The arm leap at drawing 68 was our skeleton's fault (a hard switch below 1 m/s). Fixed, and a new check (ARM_SNAP) found two more, at the end of Eli's walk and of the shop door run; fixed. 216 and 41 checks pass; 31 of 31 checker tests.
+- shot_proof.py: shot 05 through the film camera with true perspective on every joint, 72 frames at 24 a second, twos (36 drawings) and ones (72), exposure sheet per layer. Planted feet slide 0 cm. Coat trail has memory.
+- Fails: shoe detached in drawing 6. Fourth pass sent (FEEDBACK-3.md). Viewed as stills only.
+- Dot's answers: carry these characters into the proof; let the rain ease as the stranger arrives with the umbrella closed (reversible); show the clock with a closer insert, do not enlarge it. The owner has been asked about the umbrella and has not answered.
+
 ### 2026-12-24 08:10 ET - Characters: second pass in, first drawn motion test, third pass sent
 - Codex's second pass: Eli's skin tone, curls, jaw, natural shoulders, warmer stranger, slimmer bag. Compared side by side with the approved sheets.
 - New pillar-08-space/drawn_test.py puts the drawn Eli on the film's own skeleton: 84 drawings (ones) and 42 (twos), 7.5 to 11 s, side view on white. Limbs, bag and feet hold. Coat snaps shape at drawings 66, 68 and 78; hands flick between fist and open. Sent back (FEEDBACK-2.md).

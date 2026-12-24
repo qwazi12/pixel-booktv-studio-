@@ -13,10 +13,10 @@ The current state of the work, updated with every save. History is in the commit
 | 6. Hands and props | Done, new |
 | 7. Light and weather | Done, new |
 | 8. Shot sheet | Version 2 done. Owner said version 1 of the grey layout is good |
-| 9. Checks | 214 pass, none fail. 30 of 30 tests of the checker pass |
+| 9. Checks | 216 pass, none fail. 31 of 31 tests of the checker pass |
 | 10. Silent test | Three rounds. The train leaving is now clear. How many hours pass is still guessed. See `SILENT-TEST.md` |
 | Owner's go on version 3 | Waiting |
-| 11. Character sheets | Second pass done and much closer to the approved looks (`collab/002-characters/`). In motion the coat and hands snap, so a third pass is under way (`FEEDBACK-2.md`). Not approved |
+| 11. Character sheets | Third pass done: likeness close, coat and hands steady in motion (`collab/002-characters/`). Fourth pass under way for a shoe that comes loose from behind, faces and fingers (`FEEDBACK-3.md`). Not approved |
 | 11b. Place and prop sheets | Dot has posted revised station, train and prop drawings. Waiting for the owner |
 | 12 to 14 | Not started |
 
@@ -54,5 +54,5 @@ Sheets: `pillar-08-space/plans/last_train/`
 ## To do, passed on by Dot on 2026-12-24
 - Paper must be neutral white with black pencil. Our pencil sheets and the run videos still use a warm cream paper.
 - Done: train and rails check, and the exit marker, each with a broken example that is refused.
-- Next proof: shot 05 (9 to 12 s) as two silent 24 fps versions, one drawn on twos and one on ones, once the characters are ready.
+- Shot 05 proof (9 to 12 s), drawn Eli in the film's camera, on twos (36 drawings) and ones (72), with an exposure sheet: built with `shot_proof.py`. Not passed yet: the shoe comes loose in drawing 6. Station and train are still layout lines.
 - Grey layout faults listed in `pillar-08-space/plans/last_train/SILENT-TEST.md`.

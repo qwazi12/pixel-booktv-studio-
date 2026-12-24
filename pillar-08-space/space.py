@@ -151,6 +151,7 @@ class Actor:
             o = self.d['sit']['on']; seat = self.scene.anchor(o, t)[0]; hip = hip + (seat + u * .10 - hip) * st
         spine = norm(u + f * lean); neck = hip + spine * H * .30; ly, lp = self.look(t); hr, _, hf = axes(ly); a = math.radians(lp); hu = u * math.cos(a) - hf * math.sin(a); hf = hf * math.cos(a) + u * math.sin(a); neck = neck + u * puff * .5
         head = neck + norm(norm(u + f * lean * .5) + f * .5 * max(0, -math.sin(a))) * H * .095
+        W = [i * .05 for i in range(-5, 6)]; va = sum(self.speed(t + d) for d in W) / 11; ra = sum(self.kind(t + d) == 'run' for d in W) / 11          # arms follow the speed around this moment, so they settle
         J = dict(hip=hip, neck=neck, head=head, spine=spine, yaw=self.yaw(t), r=r, f=f, hr=hr, hu=hu, hf=hf)
         for sd, sg in (('L', -1), ('R', 1)):
             h = hip + r * sg * H * .05
@@ -170,10 +171,10 @@ class Actor:
             if e > 0:
                 for n in ('toe', 'heel', 'ball'): q = b + f * gp[sd][n][0] + u * (gp[sd][n][1] + (.02 if n != 'ball' else 0)) + r * gp[sd][n][2]; J[n + sd] = J[n + sd] + (q - J[n + sd]) * e
             sh = neck - spine * H * .02 + r * sg * H * .115 + u * puff; A1, A2 = H * .172, H * .185
-            other = self.foot(t, 'R' if sd == 'L' else 'L')[0]; sw = float(np.dot(other - b, f)) / max(.3, H * .3) if v > .2 else 0; sw = max(-1, min(1, sw))
+            other = self.foot(t, 'R' if sd == 'L' else 'L')[0]; sw = float(np.dot(other - b, f)) / max(.3, H * .3); sw = max(-1, min(1, sw))
             pole = -f * .8 - u * .5 + r * sg * .35
-            if k == 'run' and v > 1 and not G: hand = sh + f * (.24 + .24 * sw) * 1 - u * (.20 - .12 * sw) + r * sg * -.03
-            else: hand = sh - u * (A1 + A2) * .93 + f * (.05 + .22 * sw * min(1, v)) + r * sg * .05
+            hand = sh - u * (A1 + A2) * .93 + f * (.05 + .22 * sw * min(1, va)) + r * sg * .05
+            if ra > 0: c = max(0, min(1, (va - .5) / 2)); c = c * c * (3 - 2 * c) * ra; hand = hand + (sh + f * (.24 + .24 * sw) - u * (.20 - .12 * sw) + r * sg * -.03 - hand) * c       # arms come down as he slows, never all at once
             if G:                                                       # shoulders turn against the hips, elbows drive back
                 dx = (gp['R']['sh'][0] - gp['L']['sh'][0]) / 2 * sg * H * .115 / .155; sh = sh + f * dx * w; c = lambda n: f * gp[sd][n][0] + u * gp[sd][n][1] + r * gp[sd][n][2]; el = sh + c('up') * A1; hand = hand + (el + c('fore') * A2 - hand) * w; pole = pole + (norm(c('up') - norm(hand - sh) * np.dot(c('up'), norm(hand - sh))) - pole) * w
             if st > 0: hand = hand + (hip + f * H * .20 + u * .13 + r * sg * .10 - hand) * st
