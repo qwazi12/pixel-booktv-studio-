@@ -16,11 +16,37 @@
     [0, "train.door"],
     [9, "train.rear"],
     [14.6, "bench.centre"],
-    [16.3, "track.line"],
-    [21, "stranger"],
-    [22, "umbrella.grip"],
-    [26.2, "track.line"]
-   ]
+    [16.3, "track.view"],
+    [20.2, "stranger"],
+    [22.6, "umbrella.grip"],
+    [24.5, "stranger"],
+    [25.3, "umbrella.grip"],
+    [25.8, "stranger"],
+    [26.5, "track.view"]
+   ],
+   "lean": [
+    [10.6, 0],
+    [11.3, 0.16],
+    [12.7, 0.1],
+    [13.6, 0.22],
+    [14.2, 0.1],
+    [16.95, 0.1],
+    [17, 0.34],
+    [18.0, 0.44],
+    [19.0, 0.36],
+    [20.1, 0.36],
+    [20.7, 0.12],
+    [25.2, 0.1],
+    [26.4, 0]
+   ],
+   "nod": [[12.5, 0], [13.4, 26], [14.1, 10], [16.9, 14], [17, 24], [18.2, 34], [19.2, 26], [20.1, 26], [20.5, 0]],
+   "breath": {"rate": 1.25, "amp": [[10.2, 0], [10.8, 0.022], [13, 0.016], [16.9, 0.006], [17, 0.008], [30, 0.004]]},
+   "smile": [[26.1, 0], [26.7, 1]],
+   "reach": {"R": [[9.5, 0, [0.3, -0.05, 0.45]], [9.95, 1, [0.36, 0.05, 0.46]], [10.8, 1, [0.36, -0.02, 0.44]], [11.5, 0, [0.05, -0.5, 0.2]]]},
+   "shift": {
+    "L": [[17, [0, 0, 0]], [17.5, [0.12, 0.05, 0.02]], [17.9, [0.05, 0.04, 0.05]], [18.3, [0.13, 0.05, 0.0]], [18.8, [0, 0, 0]]],
+    "R": [[17, [0, 0, 0]], [17.5, [-0.03, 0.02, 0]], [17.9, [0.03, 0.02, -0.03]], [18.3, [-0.02, 0.03, 0.02]], [18.8, [0, 0, 0]]]
+   }
   },
   "stranger": {
    "height": 1.64,
@@ -31,14 +57,19 @@
    "yaw": [[17, 79], [18.6, 79], [19.2, 8], [20.1, 8], [20.8, 90]],
    "gait": [[17, 20.4, "walk"]],
    "sit": {"on": "bench.seat_s", "keys": [[20.9, 0], [21.7, 1]]},
-   "gaze": [[17, "bench.centre"], [20.9, "track.line"], [22, "eli"], [26.5, "track.line"]]
+   "gaze": [[17, "bench.centre"], [20.9, "track.view"], [21.9, "eli"], [27.6, "track.view"]],
+   "smile": [[22, 0], [22.6, 0.6], [26.4, 0.6], [27, 1]]
   }
  },
  "motion": {"train": {"dir": [0, 0, 1], "speed": [[0, 0], [9.2, 0], [22, 12]]}},
  "states": {
   "train_doors": [[0, 1], [7.5, 1], [8.6, 0]],
   "umbrella_open": [[0, 0], [25.4, 0], [26.2, 1]],
-  "sky": [[0, 0.05], [17, 0.05], [17.01, 0.25], [26, 0.6], [30, 1]],
+  "sky": [[0, 0.0], [16.98, 0.0], [17, 0.4], [26, 0.7], [30, 1]],
+  "light": [[0, 0.1], [16.98, 0.1], [17, 0.5], [26, 0.75], [30, 1]],
+  "lamps": [[0, 1], [16.98, 1], [17, 0]],
+  "clock": [[0, 23.8], [16.98, 23.8], [17, 29.55]],
+  "rain": [[0, 1], [16.98, 1], [17, 0.7], [26, 0.6], [30, 0.1]],
   "sun": [[0, 0], [26.8, 0], [30, 1]]
  },
  "props": {
@@ -66,7 +97,30 @@
  ],
  "handoffs": [{"prop": "umbrella", "giver": "stranger", "taker": "eli", "overlap": 0.25}],
  "operates": [{"actor": "eli", "state": "umbrella_open", "contact": "c2"}],
- "jumps": [{"t": 17, "why": "Hours pass on the bench: last train at night, then first light. Shown by the darker sky lifting and the wet hands close-up."}],
+ "acting": {
+  "eli": [
+   [5, "Effort", "Runs flat out, eyes on the door"],
+   [10.2, "Refusal", "Braking, one arm out to the train"],
+   [13.6, "Loss", "Head follows the train, then drops"],
+   [18, "Waiting", "Folded over the bag, rubbing cold hands"],
+   [21.4, "Notices", "Lifts his head to the stranger"],
+   [24, "Accepts", "Takes the handle, sits up a little"],
+   [26.8, "Relief", "Opens it over both, small smile"]
+  ],
+  "stranger": [
+   [18.7, "Arrives", "Walks in with the umbrella closed"],
+   [21.5, "Settles", "Sits, leaves a space, says nothing"],
+   [23.4, "Offers", "Turns, holds the handle out"],
+   [26.8, "Company", "Smiles back, hands in lap"]
+  ]
+ },
+ "jumps": [
+  {
+   "t": 17,
+   "why": "Hours pass on the bench: last train at night, then first light. Shown by the station clock, the lamps going out and the lighter sky.",
+   "cue": {"thing": "clock", "state": "clock", "change": 3}
+  }
+ ],
  "story": [
   {"id": "chase", "say": "Eli runs the same way the train will leave", "at": 5, "fact": "same_way", "a": "eli", "b": "train", "value": 30},
   {

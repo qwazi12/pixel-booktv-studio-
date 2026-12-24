@@ -26,6 +26,9 @@ def unnamed_size(w, b, s): del obj(w, 'bench')['measure']['seat_height']
 def through_bench(w, b, s): b['actors']['stranger']['path'] = [[17, [-.2, 45.7]], [20.4, [2.3, 45.7]]]
 def sun_lost(w, b, s): shot(s, '12')['camera']['keys'] = [dict(t=27, eye=[-2, 2.15, 46.2], look=[1.7, 1.12, 46.2], fov=40)]
 def through_lap(w, b, s): [k.update(dir=[-1, 0, .05], off=[-.24, .62, .25]) for k in b['props']['umbrella']['keys'][2:4]]
+def no_cue(w, b, s): obj(w, 'clock')['at'][2] = 60
+def frozen(w, b, s): [b['actors']['eli'].pop(k) for k in ('lean', 'nod', 'shift', 'breath')]
+def tiny_hands(w, b, s): shot(s, '10')['camera']['keys'] = [dict(t=22, eye=[4.3, 1.2, 46.0], look=[1.8, 1.08, 46.2], fov=44)]
 def far_handle(w, b, s): b['actors']['runner']['path'][-1] = [3.9, [.2, 2.3]]
 def into_road(w, b, s): b['actors']['runner']['path'][1] = [2.2, [-1.6, -.6]]
 def early_door(w, b, s): b['states']['shop_door'] = [[0, 0], [3.4, 0], [4.4, 1]]
@@ -35,6 +38,7 @@ BROKEN = [('last_train', 'train on the far track, facing away', far_train, 'ACCE
           ('last_train', 'umbrella opened by someone not holding it', no_grip, 'PROP_USE'), ('last_train', 'umbrella let go too early', early_release, 'PROP_HELD'), ('last_train', 'run flips direction across a cut', reversed_run, 'AXIS'),
           ('last_train', 'train drives backwards', backwards_train, 'TRAVEL'), ('last_train', 'runner teleports', teleport, 'JUMP'), ('last_train', 'eyeline missing', gazeless, 'GAZE'), ('last_train', 'seat size missing', unnamed_size, 'SCALE'), ('last_train', 'walks through the bench', through_bench, 'SOLID'),
           ('last_train', 'sun outside the dawn shot', sun_lost, 'SKY'), ('last_train', 'umbrella through his lap', through_lap, 'PROP_CLEAR'),
+          ('last_train', 'clock out of sight', no_cue, 'TIME_SEEN'), ('last_train', 'nothing moves while he waits', frozen, 'ALIVE'), ('last_train', 'hands too small to read', tiny_hands, 'READABLE'),
           ('shop_door', 'handle out of reach', far_handle, 'REACH_ARM'), ('shop_door', 'runs into the road', into_road, 'PATH'), ('shop_door', 'door opens before it is held', early_door, 'PROP_USE')]
 
 def main():

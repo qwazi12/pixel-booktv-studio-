@@ -101,16 +101,33 @@ class Actor:
 
     def sit(self, t): s = self.d.get('sit'); return smooth(s['keys'], t) if s else 0.0
 
+    def look(self, t):
+        """Head yaw and pitch towards whatever the person is looking at, turned over 0.45 s and kept within what a neck can do."""
+        g = self.d.get('gaze') or []; y0 = self.yaw(t); b = self.base(t); s = self.sit(t); eye = b + V(0, self.h * .925, 0)
+        if s > 0: q = self.scene.anchor(self.d['sit']['on'], t)[0]; eye = eye + (V(q[0], q[1] + self.h * .45, q[2]) - eye) * s
+        def to(n):
+            if n in self.scene.actors: o = self.scene.actors[n]; P = o.base(t) + V(0, o.h * (.925 - .2 * o.sit(t)), 0)
+            else: P = self.scene.anchor(n, t)[0]
+            d = P - eye; y = (math.degrees(math.atan2(d[0], d[2])) - y0 + 180) % 360 - 180; return max(-75, min(75, y)), max(-35, min(25, math.degrees(math.atan2(d[1], math.hypot(d[0], d[2])))))
+        i = max([k for k, x in enumerate(g) if x[0] <= t], default=None)
+        if i is None: y = p = 0
+        else:
+            y, p = to(g[i][1]); u = min(1, (t - g[i][0]) / .45)
+            if u < 1: a, c = to(g[i - 1][1]) if i else (0, 0); u = u * u * (3 - 2 * u); y, p = a + (y - a) * u, c + (p - c) * u
+        return y0 + y, p - smooth(self.d['nod'], t) if self.d.get('nod') else p
+
     def body(self, t):
         """Joints for the grey figure. Bone lengths are fixed fractions of height; 'short' reports any reach the bones cannot make."""
         H = self.h; r, u, f = axes(self.yaw(t)); b = self.base(t); k = self.kind(t); v = self.speed(t); st = self.sit(t)
         low = dict(run=.035, walk=.02, stand=.006)[k] * min(1, v / 1.0 if k != 'stand' else 1)
-        lean = min(.20, v * .035) - .22 * max(0, min(1, (self.speed(t - .15) - self.speed(t + .15)) / 1.6)) + .10 * math.sin(math.pi * st)
+        lean = min(.20, v * .035) - .22 * max(0, min(1, (self.speed(t - .15) - self.speed(t + .15)) / 1.6)) + .10 * math.sin(math.pi * st) + (smooth(self.d['lean'], t) if self.d.get('lean') else 0)
+        br = self.d.get('breath'); puff = smooth(br['amp'], t) * math.sin(2 * math.pi * br['rate'] * t) if br else 0
         hip = b + u * H * (.53 - low); short = {}
         if st > 0:
             o = self.d['sit']['on']; seat = self.scene.anchor(o, t)[0]; hip = hip + (seat + u * .10 - hip) * st
-        spine = norm(u + f * lean); neck = hip + spine * H * .30; head = neck + norm(u + f * lean * .5) * H * .095
-        J = dict(hip=hip, neck=neck, head=head, spine=spine, yaw=self.yaw(t), r=r, f=f)
+        spine = norm(u + f * lean); neck = hip + spine * H * .30; ly, lp = self.look(t); hr, _, hf = axes(ly); a = math.radians(lp); hu = u * math.cos(a) - hf * math.sin(a); hf = hf * math.cos(a) + u * math.sin(a); neck = neck + u * puff * .5
+        head = neck + norm(norm(u + f * lean * .5) + f * .5 * max(0, -math.sin(a))) * H * .095
+        J = dict(hip=hip, neck=neck, head=head, spine=spine, yaw=self.yaw(t), r=r, f=f, hr=hr, hu=hu, hf=hf)
         for sd, sg in (('L', -1), ('R', 1)):
             h = hip + r * sg * H * .05; sole, fy, planted = self.foot(t, sd); ff = axes(fy)[2]
             ank = sole + V(0, H * .039, 0) - ff * .05; ball = sole + ff * .07; L1, L2 = H * .245, H * .246
@@ -122,11 +139,15 @@ class Actor:
             if not planted: d = ank - h; pull = d * min(1, (L1 + L2) * .99 / np.linalg.norm(d)) - d; ank = ank + pull; ball = ball + pull       # a swinging foot trails within reach
             knee, ank2 = bend(h, ank, L1, L2, f + V(0, .05, 0)); J['hip' + sd], J['knee' + sd], J['ank' + sd] = h, knee, ank2
             J['toe' + sd] = ball + ff * .06 + (V(0, .02, 0)); J['heel' + sd] = ank2 - ff * .06 - V(0, H * .03, 0) * (1 if planted else .6); J['planted' + sd] = planted; J['sole' + sd] = sole
-            sh = neck - spine * H * .02 + r * sg * H * .115; A1, A2 = H * .172, H * .185
+            sh = neck - spine * H * .02 + r * sg * H * .115 + u * puff; A1, A2 = H * .172, H * .185
             other = self.foot(t, 'R' if sd == 'L' else 'L')[0]; sw = float(np.dot(other - b, f)) / max(.3, H * .3) if v > .2 else 0; sw = max(-1, min(1, sw))
             if k == 'run' and v > 1: hand = sh + f * (.24 + .24 * sw) * 1 - u * (.20 - .12 * sw) + r * sg * -.03
             else: hand = sh - u * (A1 + A2) * .93 + f * (.05 + .22 * sw * min(1, v)) + r * sg * .05
             if st > 0: hand = hand + (hip + f * H * .20 + u * .13 + r * sg * .10 - hand) * st
+            m = self.d.get('reach', {}).get(sd)                             # free gestures: a hand sent somewhere from the shoulder
+            if m: g = [smooth([[q[0], q[2][i]] for q in m], t) for i in range(3)]; hand = hand + (sh + r * g[0] + u * g[1] + f * g[2] - hand) * smooth([[q[0], q[1]] for q in m], t)
+            m = self.d.get('shift', {}).get(sd)                             # small moves on top of the resting place
+            if m: g = [smooth([[q[0], q[1][i]] for q in m], t) for i in range(3)]; hand = hand + r * g[0] + u * g[1] + f * g[2]
             w, target = self.scene.grip(self.id, sd, t)
             if w > 0:
                 hand = hand + (target - hand) * w
@@ -181,7 +202,9 @@ class Scene:
         if not m: return p
         u = self.value(m['key'], t); p = V(*p)
         if 'by' in m: return p + V(*m['by']) * u
-        a = math.radians(m['deg'] * u); x, z = p[0] - m['hinge'][0], p[2] - m['hinge'][1]; c, s = math.cos(a), math.sin(a)
+        a = math.radians(m['deg'] * u)
+        if 'spin' in m: y, z = p[1] - m['spin'][0], p[2] - m['spin'][1]; c, s = math.cos(a), math.sin(a); return V(p[0], m['spin'][0] + y * c - z * s, m['spin'][1] + y * s + z * c)
+        x, z = p[0] - m['hinge'][0], p[2] - m['hinge'][1]; c, s = math.cos(a), math.sin(a)
         return V(m['hinge'][0] + x * c + z * s, p[1], m['hinge'][1] - x * s + z * c)
 
     def part_corners(self, o, part, t):

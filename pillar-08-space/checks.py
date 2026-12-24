@@ -7,7 +7,7 @@ import numpy as np
 from space import Scene, V, axes, inside, norm
 import proxy
 
-VERSION = '2'
+VERSION = '3'
 # Real-world sizes in metres. A thing outside its range is a scale error, whatever the picture looks like.
 SIZES = dict(person=dict(height=(1.45, 2.05)), train=dict(door_height=(1.85, 2.3), door_width=(.8, 1.9), car_width=(2.5, 3.4)), bench=dict(seat_height=(.38, .52), width=(1.0, 3.0)),
              door=dict(door_height=(1.95, 2.4), door_width=(.7, 1.2), handle_height=(.85, 1.2)))
@@ -222,6 +222,11 @@ def cameras(sc, R):
                 if min(fr / q['in_frame'], vis / max(.01, q['visible'])) < min(worst[0] / q['in_frame'], worst[1] / max(.01, q['visible'])): worst = (fr, vis, t)
             fr, vis, t = worst; big = s.get('size') == 'wide' or fr * 1 >= q['in_frame'] - .005
             R.test('FRAMING', fr >= q['in_frame'] - .005, f'{where} {name}', f'{fr:.0%} in frame at {t:.2f}s', f"at least {q['in_frame']:.0%}", 'Reframe'); R.test('HIDDEN', vis >= q['visible'], f'{where} {name}', f'{vis:.0%} unobstructed at {t:.2f}s', f"at least {q['visible']:.0%}", 'Move the camera or the obstruction')
+            if q.get('min_size'):
+                t = T[1]; m = proxy.owned(proxy.render(sc, t, 640, 360, s), name).sum() ** .5 / 360; R.test('READABLE', m >= q['min_size'], f'{where} {name}', f'about {m:.0%} of the frame height at {t:.2f}s', f"at least {q['min_size']:.0%}", 'Move closer')
+        if s.get('subjects'):
+            G = [[proxy.owned(proxy.render(sc, t, 320, 180, s), q['id'] + ('.' + q['part'] if q.get('part') else '')) for q in s['subjects']] for t in np.linspace(a, b - 1 / 24, 5)]
+            m = max(np.logical_xor(x, y).sum() / max(1, x.sum()) for A, B in zip(G, G[1:]) for x, y in zip(A, B)); R.test('ALIVE', m > .05 or bool(s.get('hold')), where, f'subject changes by {m:.0%} between samples', 'over 5%, or a stated hold', 'Give the subject something to do')
         if s.get('sky') == 'sun':
             t = T[2]; eye, look, fov = sc.camera(s, t); u = sc.world['sun']; az, el = math.radians(u['azimuth']), math.radians(-3 + sc.value('sun', t) * u['height']); c = proxy.View(eye, look, fov, 960, 540).pt(eye + V(math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)) * 1000)
             R.test('SKY', c is not None and 40 < c[0] < 920 and 40 < c[1] < 500, where, f'sun at {c[0] / 960:.0%} across and {c[1] / 540:.0%} down' if c else 'sun is behind the camera', 'inside the frame at the end', 'Tilt or turn the camera')
@@ -250,11 +255,19 @@ def continuity(sc, R):
     """Everything persists because it is one timeline. What is left to check: declared jumps, and entrances."""
     cuts = {round(s['t'][0], 3) for s in sc.shots['shots']}
     for j in sc.blocking.get('jumps', []): R.test('TIME_JUMP', round(j['t'], 3) in cuts and bool(j.get('why')), f"{j['t']}s", j.get('why', 'no reason given'), 'on a cut, with a reason', 'Move it to a cut')
+    for j in sc.blocking.get('jumps', []):
+        c = j.get('cue')
+        if not c: R.add('TIME_SEEN', 'UNKNOWN', f"{j['t']}s", 'nothing in the picture is named as showing the jump', '', 'Name what the audience sees change'); continue
+        S = sc.shots['shots']; n = next((i for i, s in enumerate(S) if s['t'][0] == j['t']), 0); see = []
+        for s, t in ((S[n - 1], S[n - 1]['t'][1] - 1 / 24), (S[n], S[n]['t'][0] + .1)): see.append(proxy.owned(proxy.render(sc, t, 640, 360, s), c['thing']).sum() ** .5 / 360)
+        d = abs(sc.value(c['state'], j['t'] + .1) - sc.value(c['state'], j['t'] - .1)); R.test('TIME_SEEN', min(see) >= .08 and d >= c['change'], f"{j['t']}s", f"{c['thing']} is {see[0]:.0%} then {see[1]:.0%} of the frame height and changes by {d:.1f}", f"at least 8% either side of the cut, change {c['change']}", 'Show the cue in both shots')
     for i, a in sc.actors.items():
         if a.on[0] > 0:
-            t = a.on[0]; s = sc.shot(t); v = proxy.owned(proxy.render(sc, t + .001, 320, 180, s), i).sum(); R.test('ENTRANCE', v == 0, i, f"appears at {t}s, {v} pixels visible in shot {s['id']}", 'not seen popping in', 'Start the entrance out of frame')
+            t = a.on[0]; s = sc.shot(t)
+            if any(j['t'] == t for j in sc.blocking.get('jumps', [])) and round(t, 3) in cuts: R.add('ENTRANCE', 'PASS', i, f'already there after the time jump at {t}s', 'not seen popping in'); continue
+            v = proxy.owned(proxy.render(sc, t + .001, 320, 180, s), i).sum(); R.test('ENTRANCE', v == 0, i, f"appears at {t}s, {v} pixels visible in shot {s['id']}", 'not seen popping in', 'Start the entrance out of frame')
     env = sc.blocking.get('states', {})
-    for k in ('sky', 'sun'):
+    for k in ('sky', 'sun', 'light', 'lamps'):
         for a, b in zip(env.get(k, []), env.get(k, [])[1:]):
             if b[0] - a[0] < .5 and abs(b[1] - a[1]) > .05: R.test('LIGHT', any(a[0] - .1 <= j['t'] <= b[0] + .1 for j in sc.blocking.get('jumps', [])), f'{k} {a[0]}s', f'{a[1]} to {b[1]} at once', 'only at a declared time jump', 'Declare the jump')
 
