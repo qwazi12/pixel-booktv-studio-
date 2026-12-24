@@ -31,6 +31,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 18:52 ET — Vortex scene: full colour
+- Owner: finished scene in full colour, and the grey film must be refined. The pencil rule still covers The Last Train.
+- Dot told that character sheets can start; animation drawings wait for an approved grey film.
+- Pending: refine the grey film; owner's answer on the added story moments.
+
 ### 2026-12-24 18:39 ET — Vortex scene planned as acted animation
 - Owner, after the panel motion test: wants it animated the way the train film was started. Panel motion set aside.
 - New `pillar-10-vortex/`: 4 acting figures, 8 shots, 21 s, 24 fps grey layout, checks, key-pose sheet, beat sheet. Approved run reused unchanged.
