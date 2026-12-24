@@ -31,6 +31,13 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 18:39 ET — Vortex scene planned as acted animation
+- Owner, after the panel motion test: wants it animated the way the train film was started. Panel motion set aside.
+- New `pillar-10-vortex/`: 4 acting figures, 8 shots, 21 s, 24 fps grey layout, checks, key-pose sheet, beat sheet. Approved run reused unchanged.
+- Verified: 504 frames; 30 checks pass, 1 fails (hand moves 78 cm in one drawing of a leap, limit 75). Looked at sample stills only, not judged at full speed.
+- Assumed: the added story beats (run-up, lost grip, wrist catch, rising) until the owner says.
+- Pending: owner's look at the grey film; then character sheets and drawn keys.
+
 ### 2026-12-24 18:29 - Train on hold, panel motion test
 - Owner chose to put the train film on hold and test animating existing comic panels. Art director told first.
 - `panel-motion/`: three panels, 631 frames. Checked: length, frame count, sample stills. Not checked: motion at full speed.

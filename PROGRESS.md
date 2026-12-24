@@ -2,8 +2,11 @@
 
 The current state of the work, updated with every save. History is in the commit log and `memory.md`.
 
-## Panel motion test (current)
-First 21-second test rendered from three panels (`panel-motion/`). Waiting for the owner's opinion and the art director's review.
+## Vortex scene, acted (current)
+Grey plan with moving, acting figures: 21 seconds, 8 shots (`pillar-10-vortex/`). 30 checks pass, 1 fails (one hand is too fast in the leap). Waiting for the owner to look at it. Next: character sheets and key drawings by Codex and Dot.
+
+## Panel motion test: SET ASIDE
+Moving the existing panels (`panel-motion/`). The owner wants acted animation instead.
 
 ## The Last Train: ON HOLD
 Put on hold by the owner on 2026-12-24. Nothing deleted.
