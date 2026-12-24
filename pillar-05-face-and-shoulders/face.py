@@ -117,7 +117,7 @@ def ink_head(D, C, e, mouth=None, guides=False, plain=False):
     pg = D.pg; man = C['name'] == 'Man'; T = TONE[C['name']]; jw = round(jaw_of(e, mouth)); m, p = D.own('head'); fine = min(3.4, max(1.3, .62 * math.sqrt(pg.K))); big = pg.K > 14
     e = {k: pair(v) for k, v in {**REST, **e}.items()}; free = ~on_ear(p); hr = m & free & (hair_at(p, man) > 0); bd = m & free & ~hr & (beard_at(p) > 0) if man else m & False
     if not man: hr |= m & (((p - np.array([0, 13.6, -3.1])) / np.array([2.4, 2.25, 2.35])) ** 2).sum(-1).__lt__(1.1)
-    bn = m & free & hr & (band_at(p) > 0) & (p[..., 1] < 13.4) if not man else m & False
+    bn = m & False                                                    # no headband: the owner dropped it
     if plain: hr = bd = bn = m & False
     front = p[..., 2] > 1.0; tex = lambda P: _tex(P, p) & m & front
     D.tone(m & ~hr & ~bd, T['skin']); D.shade(at=.27, t=.3)

@@ -1,0 +1,80 @@
+{
+ "Man": {
+  "loop": {
+   "slide": 0.0,
+   "over": 0.0,
+   "under": -0.051,
+   "knee": [
+    0.75,
+    124.91
+   ],
+   "flex_planted": 28.0,
+   "flex_free": 5.484,
+   "point": -41.034,
+   "arm_back": -56.606,
+   "arm_front": 73.106,
+   "air": 0.249,
+   "jump": 1.095,
+   "loop_gap": 0.066,
+   "step_over_height": 0.708
+  },
+  "uneven": {
+   "slide": 0.0,
+   "over": 0.0,
+   "under": -0.052,
+   "knee": [
+    0.75,
+    124.91
+   ],
+   "flex_planted": 28.0,
+   "flex_free": 5.484,
+   "point": -41.034,
+   "arm_back": -58.0,
+   "arm_front": 81.419,
+   "air": 0.25,
+   "jump": 1.095,
+   "step_over_height": 0.708
+  }
+ },
+ "Woman": {
+  "loop": {
+   "slide": 0.0,
+   "over": 0.0,
+   "under": -0.117,
+   "knee": [
+    0.78,
+    124.84
+   ],
+   "flex_planted": 28.0,
+   "flex_free": 6.992,
+   "point": -42.3,
+   "arm_back": -54.931,
+   "arm_front": 68.488,
+   "air": 0.249,
+   "jump": 1.063,
+   "loop_gap": 0.126,
+   "step_over_height": 0.693
+  },
+  "uneven": {
+   "slide": 0.0,
+   "over": 0.0,
+   "under": -0.118,
+   "knee": [
+    0.78,
+    124.84
+   ],
+   "flex_planted": 28.0,
+   "flex_free": 6.992,
+   "point": -42.3,
+   "arm_back": -58.0,
+   "arm_front": 78.991,
+   "air": 0.25,
+   "jump": 1.063,
+   "step_over_height": 0.693
+  }
+ },
+ "video_exit": {
+  "run": 0,
+  "ring": 0
+ }
+}

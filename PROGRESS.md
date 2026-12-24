@@ -38,7 +38,7 @@ Sheets: `pillar-08-space/plans/last_train/`
 | Part | State |
 |---|---|
 | Walk | Approved by the owner |
-| Run | Built, not approved |
+| Run | Rebuilt from the owner's two references, eight directions (`pillar-09-run/`). Waiting for the owner |
 | Camera, hands and mouths, joints, face and shoulders, body | Built, not approved |
 | Heads by Codex, third pass | Not approved. Faults listed in `collab/002-characters/REQUEST.md` |
 | Second place through the same planner (The Shop Door) | 38 checks pass |

@@ -31,6 +31,12 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 00:15 ET — Run rebuilt from the owner's references; more planning steps
+- Owner sent two running references and asked for a rig like the walk. Built pillar-09-run: one cycle in depth, eight keys, eight directions, optional unevenness. Measured: foot slide 0, over-reach 0. Sampled frames viewed; not watched at speed. Not approved.
+- Headband removed from the woman's old head (owner had dropped it).
+- Owner likes the grey layout and the overhead plan, wants more planning steps and progress saved here. PLANNING.md and PROGRESS.md added; plan sheets are kept in pillar-08-space/plans.
+- Silent test run twice with AI viewers: story understood; the train leaving and the hours passing still unclear.
+
 ### 2026-12-23 23:22 ET - Pixel Studio: character design goes to Codex and Dot
 - Owner's decision: Codex and Dot handle character design and model sheets. Claude does not design characters; Claude integrates them.
 - Request with sizes, poses, hands and parts written in collab/002-characters/REQUEST.md and posted for Dot. Codex has NOT been started on it.
