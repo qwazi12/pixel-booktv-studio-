@@ -3,7 +3,7 @@
 The current state of the work, updated with every save. History is in the commit log and `memory.md`.
 
 ## Vortex scene, acted (current)
-Grey plan with moving, acting figures: 21 seconds, 8 shots (`pillar-10-vortex/`). 30 checks pass, 1 fails (one hand is too fast in the leap). Draft, to be refined; not approved. **Owner's decision 2026-12-24: the finished scene is in full colour.** Open: do the added story moments (wrist catch and others) stay? Next: refine the grey film; character sheets in colour by Codex and Dot; then key drawings.
+Grey plan with moving, acting figures: 21 seconds, 8 shots (`pillar-10-vortex/`). 30 checks pass, 1 fails (one hand is too fast in the leap). Draft, to be refined; not approved. **Owner's decision 2026-12-24: the finished scene is in full colour.** Open: do the added story moments (wrist catch and others) stay? Next: refine the grey film; one AI test picture guided by the original panels, checked for likeness; then key poses. AI images are allowed by the owner for this scene only (2026-12-24); priorities are consistency, continuity and fidelity to the source characters.
 
 ## Panel motion test: SET ASIDE
 Moving the existing panels (`panel-motion/`). The owner wants acted animation instead.

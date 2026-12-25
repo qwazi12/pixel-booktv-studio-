@@ -31,6 +31,11 @@ Pillar 01 (figure, walk and run) drafted in pillar-01-figure/, walk approved by 
 - Every foundation step ships with drawn examples, not notes alone.
 - Gaps are listed in pillar-01-figure/REFERENCE-BREAKDOWN.md, section 4.
 ## Log (append-only, newest first)
+### 2026-12-24 19:00 ET — Vortex scene: AI art allowed
+- Owner: AI may draw, guided by or trained on the original panels. Priorities: consistency, continuity, fidelity. This scene only; The Last Train keeps its rules.
+- Dot told to hold the hand-drawn character sheets and to act as likeness checker.
+- A hero reference sheet was made and is kept out of this repository. No AI image made yet.
+
 ### 2026-12-24 18:52 ET — Vortex scene: full colour
 - Owner: finished scene in full colour, and the grey film must be refined. The pencil rule still covers The Last Train.
 - Dot told that character sheets can start; animation drawings wait for an approved grey film.
